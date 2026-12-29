@@ -1,0 +1,43 @@
+standard-map-moderate-threshold
+
+Copyright (c) 2026 Junyu Cao
+
+The quantitative entropy bound for the sine standard map, its threshold
+corollary and their main mathematical arguments are original work by
+Junyu Cao. The source is his unpublished private research note.
+The automation section of formalization.yaml credits astra 6.3
+(persistent mode) for its role in the research and OpenAI Codex for
+its role in the Lean formalization.
+
+This notice covers Cao's original contributions to this project,
+including the Lean formalization and documentation, under the Apache
+License, Version 2.0 (LICENSE). The private note is not distributed
+with the project. See formalization.yaml for sources and automation.
+Third-party materials retain their respective copyrights and licences.
+
+OpenAI, Positive Metric Entropy for the Standard Map at Large Parameters
+https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/Dynamics/StandardMap
+Apache License, Version 2.0 (vendor-licenses/openai-math/LICENSE)
+
+OAI/Dynamics/StandardMap adapts the parts of this development needed
+for the transfer cocycle and the entropy formula. The port to Lean
+and Mathlib v4.37.1 uses module boundaries and revised imports, splits
+files, removes unused arguments and results, and adjusts proofs and
+names for the toolchain. It uses the port prepared for the companion
+small-parameter standard map project identified below. Challenge.lean and
+StandardMapModerateThreshold/Statement.lean use the same conventions
+for the torus, its area, the standard map and entropy. The quantitative
+ray and the estimates establishing its explicit endpoint are developed
+in this project.
+
+Small-parameter standard map project
+https://github.com/junyucao1024/standard-map-small-parameter/tree/60deead94918204514163a8626c50208c52f875c
+Apache License, Version 2.0 (LICENSE)
+
+PalomarTemplate
+https://github.com/PalomarRegistry/PalomarTemplate/tree/40509cb5b9a2721d6b662ad4f44dcb59e1b7d3b6
+Apache License, Version 2.0 (LICENSE)
+
+The Lake configuration, metadata and source checks follow the
+template. The statement and axiom check adapts the companion
+project's check-results.py for the two declarations in Solution.

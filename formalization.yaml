@@ -1,0 +1,122 @@
+version: "v0.4"
+project:
+  name: "standard-map-moderate-threshold"
+  description: >-
+    For every real k ≥ 1565/π, the metric entropy of normalized Lebesgue
+    area for the sine standard map on the unit two-torus is at least
+    log(π k) − (11/1250) log(2π k + 4), and this lower bound is positive.
+    Consequently the infimum k₀ of the starting points of closed
+    positive-entropy rays satisfies k₀ ≤ 1565/π.
+  authors: ["Junyu Cao"]
+  responsible_maintainers: ["Junyu Cao"]
+  license: "Apache-2.0"
+repository:
+  role: "substantive-development"
+classification:
+  arxiv: ["math.DS"]
+  msc2020: ["37A35", "37E40", "37D25"]
+sources:
+  - title: "Quantitative entropy bound for the standard map and its threshold corollary"
+    authors: ["Junyu Cao"]
+    type: "original-proof"
+    relationship: "other"
+    note: >-
+      The two results and their main mathematical arguments are
+      original work by Junyu Cao. This formalization presents the
+      closed ray beginning at K = 3130. The source identifiers in
+      the alignment section refer to entries in Cao's unpublished
+      private research note.
+  - title: "Positive Metric Entropy for the Standard Map at Large Parameters"
+    authors: ["OpenAI"]
+    type: "paper"
+    location: "https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/preprints/Positive-Metric-Entropy-for-the-Standard-Map-at-Large-Parameters-September-23-2026"
+    relationship: "background"
+    note: >-
+      The underlying transfer matrices and entropy identity follow this
+      work. Its Lean development supplies the proof of the identity used
+      here. This project proves the explicit finite threshold separately.
+related_formalizations:
+  - id: "https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676/lean/OAI/Dynamics/StandardMap"
+    relationship: "adapts"
+    note: >-
+      The OAI subtree contains the required part of the transfer and
+      entropy theory, including the proof of
+      OAI.StandardMapEntropy.metricEntropy_eq_integral_standardLyapunov.
+      See NOTICE for modifications.
+  - id: "https://github.com/junyucao1024/standard-map-small-parameter/tree/60deead94918204514163a8626c50208c52f875c"
+    relationship: "adapts"
+    note: >-
+      The companion project supplied the port of the OAI modules and
+      the statement conventions. The present proof uses no
+      small-parameter entropy transfer theorem.
+status:
+  scope: >-
+    The angle has period one, the vertical kick is k sin(2πx), and the
+    logarithms are natural. K = 2πk. Both endpoint and resonant parameters
+    are included. The threshold statement gives an upper bound for an
+    infimum. It does not establish sharpness or assert positivity at the
+    infimum itself.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+automation:
+  methods:
+    - method: "agent"
+      models: ["astra 6.3"]
+      tool_setup: >-
+        Junyu Cao developed the mathematical arguments in his unpublished
+        private research note with astra 6.3 in persistent mode. Both
+        contributed to the research and proof development.
+    - method: "agent"
+      models: ["GPT-6"]
+      framework: "OpenAI Codex"
+      tool_setup: >-
+        Persistent mode. Lean 4.37.1, Lake, Mathlib and local scripts
+        for witness selection and proof dependency analysis.
+      prompting_notes: >-
+        Formalize the quantitative ray, preserve its logarithmic lower
+        bound, check the proof with the default Lean kernel and prepare
+        the two statements for Palomar.
+  spend_usd: "not tracked"
+  notes: >-
+    Junyu Cao is responsible for the mathematical results and the
+    formalization. OpenAI Codex adapted Cao's arguments, refined the
+    estimates, implemented the Lean proofs, generated interval
+    certificates, ran the checks and prepared the documentation.
+    Lean proves soundness of the interval algorithms and checks the
+    integer witnesses by kernel reduction.
+fidelity:
+  divergences: >-
+    The formalized parameter range is a subray of the range discussed
+    in the private note. The coefficient 11/1250 remains unchanged.
+    The radius-three estimate uses an integral bound and the radius-five
+    calculation uses coarser certified partitions. No line-by-line
+    correspondence with the note is claimed.
+review:
+  status: "self-assessed"
+  reviewers: []
+  notes: >-
+    Lean checked both proofs against the independent statements and
+    reported only propext, Classical.choice and Quot.sound. The local
+    sandboxed Comparator accepted both theorems together with the Lean
+    default kernel and separate Challenge and Solution exports.
+    The two deliberate placeholders in Challenge are excluded from the
+    Solution counts. No independent review or determination of priority
+    is claimed.
+alignment:
+  namespace: "StandardMapModerateThreshold"
+  statements:
+    - source: "A1, 6d13b55a04fb00a1"
+      lean: "StandardMapModerateThreshold.entropy_lower_bound"
+      module: "Solution"
+      status: "proved"
+      note: "Restricts the quantitative bound to k ≥ 1565/π, with the same coefficient and strict positivity."
+    - source: "A2, 892a7c3dd8b21498 and 6d13b55a04fb00a1"
+      lean: "StandardMapModerateThreshold.threshold_bound"
+      module: "Solution"
+      status: "proved"
+      note: "The first entry defines k₀. The formalized ray supplies the admissible starting point 1565/π."
+acknowledgements: >-
+  Junyu Cao wrote the unpublished private note and maintains this
+  formalization. OpenAI's entropy and transfer results and PalomarTemplate
+  are credited in NOTICE.

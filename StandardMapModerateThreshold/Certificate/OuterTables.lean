@@ -1,0 +1,5 @@
+module
+
+public import StandardMapModerateThreshold.Certificate.Tables.Outer1
+public import StandardMapModerateThreshold.Certificate.Tables.Outer2
+public import StandardMapModerateThreshold.Certificate.Tables.Outer3

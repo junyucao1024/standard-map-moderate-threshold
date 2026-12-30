@@ -1,0 +1,986 @@
+\section{Paired Beam Exclusions and Moderate-Regime Crossing Contradiction}\label{sec:moderate-beams-closure}
+\correspondence{This section presents the mathematical content of \lean{StandardMap\allowbreak Moderate\allowbreak Threshold/\allowbreak Pilot/}, \lean{Rhythm/}, \lean{Beam/}, \lean{Ripple/}, \lean{Swing/}, \lean{Twist/}, \lean{Turn/}, \lean{Scorecard/}, \lean{Abel/}, \lean{Vault/}, \lean{Traverse/}, \lean{Single/}, \lean{Gauge/}, \lean{Units/}, \lean{Comparison/\allowbreak Region.lean}, \lean{Comparison/\allowbreak Upper.lean}, \lean{StandardMap\allowbreak Moderate\allowbreak Threshold.lean}, and \lean{Solution.lean}, culminating in \lean{Units.\allowbreak tests}, \lean{Region.\allowbreak upper\_control}, \lean{loss\_control}, \lean{entropy\_lower\_bound}, and \lean{threshold\_bound}.}
+
+Theorem~\ref{thm:saddle-necessary}, Theorem~\ref{thm:steer-fixed-point}, and Theorem~\ref{thm:peak-price-bound} reduce
+the impossibility of a moderate-regime minimal crossing $N > 60{,}000$ on $3130 \le K = 2\pi k \le 10000$ to two
+remaining analytical problems:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item proving a uniform rare paired-arm boundary-collision bound
+  $r_{\mathrm{excl}} \le 0.09389$ across the entire preliminary interval $1550 \le K \le 10000$, so that
+  Proposition~\ref{prop:spill-meter-trial} yields local window test density
+  \[
+    s \;=\; 0.205306 + 0.09389 \;=\; 0.299196
+  \]
+  satisfying the discrete lattice risk condition \eqref{eq:discrete-risk-budget}; and
+  \item deriving uniform parametric upper bounds on the return errors $(Y, Z)$ and the physical
+  and trimmed short-window charges $(E, C)$---retaining an explicit $-11.095\,p$ rebate in the scaled peak area
+  $p = 2000^2\,m(\chi(k)) \in [0, 0.294]$---and verifying that for an explicit eight-parameter linear-programming
+  weight tuple the affine upper bound on all crossing expenses lies strictly below $35{,}200\,x$.
+\end{enumerate}
+Subsections~\ref{subsec:pilot-rhythm-beam}--\ref{subsec:gauge-units-exclusions} establish the uniform contraction
+density $s = 0.299196$ by reducing paired arm collisions to polynomial sign constraints on rescaled phase patches of
+length $18$ and proving collision-free gap measure at least $0.65$ in both the unequal-rate and comparable-rate
+velocity regimes. Subsection~\ref{subsec:lp-synthesis-closure} then executes the affine linear-programming comparison
+on $3130 \le K \le 10000$ and combines the moderate-kick regime with the high-kick ray $K \ge 10000$ to complete the
+proofs of the main metric entropy lower bound and threshold corollary.
+
+\subsection{Pilot Score Reduction, Rhythm Cross-Charges, and Polynomial Beam Formulation}\label{subsec:pilot-rhythm-beam}
+\correspondence{This subsection corresponds to \lean{Pilot/\allowbreak Count.lean}, \lean{Score.lean}, \lean{Rhythm/\allowbreak Entry.lean}, \lean{Charges.lean}, \lean{Cross.lean}, and \lean{Beam/\allowbreak Floor.lean}--\lean{Reduction.lean}, notably \lean{Pilot.\allowbreak Exclusions.\allowbreak rare}, \lean{Pilot.\allowbreak Exclusions.\allowbreak tests}, \lean{Rhythm.\allowbreak Local.\allowbreak exclusions}, \lean{Beam.Arm.\allowbreak early\_approx}, \lean{Beam.\allowbreak hit\_detector}, \lean{Beam.\allowbreak Signed.\allowbreak test}, and \lean{Beam.\allowbreak Exclusion.\allowbreak local\_test}.}
+
+Fix $1550 \le K \le 10000$ and consider a delayed record window $[a_0, b_0)$ of scaled width
+$(b_0-a_0)C_{\mathrm{init}}\in[0.00035,0.00036]$ as in
+Proposition~\ref{prop:spill-meter-trial}. We construct its majorant $J$.
+The single-arm estimates leave one case to control. A point with joint
+fee below one may be close to a point that passes both early tests
+and admits compatible lines in both terminal cones. The meter reads
+offsets $12,\ldots,2211$ from each record date. For $0\le i<2200$ put
+\[
+ P_i=\mathfrak c(\delta^{\mathrm L}_{j+12+i}+0.0499),\qquad
+ Q_i=\mathfrak c(\delta^{\mathrm R}_{l+12+i}+0.0499),\qquad
+ S_{\mathrm{tot}}=\sum_{i=0}^{2199}(P_i+Q_i).
+\]
+Here $\delta$ is the normalized depth of Section~\ref{subsec:slope-peak-pricing}.
+The function $\mathfrak c$ takes successive values $6,3,2,1,0$
+with cutoffs $1.38,9.48,88.85,519.1$, each cutoff belonging to the
+interval on its left (\lean{Meter.count}, \lean{Pilot.point}).
+
+\begin{proposition}[Pilot meter audit, five-spaced rhythm pairings, and per-stage contraction]\label{prop:pilot-rhythm-reduction}
+Let $1550 \le K \le 10000$ and let $[a_0, b_0)$ be a delayed record window.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item Let $\Omega$ be the set of points $z$ in the window with joint fee below one
+  and a live matched point $y\in[a_0,b_0)$ with $|z-y|<3\varepsilon_i$, where
+  $\varepsilon_i=M^{-i/4096-2351}$ for the record index $i$.
+  A matched point satisfies both wide-arm conditions and the terminal
+  matching condition of \lean{Trial.matched}. It is live if it also passes
+  both initial twenty-step tests (see \lean{Pilot.live} and \lean{Pilot.set}).
+  Write $T(z)=T_1(z)+T_2(z)$ for the sum of the two nonnegative meter
+  charges, the second evaluated at the reflected point. The individual
+  mean charges on the window are at most $0.155+1.469\cdot0.3821=0.7163049$.
+  Define
+  \[
+    \mathcal{A}(z)=\mathbf{1}_{\Omega}(z)\max\{0,26.995-1.07018\,T(z)\}.
+  \]
+  For each $n\in\NN$ and $z\in[a_0,b_0)$,
+  \begin{equation}\label{eq:pilot-audit-witness}
+    0.964^n\mathcal{A}(z)>1
+    \quad\Longrightarrow\quad
+    \exists\,y\text{ live in }[a_0,b_0),\quad
+    |y-z|<3\varepsilon_i,\quad 5n+S_{\mathrm{tot}}(y)<2150.
+  \end{equation}
+  \item Propagating forward and backward tridiagonal cones across the $2212$-step trunk with
+  high and low base-$M$ growth thresholds $h_{\mathrm{hi}}(L) = 1 - \log_M 3 \ge 0.85$ and
+  $h_{\mathrm{lo}}(L) = 1 - \log_M 17.7 > 0.53$ (gap $h_{\mathrm{hi}}(L) - 0.53 \ge 0.32$), the arms retain at least
+  $2177-\sum P_i$ and $2177-\sum Q_i$ useful expanding steps respectively at a matched point $t$, and the two arms jointly retain at least $2150 - S_{\mathrm{tot}}(t)$
+  simultaneously useful paired indices. Consequently, whenever $5n + S_{\mathrm{tot}}(t) < 2150$, one can extract $n$
+  five-spaced paired useful dates $\bigl(f(0), g(0)\bigr), \dots, \bigl(f(n-1), g(n-1)\bigr)$ along which cumulative
+  logarithmic height advances by at least $4.5\,h_{\mathrm{hi}}(L)$ per step and the nested exclusion-interval lengths
+  $V_m = 18\,M^{-H_m}$ shrink geometrically by at most $141\,M^{-4.5} \le 6.5 \times 10^{-13}$ per step.
+  \item Suppose that each selected interval of length $V_m$ admits
+  the local exclusion test of \lean{Rhythm.Local}. A sufficient
+  condition, proved below, is that after rescaling to length $18$ there
+  is a measurable subset of length at least $0.65$ separated from all
+  hits in the interval by more than $2540M^{-4.5}$.
+  The ordered interval estimate then gives
+  $\int_{a_0}^{b_0}\mathcal A(z)\dd z\le1.001(b_0-a_0)$, and the rare
+  paired-collision set has measure at most
+  \begin{equation}\label{eq:pilot-rare-009389}
+    r_{\mathrm{excl}}\,(b_0 - a_0) \;=\; 0.09389\,(b_0 - a_0),
+  \end{equation}
+  and Proposition~\ref{prop:spill-meter-trial} holds with $s = 0.205306 + 0.09389 = 0.299196$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), \lean{Pilot.anytime} and \lean{Pilot.total\_price} give the stated
+mean bounds. Whenever the audit is positive, take the live witness $y$ in
+the definition of $\Omega$. The two estimates of \lean{Pilot.estimate}
+give $0.0745 S_{\mathrm{tot}}(y)\le120.72064+T(z)$. If
+$5n+S_{\mathrm{tot}}(y)\ge2150$, then
+\[
+ e^{0.03665n}+1.07018T(z)
+ \ge10.877(0.03665n-1.4)
+  +1.07018\bigl(0.0745(2150-5n)-120.72064\bigr)>26.995.
+\]
+Here $e^s\ge10.877(s-1.4)$ follows from the tangent at $2.4$ for
+$s\ge1.4$ and positivity otherwise. Since $0.964e^{0.03665}<1$,
+the audit cannot satisfy the premise of \eqref{eq:pilot-audit-witness}.
+
+For~(b), order the two arms by their terminal target heights.
+The first has at least $2177-\sum P_i$ useful dates by \lean{Rhythm.Trip.useful}.
+At most eight are lost at the start and at most $16+\sum Q_i$ are
+lost to unavailable dates of the second arm, by \lean{Rhythm.lost\_start},
+\lean{Rhythm.lost\_middle} and \lean{Rhythm.Trip.unavailable}.
+This leaves at least $2150-S_{\mathrm{tot}}$ pairs. Selecting every
+fifth pair as in \lean{Rhythm.pairing} gains at least
+$4.5h_{\mathrm{hi}}(L)$ in the joint height. The length ratio is thus at
+most $3^{4.5}M^{-4.5}\le141M^{-4.5}$.
+
+For~(c), the local tests and~(b) give \lean{Pilot.Exclusions} by
+\lean{Rhythm.Local.exclusions}. Applying \lean{Pilot.ordered} with the
+witness in~(a) bounds the integral of $\mathcal A$ by $1.001(b_0-a_0)$.
+Integrate $26.995\,\mathbf 1_\Omega\le\mathcal A+1.07018T$ to get
+\[
+ \frac{\Leb(\Omega)}{b_0-a_0}
+ \le \frac{1.001+1.07018(0.31+2.938\cdot0.3821)}{26.995}
+ <0.09389.
+\]
+Take $J=\mathbf1_\Omega$. The required closed neighborhood of radius
+$2\varepsilon_i$ lies in the open one of radius $3\varepsilon_i$.
+Adding the two search costs as in Proposition~\ref{prop:spill-meter-trial}
+proves the asserted test bound.
+\end{proof}
+
+We now zoom in on a single paired exclusion stage and rescale its spatial coordinate onto a patch $[x - 9, x + 9]$ of
+length $18$ centered at $|x| \le 9.02$, so that $t \in [x-9, x+9] \subset [-18.02, 18.02]$. Choose the spatial
+magnification scale $B>0$ using the two initial speeds $V_u\ge V_v>0$,
+interchanging the arms if necessary. As in \lean{Beam.chosen}, put
+\[
+ B=\min\!\left(\sqrt{M/3}\,V_v,\;
+ \begin{cases}2V_u&\text{if }V_u\le10V_v,\\V_u&\text{otherwise}.\end{cases}\right)
+\]
+The normalized initial frequencies $(\rho_u,\rho_v)=(V_u/B,V_v/B)$
+then satisfy one of the following two alternatives.
+\begin{equation}\label{eq:beam-two-regimes}
+  \begin{aligned}
+    \text{(I) Unequal-rate regime:} \quad & 1 \;\le\; \rho_u \;\le\; 3 \quad\text{and}\quad
+    0.017 \;\le\; \rho_v \;\le\; 0.225\,\rho_u - 0.125;\\
+    \text{(II) Comparable-rate regime:} \quad & \rho_u \;=\; 0.5 \quad\text{and}\quad 0.05
+    \;\le\; \rho_v \;\le\; 0.5.
+  \end{aligned}
+\end{equation}
+We use the rescaled arms of \lean{Beam.Arm}. Each has an entry
+date $m$, initial coordinates $(x_u,y_u)$ and side $\epsilon_u=\pm1$.
+The second coordinate varies as $y_u+\epsilon_u t/B$. Write $d_i$ for the
+derivative of the $i$th lifted phase with respect to this coordinate
+before rescaling, evaluated at $t=0$, and $V_u=|d_{m+1}|$. The entry and scale
+conditions of \lean{Rhythm.Entry} and \lean{Beam.Arm} include
+\[
+ 0<|d_m|,\qquad V_u\le M|d_m|\le3V_u,\qquad
+ M|d_m|\le3B,\qquad B\le\sqrt{M/3}\,V_u,
+\]
+where the last two inequalities constrain the common scale.
+For $i<m$ the entry also requires
+$|d_i|\le |d_m|(17.7/M)M^{-0.511 R_i}\max(M^{-0.019 R_i},0.05)$,
+where $R_i$ is the sum of the arm weights from $i+1$ to $m-1$.
+Orient the phases at dates $m$ and $m+1$ by the same sign so that
+the latter has derivative $\rho_u=V_u/B$ at zero. Denote them by
+$\Psi_u,\Phi_u$ respectively. Define
+\[
+ \begin{aligned}
+ F_u&=2\Phi_u+k\sin(2\pi\Phi_u)-\Psi_u,&
+ \mathcal F_u&=F_u'/K,\\
+ W_u&=\cos(2\pi\Phi_u),&
+ \widehat W_u&=\cos(2\pi F_u).
+ \end{aligned}
+\]
+On $[-18.02,18.02]$ we have $\Phi_u'>0$,
+$|\Phi_u'(t)-\Phi_u'(s)|\le0.047\rho_u^2|t-s|$, and
+$|\mathcal F_u-W_u\Phi_u'|\le0.00131\Phi_u'$.
+Use the same definitions for $v$.
+
+Write $I_x=[x-9,x+9]$, $\mu_k=2541M^{-4.5}$.
+At a given $t$ let $a_i$ be the arm potentials and let $D_i,L_i(r)$
+solve the transfer recurrence $X_{i+1}=a_i X_i-X_{i-1}$ with
+$(D_0,D_{-1})=(1,0)$, $(L_0,L_{-1})=(r,1)$. For $j=m+2$ the end
+condition \lean{Beam.End} requires $D_j L_j(r)\ne0$,
+$\min(|a_j|,|a_{j+1}|)>0.0084$ and
+\[
+ \left|\frac{D_{j-1}}{D_j}\right|\le0.247|a_j|,\qquad
+ \left|\frac{L_{j+1}(r)}{L_j(r)}\right|
+ \le\min\left(0.25|a_j|,\frac{1.6}{|a_{j+1}|}\right).
+\]
+A hit at $t$ means that both arms satisfy their end conditions for some
+$r,s$ with $r+s=w$. The closed set
+\[
+ \mathcal V(u,v,w,x)=
+ \{t\in\RR:\ |t-y|\ge\mu_k\text{ for every hit }y\in I_x\}
+\]
+is the vacant set of \lean{Beam.vacant}. In particular it excludes a
+neighborhood of every hit in the patch.
+
+For the comparison polynomial write $E_u=KB^2 r_{u,m}$ for the scaled
+early root at date $m$, where $r_{u,m}$ is the real part of the backward
+boundary value \lean{Expansion.start} for the first $m$ arm potentials.
+Following \lean{Beam.Arm.early}, set
+\[
+ h_u=M\Psi_u',\quad C_u=W_u+2/K,\quad J_u=h_u\mathcal F_u,\quad
+ D=J_u J_v,\quad A=KB^2w-E_u-E_v.
+\]
+The shifted signal obtained by clearing the two denominators is
+\[
+ \mathcal S_c=A D+R_c,\qquad
+ R_c=\frac{c}{K^3}h_uh_v-KM(C_uJ_v+C_vJ_u).
+\]
+
+\begin{theorem}[Boundary roots and polynomial hit detection]\label{thm:beam-polynomial-detector}
+Let $1550\le K\le10000$, let $(u,v)$ be rescaled arms as above, and fix
+$|x|\le9.02$ and $w\in\RR$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item Each $E_u$ admits a real polynomial approximation of degree at most
+  $101$ with error at most $3\cdot10^{-23}$ on $I_x$.
+  \item Put $b(r)=\min(0.0487r^2,0.0453+0.0034r)$ and
+  $\lambda=82(\rho_u+\rho_v)+1270(b(\rho_u)+b(\rho_v))$.
+  For $|c|\le64$ and $d\in\NN$ with $\lambda+98\le0.89d$,
+  there exists a polynomial $P_c$ of degree at most $100+d$ satisfying
+  \[
+    |P_c(y)-\mathcal S_c(y)|\le 2\cdot10^{-19}
+  \]
+  at every hit $y\in I_x$ with $|\mathcal F_u(y)|,|\mathcal F_v(y)|\ge10^{-5}$.
+  For $c=0$, let $t,y\in I_x$ with $y$ a hit and $|t-y|\le\mu_k$.
+  Suppose $|\mathcal F_i(t)|\ge0.0021\rho_i$ for $i=u,v$ and choose
+  $\sigma\in\{-1,1\}$ with $\sigma P_0(y)/D(y)\ge0$.
+  If $\sigma\widehat W_v(t)\le-0.0017$, then
+  \begin{equation}\label{eq:beam-quadratic-hit}
+    |\widehat W_u(t)|\le1.52\left(\frac{|\mathcal F_v(t)|}{|\mathcal F_u(t)|}\right)^2+0.0023.
+  \end{equation}
+  \item If $\Leb(\mathcal V(u,v,w,x)\cap I_x)\ge0.65$ for every such
+  pair in \eqref{eq:beam-two-regimes} and all $w,x$ as above, then
+  Proposition~\ref{prop:pilot-rhythm-reduction}(c) applies.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a) put $h=18.02/B$. The entry bound gives $|d_m|h\le54.06/M\le0.035$.
+The degree-$101$ approximation in \lean{Beam.first\_error}, composed
+with the affine change of coordinate, has scaled error at most
+\[
+ KB^2\frac{16\cdot10^{-20}h^2}{M^3}
+ \le\frac{16\cdot10^{-20}(18.02)^2}{1554^2}<3\cdot10^{-23}.
+\]
+
+For~(b), approximate $A$ by a polynomial $A_*$ of degree at most $101$
+with error at most $6\cdot10^{-23}$. By \lean{Beam.weight\_disk} and
+\lean{Beam.free\_disk}, $D$ and $R_c$ extend holomorphically to the disk
+of radius $13$ about $x$, with bounds $576e^\lambda$ and $6\cdot10^9 e^\lambda$.
+The Chebyshev estimate of \lean{Beam.constants} gives polynomials $Q,R$
+of degrees at most $d-1$ on $I_x$ with respective errors at most
+$576\cdot10^{-41}$ and $6\cdot10^9\cdot10^{-41}$.
+Thus $P_c=A_*Q+R$ has degree at most $100+d$.
+At a guarded hit, \lean{Beam.Arm.row\_bound} gives $|A|\le10^{18}$
+by summing two bounds of $5\cdot10^{17}$, and $|D|\le26^2<700$.
+The total error there is at most
+\[
+ 6\cdot10^{-23}\cdot701+10^{18}\cdot576\cdot10^{-41}
+ +6\cdot10^9\cdot10^{-41}<10^{-19}.
+\]
+For the sign test, \lean{Beam.guarded} gives $|\mathcal F_i(y)|\ge0.002\rho_i$
+for both arms. This exceeds $10^{-5}$ since $\rho_i\ge0.017$.
+Also $|h_i(y)|\ge0.74\rho_i$, so the sign quotient is defined.
+The end-condition estimate \lean{Beam.read\_slow} bounds $|\widehat W_u(t)|$
+by $1.51(|\mathcal F_v(y)|/|\mathcal F_u(y)|)^2+0.0023$.
+The flux ratio at $y$ is at most $1.003$ times the one at $t$
+by \lean{Beam.Signed.test}, and $1.51(1.003)^2<1.52$.
+
+For~(c), $\mu_k>2540M^{-4.5}$, so the vacant portion of the patch
+gives the required separated set. By \lean{Beam.Gap.paid} the complement,
+including the two boundary strips, costs at most
+$18-0.65+2\cdot2540M^{-4.5}\le0.96395\cdot18$.
+The rescaling in \lean{Beam.Exclusion.local\_test} gives the local test.
+\end{proof}
+
+\subsection{Ripple Clamping, Swing Polarity Cycles, and Rolle Quotient-Layer Bounds}\label{subsec:ripple-swing-vault}
+\correspondence{This subsection corresponds to \lean{Ripple/\allowbreak Clamp.lean}, \lean{Cost.lean}, \lean{Swing/\allowbreak Window.lean}--\lean{Bound.lean}, \lean{Twist/\allowbreak Defect.lean}, \lean{Reading.lean}, \lean{Turn/\allowbreak Bands.lean}, \lean{Middle.lean}, \lean{Scorecard/\allowbreak Crossing.lean}, \lean{Total.lean}, \lean{Abel/\allowbreak Shade.lean}, \lean{Vault/\allowbreak Rolle.lean}--\lean{Layer.lean}, \lean{Traverse/\allowbreak Change.lean}, \lean{Discount.lean}, and \lean{Single/\allowbreak Half.lean}, \lean{Piece.lean}, notably \lean{Swing.\allowbreak edge\_mass}, \lean{Swing.\allowbreak tab\_step}, \lean{Swing.\allowbreak shells}, \lean{Scorecard.\allowbreak phase\_bound}, \lean{Abel.\allowbreak estimate}, \lean{Vault.\allowbreak common}, \lean{Vault.\allowbreak slice}, \lean{Traverse.\allowbreak collect}, and \lean{Single.\allowbreak piece}.}
+
+To prove $\Leb\bigl(\mathcal{V}(u,v,w,x) \cap (x-9, x+9)\bigr) \ge 0.65$ without losing accuracy when $\Phi_u$ or
+$\Phi_v$ executes only a fraction of a period or dozens of periods on $[x-9, x+9]$, we begin with a sharp
+bounded-variation inequality for periodic pullbacks.
+
+\begin{lemma}[Bounded-oscillation ripple discrepancy and concave sine-width clamping]\label{lem:ripple-discrepancy}
+Let $\Phi \colon [a,b] \to \RR$ ($a \le b$) be $C^1$ with $\Phi'(t) \ge m > 0$ and
+$|\Phi'(t) - \Phi'(s)| \le \kappa\,|t - s|$ on $[a,b]$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item Let $p_0>0$ and let $E\subset\RR$ be measurable and $p_0$-periodic
+  with $\Leb(E\cap[0,p_0))=p_0 q$, $0\le q\le1$. Then
+  \begin{equation}\label{eq:ripple-discrepancy}
+    \left|\Leb\{t\in(a,b):\Phi(t)\in E\}-q(b-a)\right|
+    \le p_0 q(1-q)\left(\frac1m+\frac{\kappa(b-a)}{2m^2}\right).
+  \end{equation}
+  \item For $x\ge0$, the phase set $\{\theta:|\cos(2\pi\theta)|\le x\}$
+  has period $1/2$ and density at most $p\in[0,1]$ whenever either
+  $x+(1.5707p)^3/6\le1.5707p$ or $x+(1.571(1-p))^2/2\le1$.
+  Writing $B_p=\tfrac12\min(p,\tfrac12)(1-\min(p,\tfrac12))$, we have
+  \[
+    \Leb\{t\in(a,b):|\cos(2\pi\Phi(t))|\le x\}
+    \le p(b-a)+B_p\left(\frac1m+\frac{\kappa(b-a)}{2m^2}\right).
+  \]
+  \item For an arm $u$, write $g_u(t)=\min(1,|\mathcal F_u(t)|/C)$,
+  $C>0$, and
+  $\mathrm{net}_u(C;a,b)=\int_a^b\mathbf 1_{\{|W_u|\ge0.125\}}g_u\dd t$.
+  Let $L_u(r)$ denote the length in $(a,b)$ where $|W_u|\le r$.
+  If $\Phi_u'\ge m>0$ on $[a,b]\subset I_x$, then for $r=0$ or $0.125$,
+  \[
+    (b-a)-\int_a^b\mathbf 1_{\{|W_u|\ge r\}}g_u\dd t
+      \le\int_0^1 L_u\bigl(\max(r,0.00131+sC/m)\bigr)\dd s.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a), $\psi(\theta)=\int_0^\theta(\mathbf 1_E(s)-q)\dd s$ is
+$p_0$-periodic. The integral of the positive part of its derivative
+over a period is $p_0q(1-q)$, so its oscillation is at most this number.
+Subtracting the midpoint of its range gives a primitive $\widetilde\psi$
+with $\|\widetilde\psi\|_\infty\le p_0q(1-q)/2$.
+Since $\Phi^{-1}$ is Lipschitz on its image, the chain rule holds
+almost everywhere for $\widetilde\psi\circ\Phi$. Integrating by parts
+with the Lipschitz function $1/\Phi'$ gives
+\[
+ \left|\int_a^b(\mathbf 1_E(\Phi(t))-q)\dd t\right|
+ \le\|\widetilde\psi\|_\infty
+ \left(\frac1{\Phi'(a)}+\frac1{\Phi'(b)}
+             +\frac{\kappa(b-a)}{m^2}\right).
+\]
+Bounding both endpoint terms by $1/m$ proves \eqref{eq:ripple-discrepancy}.
+
+For~(b), either test implies $x\le\sin(\pi p/2)$. For the first use
+$\sin s\ge s-s^3/6$ at $s=1.5707p\le\pi p/2$ and monotonicity.
+For the second use $\cos s\ge1-s^2/2$ at $s=\pi(1-p)/2$.
+The density is $q=2\arcsin(x)/\pi\le p$.
+Apply~(a) with $p_0=1/2$ and maximize $q(1-q)$ on $[0,p]$.
+A signed cosine condition of period one uses $p_0=1$.
+
+For~(c), $|\mathcal F_u|\ge (|W_u|-0.00131)\Phi_u'$.
+Thus $\mathbf 1_{\{|W_u|\ge r\}}g_u<s$ for $0<s<1$ implies
+$|W_u|\le\max(r,0.00131+sC/m)$. Integration of the sublevel
+measures proves the claim.
+\end{proof}
+
+In the unequal-rate regime, the phase $\Phi_u$ locates the edges where
+the fast flux can be small. On the complement, the next phase $F_u$
+controls the quadratic test. For $[a,b]\subset I_x$ write
+$|E|_{a,b}=\Leb(E\cap(a,b))$, and define
+\[
+ \begin{aligned}
+ E_r&=\{t:|W_u(t)|\le r\},\\
+ T&=\left\{t:\ |\widehat W_u(t)|\le
+   1.52\left(\frac{|\mathcal F_v(t)|}{|\mathcal F_u(t)|}\right)^2+0.0023\right\},\\
+ \mathcal T_{u,v}(r,p;a,b)&=p|E_r|_{a,b}+|T\setminus E_r|_{a,b}.
+ \end{aligned}
+\]
+Only values of $T$ off $E_r$ with a positive fast flux bound enter
+the estimates below.
+
+\begin{proposition}[Unequal-rate layer-peeling shell recurrence]\label{prop:swing-shell-recurrence}
+Let $1550\le K\le10000$, $|x|\le9.02$ and $[a,b]\subset I_x$.
+Assume $\sup_{[a,b]}|\mathcal F_v|\le S_{\mathrm{hi}}$,
+$0.012\le r_1\le r_2\le1$ and $0\le p_1\le p_2\le0.5$.
+Suppose $C_1>0$ satisfies $|\mathcal F_u(t)|\ge C_1$ whenever
+$|W_u(t)|\ge r_1$ on $[a,b]$. Let $p_1,z_1$ certify the widths in
+Lemma~\ref{lem:ripple-discrepancy}(b) for
+$1.52(S_{\mathrm{hi}}/C_1)^2+0.0023$ and $r_1$, respectively. Then
+\begin{equation}\label{eq:swing-tab-step}
+  \begin{aligned}
+    \mathcal{T} _{u,v}(r_1, p_2; a,b) \;\le\;& (p_2 - p_1)\,\mathcal{E}_u(z_1; a,b) + \frac{1}
+    {2}\,p_1(1 - p_1)\,\mathcal{N}_u(C_1; a,b) + \mathcal{T} _{u,v}(r_2, p_1; a,b),
+  \end{aligned}
+\end{equation}
+where $\mathcal E_u(z_1;a,b)$ is the upper bound in Lemma~\ref{lem:ripple-discrepancy}(b) for $|E_{r_1}|_{a,b}$ and
+$\mathcal{N}_u(C_1; a,b) = \frac{4(\Phi_u(b)-\Phi_u(a)) + 2}{K C_1} + \frac{0.0472\,\rho_u^2}{K C_1^2}(b-a)$.
+Starting with $p_2=0.49945$ and iterating up to the outer radius $1$
+leaves a terminal charge at most $p_{\mathrm{last}}(b-a)$.
+\end{proposition}
+
+\begin{proof}
+On $E_{r_2}\setminus E_{r_1}$ the flux lower bound gives
+$T\subseteq\{|\widehat W_u|\le1.52(S_{\mathrm{hi}}/C_1)^2+0.0023\}$
+after restriction to the layer. The phase here is $F_u$ with
+$|F_u'|=K|\mathcal F_u|\ge KC_1$. The variation estimate
+\lean{Swing.layer\_bound} on the monotone pieces of this layer gives
+\[
+ |T\cap(E_{r_2}\setminus E_{r_1})|_{a,b}
+ \le p_1|E_{r_2}\setminus E_{r_1}|_{a,b}
+ +\tfrac12p_1(1-p_1)\mathcal N_u(C_1;a,b).
+\]
+Subtracting $\mathcal T_{u,v}(r_2,p_1;a,b)$ from
+$\mathcal T_{u,v}(r_1,p_2;a,b)$ leaves the excess in this inequality
+and $(p_2-p_1)|E_{r_1}|_{a,b}$. This proves \eqref{eq:swing-tab-step}.
+At radius $1$ the edge is the entire interval.
+
+To use this bound for hits, \lean{Swing.shells} applies
+\eqref{eq:beam-quadratic-hit} on the portions meeting its flux and sign
+conditions. It accounts separately for small fluxes and for collars of
+radius $\mu_k$ around roots of $P_0$. A collar controls the sign of the
+polynomial between nearby points. The error estimate for the signal is
+used at the guarded hit itself.
+\end{proof}
+
+In the comparable-rate regime~(II) ($\rho_u = 0.5$ and $0.05 \le \rho_v \le 0.5$),
+$|\mathcal{F}_v(t)|/|\mathcal{F}_u(t)|$ can approach or exceed $1$, rendering
+\eqref{eq:beam-quadratic-hit} vacuous when $c = 0$. Here we first isolate the singular
+third-phase defect, establish strict angular band ordering across three shifted amplitude levels, and convert
+slow-phase collision-free span into Euclidean time measure via one-sided Abel summation.
+
+\begin{lemma}[Third-phase singular defect, three-band angular ordering, and Abel summation]\label{lem:twist-turn-abel}
+Let $1550\le K\le10000$ and let both rates lie in $[0.05,0.5]$.
+Let $F,G$ be oriented phase tracks for $u,v$ forming a pair in the sense
+of \lean{Turn.Pair} on $[a,b]\subset I_x$. In particular both waves
+$|W_u|,|W_v|$ are at least $0.125$ there and $0<F'\le G'$.
+For any function $H$ write $\Delta H=H(b)-H(a)$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item Put $G_u=2F_u+k\sin(2\pi F_u)-\Phi_u$.
+  The defect set $E=\{|\widehat W_u|\ge0.024,\ |\cos(2\pi G_u)|\le0.018\}$
+  satisfies
+  $\int_a^b\mathbf 1_E F'\dd t\le0.01357\Delta F+0.000329$.
+  Let $S$ and $P_1,P_2,P_3$ satisfy the three signed tests of
+  \lean{Scorecard.Trio} for $F,G$ at levels $4.75,7.5,21$, respectively.
+  Thus $S$ is measurable and off $S$ the tests give the bounds of
+  \lean{Twist.View} for the two oriented tracks. Suppose $D_0$ is a
+  polynomial with the same sign as $F'-0.917G'$ throughout $[a,b]$,
+  including equality. For the root counts $N_P$ of
+  Lemma~\ref{lem:half-period-and-telescoping}, define
+  \[
+   \mathcal C=0.0255N_{P_1}+0.0275N_{P_2}+0.0285N_{P_3}+0.124043N_{D_0}.
+  \]
+  Then the phase estimate on every subinterval $[s,t]\subset[a,b]$ is
+  \[
+   \int_s^t(0.148232-\mathbf 1_S) F'\dd z
+     \le0.4075+\mathcal C(t)-\mathcal C(s).
+  \]
+  \item \emph{One-sided Abel summation against reciprocal speed.} Let
+  $\psi \colon (a,b) \to \RR$ be integrable and suppose there exists a nondecreasing cost function
+  $\mathcal{C} \colon [a,b] \to \RR$ and a constant $\beta_0 \ge 0$ such that
+  $\int_{s}^{t} \psi(\tau)\dd\tau \le \beta_0 + \mathcal{C}(t) - \mathcal{C}(s)$ for all $a \le s \le t \le b$. Then
+  for every continuous weight $0\le\omega\le\overline\omega$ on $[a,b]$
+  of bounded variation, put
+  $B(\omega)=(\omega(a)+\omega(b)+\operatorname{Var}_{[a,b]}\omega)/2$.
+  We have
+  \begin{equation}\label{eq:abel-one-sided}
+    \int_a^b\omega(t)\psi(t)\dd t
+    \le\beta_0 B(\omega)+\overline\omega\,\Delta\mathcal C.
+  \end{equation}
+  In particular, under the hypotheses of~(a), on a cosine quarter-wave
+  of $\Phi_u$ and for $C>0$,
+  \[
+   0.14822\int_a^b g_u(t)\dd t-|S|_{a,b}
+   \le0.4075\left(\frac1{KC}+\frac{0.0472\rho_u^2}{KC^2}(b-a)\right)
+       +\frac{\Delta\mathcal C}{KC}.
+  \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) uses \lean{Twist.Track.On.defect\_bound} and
+\lean{Scorecard.phase\_bound}. The former controls the time spent in
+the defect with weight $F'$. The latter counts the changes of the
+three signed tests and of the $0.917$ comparison, with the four
+coefficients in $\mathcal C$. The hypotheses restrict to each
+subinterval, so the same boundary charge $0.4075$ works throughout.
+
+For~(b), take a partition $a=t_0<\cdots<t_n=b$, write
+$w_i=\omega(t_i)$ and put
+$H_i=\int_a^{t_i}\psi-\mathcal C(t_i)$.
+Let $m_i=\min_{0\le j\le i}H_j$. Then $m_i$ is nonincreasing and
+$0\le Z_i=H_i-m_i\le\beta_0$ by the interval hypothesis. Since $Z_0=0$,
+summation by parts gives
+\[
+ \begin{aligned}
+ \sum_{i=1}^n w_i(H_i-H_{i-1})
+ &\le w_nZ_n+\sum_{i=1}^{n-1}(w_i-w_{i+1})Z_i\\
+ &\le\beta_0\left(w_n+\sum_{i=1}^{n-1}(w_i-w_{i+1})_+\right)
+ \le\beta_0 B(\omega).
+ \end{aligned}
+\]
+The last bound follows by including the nonnegative drop from $w_0$
+to $w_1$ and writing each drop as half the absolute increment minus
+half the signed increment. The weighted increments of $\mathcal C$
+sum to at most $\overline\omega\,\Delta\mathcal C$.
+Continuity gives uniform convergence of the step weights as the mesh
+tends to zero, proving \eqref{eq:abel-one-sided}.
+
+For the application set $p_u=K|\mathcal F_u|$ and
+$\psi=(0.14822-\mathbf 1_S)p_u$.
+By \lean{Twist.Track.Active.tempo}, $F'$ and $p_u$ are within a
+factor $1.000001$ of each other. Considering $S$ and its complement
+separately gives $\psi\le(0.148232-\mathbf 1_S)F'$.
+Now $\omega=g_u/p_u=1/(K\max(C,|\mathcal F_u|))$ is continuous, and
+\lean{Swing.Live.variation} gives
+\[
+  B(\omega)\le \frac1{KC}+\frac{0.0472\rho_u^2}{KC^2}(b-a).
+\]
+In this estimate only the variation against the direction of monotonicity
+of the quarter-wave needs a separate charge. The identity
+$\omega\psi=(0.14822-\mathbf 1_S)g_u$ and $0\le g_u\le1$ now give
+the claim.
+\end{proof}
+
+We next combine Lemma~\ref{lem:twist-turn-abel} across all quarter-waves on $[x-9, x+9]$ using Rolle critical-point
+sharing for polynomial quotients and a flux-crossing velocity-separation test.
+
+\begin{theorem}[Comparable-rate half-turn scorecards, Rolle quotient sharing, and velocity separation]\label{thm:vault-traverse-single}
+Let $1550 \le K \le 10000$, let $(u,v)$ satisfy $\rho_u = 0.5$ and $0.05 \le \rho_v \le 0.5$, and let $|x| \le 9.02$
+and $w \in \RR$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{Common polynomial quotient and Rolle critical-point sharing.} There exist real
+  polynomials $P,H$ with $H(t)\ne0$ on $I_x$, $\deg H\le33$ and
+  \[
+    \deg P\le\bar d(\rho_v)
+    =212+\frac{82(0.5+\rho_v)+1270\cdot0.0487(0.25+\rho_v^2)}{0.89}
+    \le340.
+  \]
+  For each $|c|\le64$, $P+(c/K^3)H$ approximates $\mathcal S_c$
+  within $2\cdot10^{-19}$ at the guarded hits of
+  Theorem~\ref{thm:beam-polynomial-detector}(b). For the three pairs of
+  levels $\pm4.75,\pm7.5,\pm21$ the combined root collars have length
+  at most $0.00003$. There is a nondecreasing function $Z_{\mathrm{crit}}$
+  bounding the combined weighted root counts on the active tracks with
+  \begin{equation}\label{eq:vault-rolle-cap}
+    Z_{\mathrm{crit}}(x + 9) - Z_{\mathrm{crit}}(x - 9) \;\le\; 0.0815\,\Bigl(\bar{d}(\rho_v) +
+    36 + 2\bigl(\Upsilon(0.5, 18) + \Upsilon(\rho_v, 18)\bigr)\Bigr),
+  \end{equation}
+  where $\Upsilon(r, d) = \bigl(r + 0.047\,r^2(d/2 + 0.02)\bigr)d$ bounds the phase travel on a chunk of length $d$
+  closest to the origin. Denote the expression in parentheses on the
+  right of \eqref{eq:vault-rolle-cap} by $\mathcal C_{\mathrm{cap}}(\rho_v)$.
+  \item \emph{Half-turn scorecard, Abel summation, and flux-crossing velocity separation.} On
+  any chunk $[a,b]\subset I_x$ of length $d=b-a$ with
+  $|a|+|b|\le d+0.04$ and $|t|\le d+0.02$ for $a\le t\le b$,
+  and for each clip threshold $C>0$, we have the following estimates.
+  \begin{enumerate}[label=(\roman*)]
+    \item Packing monotone half-turns ($\Delta F = 0.492$) of the slower active track $F$
+    against the faster active track $G$ and applying the weighted estimate of
+    Lemma~\ref{lem:twist-turn-abel} proves
+    \begin{equation}\label{eq:traverse-collect}
+      \begin{aligned}
+        0.14822\,\bigl(\mathrm{net}_u(C; a,b) + \mathrm{net} _v(C; a,b) - d\bigr) &-
+        \Leb\bigl(\mathcal{V}(u,v,w,x) \cap (a,b)\bigr)\\
+        &\le\; 0.00003 + \mathcal{K}_{\mathrm{cost}}(\rho_v, d, C, p_{\mathrm{sw}}),
+      \end{aligned}
+    \end{equation}
+    where the cost, crossing allowance and grid size are
+    \[
+     \begin{aligned}
+      \mathcal K_{\mathrm{cost}}(r,d,C,p)
+        &=\frac{p+0.0815\,\mathcal C_{\mathrm{cap}}(r)}{1550C}
+          +0.4075\,\frac{0.0472(0.25+r^2)d}{1550C^2},\\
+      p_{\mathrm{sw}}&=0.4075\bigl(197.08+N_{\mathrm{grid}}(\rho_v,d)\bigr)
+           +0.124043\cdot394.16,\\
+      N_{\mathrm{grid}}(r,d)&=4\bigl(\Upsilon(0.5,d)+\Upsilon(r,d)\bigr)+3.
+     \end{aligned}
+    \]
+    \item \emph{Velocity separation improvement:} if in addition $\rho_v \le 0.28$ and
+    $\Phi_u'(t)\ge1.16\,\Phi_v'(t)$ throughout $[a,b]$, then on
+    each active subinterval where $|W_u|,|W_v|\ge0.125$, every point with
+    $|\mathcal F_u(t)|\le1.124|\mathcal F_v(t)|$ satisfies
+    $|\sin(2\pi\Phi_u(t))| \ge \max\bigl(0.22, 0.995|\sin(2\pi\Phi_v(t))|\bigr)$ and hence strict flux-derivative
+    separation
+    $0.0472\rho_u^2 + 1.124(2\pi\Phi_v'(t)^2|\sin 2\pi\Phi_v(t)| + 0.0472\rho_v^2) < 2\pi\Phi_u'(t)^2|\sin 2\pi\Phi_u(t)|$. Consequently $|\mathcal{F}_u(t)| - q|\mathcal{F}_v(t)|$ ($q \in \{1, 0.917, 1/0.917\}$) crosses zero at most
+    \emph{once} on each such piece with $|W_u|$ monotone, allowing $p_{\mathrm{sw}}$ in
+    \eqref{eq:traverse-collect} to be replaced by the degree-one ticket
+    $p_{\mathrm{lead}} = 1.063086\,N_{\mathrm{grid}}(\rho_v, d)$.
+  \end{enumerate}
+  \item \emph{Guarded single-detector estimate for small second rates.} If $[x-9, x+9]$ is split
+  into four origin-nearest blocks on which wave guards $r_j \ge 0.125$ enforce
+  $|\mathcal{F}_v(t)| \le 0.74\,|\mathcal{F}_u(t)|$ whenever $|W_u(t)| \ge r_j$, then the single unshifted detector
+  $c=0$ gives, for $C>0$,
+  \begin{equation}\label{eq:single-direct-bound}
+    \begin{aligned}
+      0.16299\,\mathrm{net}_v(C; x-9, x+9) &- \Leb\bigl(\mathcal{V}(u,v,w,x) \cap (x-9,
+      x+9)\bigr)\\
+      &\le\; 0.00003 + 0.16299\sum_{j=1}^4 E_{\mathrm{guard},j} + \mathcal{X}
+      _{\mathrm{dir}}(\rho_v, C).
+    \end{aligned}
+  \end{equation}
+  Here $E_{\mathrm{guard},j}$ bounds the length where $|W_u|\le r_j$
+  in block $j$. The direct cost is
+  \[
+   \mathcal X_{\mathrm{dir}}(r,C)=
+   \frac{0.0815\bar d(r)+0.2445\bigl(2\Upsilon(0.5,18)+4\Upsilon(r,18)+12\bigr)}
+        {1550C}
+   +\frac{0.2445\cdot0.0472r^2\cdot18}{1550C^2}.
+  \]
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), take $d=\lceil(\lambda+98)/0.89\rceil$ in the proof of
+Theorem~\ref{thm:beam-polynomial-detector} and use its unshifted polynomial
+$P$ with error at most $10^{-19}$. We have $100+d\le212+\lambda/0.89$.
+By \lean{Vault.head\_poly}, a polynomial $H$ of degree at most $33$
+approximates $h_uh_v$ on $I_x$ within $5\cdot10^{-12}$. It is nonzero
+there since $|h_i|\ge0.74\rho_i$. The extra error in the shifted signal
+is at most $64\cdot5\cdot10^{-12}/1550^3<10^{-19}$.
+The six collars have combined length at most $12\bar d(\rho_v)\mu_k
+\le12\cdot340\cdot6.2\cdot10^{-9}<0.00003$.
+
+Between two crossings of a fixed level $-c/K^3$ by $P/H$ there is
+a zero of $P'H-PH'$ by Rolle's theorem. This polynomial has degree at
+most $\deg P+32$ if nonzero. If it vanishes identically, the quotient
+is constant and there are no strict alternations. An identically zero
+level polynomial likewise needs no root cuts.
+The paired count in \lean{Vault.offers} combines the three level pairs,
+including changes of track direction. Its bound is $0.0815$ times
+$\bar d(\rho_v)+36$ plus $0.0815$ times twice the total phase travel.
+Bounding that travel by the two $\Upsilon$ terms gives
+\eqref{eq:vault-rolle-cap}.
+
+For~(b)(i), the sum of the two saved integrands minus one is
+nonpositive wherever either wave fails its $0.125$ guard. Elsewhere
+it is at most the clipped integrand of either arm. Use the slower
+track on each piece with fixed order, apply
+Lemma~\ref{lem:twist-turn-abel}(b), and sum the increments of the
+nondecreasing root counts. The two track polynomials each have degree
+at most $98.54$ by \lean{Traverse.degree\_le}. The comparison count
+in \lean{Traverse.slice\_discount} allows $197.08$ additional cuts for
+the ordering and $394.16$ roots for the two ratio comparisons.
+Together with the $N_{\mathrm{grid}}$ initial pieces, these give
+$p_{\mathrm{sw}}$. Applying \lean{Traverse.collect} includes the
+collar, phase travel and variation terms of \eqref{eq:traverse-collect}.
+
+For~(b)(ii), at a point with $|\mathcal F_u|\le1.124|\mathcal F_v|$,
+the rate gap gives $|W_u|\le0.97|W_v|+0.003\le0.973$.
+Squaring and using $\sin^2+\cos^2=1$ gives the two sine bounds.
+Write $A_i=2\pi(\Phi_i')^2|\sin(2\pi\Phi_i)|$ for $i=u,v$.
+Then $1.124A_v\le0.842 A_u$ by the sine and rate bounds, while
+$\Phi_u'\ge0.288$ gives $0.158A_u>0.018$.
+This exceeds $0.0472(0.5^2+1.124\cdot0.28^2)$, proving separation.
+By \lean{Traverse.near\_signs}, at every zero of
+$|\mathcal F_u|-q|\mathcal F_v|$ for $0\le q\le1.124$ the local
+crossing direction agrees with the monotonicity of $|W_u|$.
+This gives at most one crossing on an active quarter-wave.
+Use one linear test for $q=1$ and a separate linear test on each
+resulting piece for $q=0.917$ or $1/0.917$, according to the ordering.
+The cost per quarter-wave is at most $2(0.4075+0.124043)=1.063086$.
+
+Finally, for~(c), when $|W_u(t)| \ge r_j \ge 0.125$ implies $|\mathcal{F}_v(t)| \le 0.74\,|\mathcal{F}_u(t)|$, $v$ is
+strictly the slower track everywhere outside $\{|W_u| < r_j\}$ with speed ratio $\le 0.74 < 0.917$, so every
+half-turn lane of $v$ directly earns the full $0.163$ wide-band quota using only the single unshifted detector $P_0$
+(no third-phase singular defect and no ratio-crossing polynomial $D$), yielding $0.16299\,\mathrm{net}_v$ after Abel
+summation and paying $0.2445/(K C)$ per quarter-turn plus $0.16299\,E_{\mathrm{guard},j}$ on $\{|W_u| < r_j\}$.
+\end{proof}
+
+\subsection{Unequal-Rate and Equal-Rate Paired Trial Exclusions}\label{subsec:gauge-units-exclusions}
+\correspondence{This subsection corresponds to \lean{Gauge/\allowbreak Partition.lean}, \lean{Tree.lean}, \lean{Data.lean} and \lean{Units/\allowbreak Rates.lean}, \lean{Tree.lean}, \lean{Data.lean}, \lean{Conclusion.lean}, notably \lean{Gauge.\allowbreak Tree.\allowbreak sound}, \lean{Gauge.\allowbreak cuts\_checked}, \lean{Gauge.\allowbreak unequal}, \lean{Units.\allowbreak Tree.\allowbreak sound}, \lean{Units.\allowbreak checked}, \lean{Units.\allowbreak equal}, \lean{Units.\allowbreak exclusion}, and \lean{Units.\allowbreak tests}.}
+
+We now discharge the two velocity domains~(I) and~(II) of \eqref{eq:beam-two-regimes} by recursive rational domain
+decomposition. All certificate computations are performed in exact nonnegative rational arithmetic over pairs
+$(n, d) \in \NN \times \NN_{>0}$ (with base unit $10^{-6}$) so that every inequality reduces to an exact
+natural-number cross-multiplication $n_1 d_2 \le n_2 d_1$.
+
+To exploit the fact that the phase-rate drift $|\Phi'(t) - \rho| \le O(\rho^2\,|t|)$ is smallest near the origin
+$t = 0$, we never evaluate a uniform frequency bound across the worst-case endpoint $|t| \le 18.02$ all at once.
+Instead, given $|x| \le 9.02$, we orient $[x-9, x+9]$ from the end closest to $0$:
+\begin{itemize}[leftmargin=2.2em]
+  \item if $x \ge 0$, we partition $[x-9, x+9]$ from left to right into $[x-9, x]$, $[x, x+3]$, $[x+3, x+6]$, and $[x+6, x+9]$;
+  \item if $x < 0$, we partition $[x-9, x+9]$ from right to left into $[x, x+9]$, $[x-3, x]$,
+  $[x-6, x-3]$, and $[x-9, x-6]$.
+\end{itemize}
+In both cases, the four blocks have exact lengths $(9, 3, 3, 3)$ summing to $18$, and on block $j \in \{1,2,3,4\}$
+every point $z$ satisfies $|z| \le (9.02, 12.02, 15.02, 18.02)_j$, respectively.
+
+\begin{theorem}[Unequal-rate and comparable-rate paired beam exclusions]\label{thm:beam-exclusions-complete}
+Let $1550 \le K \le 10000$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{Unequal-rate exclusion.} For every rescaled arm pair $(u,v)$ with
+  $1 \le \rho_u \le 3$ and $\rho_v \le 0.225\,\rho_u - 0.125$, every $w \in \RR$, and every $|x| \le 9.02$,
+  \begin{equation}\label{eq:unequal-gap-065}
+    \Leb\bigl(\mathcal{V}(u,v,w,x) \cap (x-9, x+9)\bigr) \;\ge\; 0.65.
+  \end{equation}
+  \item \emph{Comparable-rate exclusion.} For every rescaled arm pair $(u,v)$ with
+  $\rho_u = 0.5$ and $0.05 \le \rho_v \le 0.5$, every $w \in \RR$, and every $|x| \le 9.02$,
+  \eqref{eq:unequal-gap-065} also holds.
+  \item \emph{Uniform moderate-regime local test density.} Consequently, for every parameter $k$
+  with $1550 \le K = 2\pi k \le 10000$ and every extended saddle deal $A$, the two-arm delayed window test family
+  satisfies Proposition~\ref{prop:spill-meter-trial} with uniform contraction density
+  \begin{equation}\label{eq:uniform-contraction-0299196}
+    s \;=\; 0.299196.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), on $1550 \le K \le 10000$, the rescaling definition of $B$ guarantees $K\rho_v^2 \ge 2.99$,
+$K\rho_v \ge \sqrt{1550 \times 2.99} > 68$, and $\rho_v \ge 0.017$, while $\rho_u \le 3$ implies
+$\rho_v \le 0.225 \times 3 - 0.125 = 0.55$. Thus $(\rho_u, \rho_v)$ lies in the root box
+$\mathcal{B}_0 = [1, 3] \times [0.017, 0.55]$. A binary axis-aligned partition tree recursively splits boxes in
+$\rho_u$ or $\rho_v$, pruning any sub-box $[\underline{u}, \overline{u}] \times [\underline{v}, \overline{v}]$ with
+$0.225\,\overline{u} < \underline{v} + 0.125$ (which is disjoint from $\rho_v \le 0.225\rho_u - 0.125$) and attaching
+to each surviving leaf box a quadruple of cutoff chains (Proposition~\ref{prop:swing-shell-recurrence} on the four
+origin-nearest blocks of lengths $9, 3, 3, 3$, decoded from base-$10^6$/$10^7$ packed natural numbers) together with
+a slow-marginal shade plan $(y, p, q, n)$ at clip $C_{\mathrm{clip}} = (1 - 0.0487\overline{v}\cdot 18.02)\,y\,\rho_v$. At every leaf, exact rational arithmetic verifies
+\[
+  0.765 + Q_{\mathrm{quads}} + Q_{\mathrm{root}} + Q_{\mathrm{rate}} +
+  \Lambda_{\mathrm{fac}}\,E_{\mathrm{nar}} + 0.49945\,M_{\mathrm{miss}} \;\le\; 0.49945 \times
+  18 \;=\; 8.9901,
+\]
+where $Q_{\mathrm{root}}$ uses the lower bound $K\rho_v \ge \max(68, 1550\,\underline{v}, 2.99/\overline{v})$ and
+the degree is at most $700$ by \lean{Gauge.Box.degree\_small}.
+This includes the ceiling in $d$ and the extra $100$ degrees.
+Thus the root collars have length at most $700\cdot2\mu_k\le0.00001$.
+Subtracting the collision toll from
+$0.49945\int_{x-9}^{x+9}\min(1, |\mathcal{F}_v|/C_{\mathrm{clip}})\dd t \ge 0.49945(18 - M_{\mathrm{miss}})$ leaves
+$\Leb(\mathcal{V}(u,v,w,x) \cap (x-9,x+9)) \ge 0.765 - 0.00001 = 0.76499 > 0.65$.
+
+For~(b), the $18$ leaves of \lean{Units.cuts} partition
+$\rho_v\in[0.05,0.5]$ at $\rho_u=0.5$. The certificate
+\lean{Units.checked} uses three cases of Theorem~\ref{thm:vault-traverse-single}.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item On $[0.05, 0.115]$ ($5$ subintervals: $[0.05, 0.057]$, $[0.057, 0.071]$,
+  $[0.071, 0.091]$, $[0.091, 0.1085]$, $[0.1085, 0.115]$), four guarded thresholds $r_j \ge 0.125$ verify
+  $1.00131(\overline{v} + 0.047\overline{v}^2 T_j) \le 0.74(r_j - 0.00131)(0.5 - 0.047 \cdot 0.25\,T_j)$ and audit
+  \eqref{eq:single-direct-bound} via
+  $0.65003 + 0.16299(E_{\mathrm{guards}} + W_{\mathrm{slow}}) + \mathcal{X}_{\mathrm{dir}}(\overline{v}, C) \le 0.16299 \times 18$, forcing $\Leb(\mathcal{V}) \ge 0.65003 - 0.00003 = 0.65$.
+  \item On $[0.115, 0.276]$ ($4$ subintervals: $[0.115, 0.159]$, $[0.159, 0.2325]$,
+  $[0.2325, 0.271]$, $[0.271, 0.276]$), origin-nearest chunks of lengths $t \in \{18, 15.5, 11.75, 11.25\}$ verify
+  $\overline{v} \le 0.28$ and
+  $1.16\bigl(\overline{v} + 0.047\overline{v}^2(t+0.02)\bigr) \le 0.5 - 0.047 \cdot 0.25\,(t+0.02)$, activating the
+  velocity-separation ticket $p_{\mathrm{lead}}$ of Theorem~\ref{thm:vault-traverse-single}(b)(ii) and auditing
+  $0.65003 + 0.14822(W_{\mathrm{fast}} + W_{\mathrm{slow}}) + \mathcal{K}_{\mathrm{cost}}(\overline{v}, t, C, p_{\mathrm{lead}}) \le 0.14822\,t$, whence $\Leb(\mathcal{V}) \ge 0.65$ already on the sub-chunk of length $t \le 18$.
+  \item On $[0.276,0.5]$ the nine subintervals have internal cuts
+  $0.2795$, $0.286$, $0.2965$, $0.3135$, $0.3395$, $0.3755$, $0.421$ and $0.4725$.
+  Splitting the fast
+  $\rho_u = 0.5$ veil deficit into two length-$9$ near/far halves ($|z| \le 9.02$ and $|z| \le 18.02$) and using the
+  full Rolle quotient ticket $p_{\mathrm{sw}}$ of Theorem~\ref{thm:vault-traverse-single}(b)(i) verifies
+  $0.65003 + 0.14822(W_{\mathrm{split}} + W_{\mathrm{slow}}) + \mathcal{K}_{\mathrm{cost}}(\overline{v}, 18, C, p_{\mathrm{sw}}) \le 0.14822 \times 18$, again forcing $\Leb(\mathcal{V}) \ge 0.65$.
+\end{enumerate}
+Part~(c) now follows immediately from Theorem~\ref{thm:beam-polynomial-detector}(c); Table~\ref{tab:units-18-leaves}
+summarizes the three leaf strategies of the $18$-interval comparable-rate partition.
+\end{proof}
+
+\begin{table}[t]
+\centering
+\caption{Three-strategy $18$-leaf partition of $\rho_v \in [0.05, 0.5]$ at $\rho_u = 0.5$.}
+\label{tab:units-18-leaves}
+\small
+\begin{tabular}{@{}lllll@{}}
+\toprule
+Strategy & $\rho_v$ range & Leaves & Block lengths & Clip $C$ and mechanism \\
+\midrule
+Single detector & $[0.050,\, 0.115]$ & $5$ & $9+3+3+3$ & $[0.036, 0.0435]$; $c = 0$, $|\mathcal{F}_v| \le 0.74|\mathcal{F}_u|$ \\
+Velocity lead & $[0.115,\, 0.276]$ & $4$ & $18, 15.5, 11.75, 11.25$ & $[0.0645, 0.111]$; $\Phi_u' \ge 1.16\Phi_v'$, $\deg D \le 1$ \\
+Rolle quotient & $[0.276,\, 0.500]$ & $9$ & $9+9$ (near/far) & $[0.1275, 0.141]$; $3$ pairs of levels of $P/H$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\subsection{Linear-Programming Cost Synthesis and Closure of the Main Theorems}\label{subsec:lp-synthesis-closure}
+\correspondence{This subsection corresponds to \lean{Comparison/\allowbreak Region.lean}, \lean{Comparison/\allowbreak Upper.lean}, \lean{StandardMap\allowbreak Moderate\allowbreak Threshold.lean}, and \lean{Solution.lean}, notably \lean{Region.\allowbreak return\_bounds}, \lean{Region.\allowbreak physical\_costs}, \lean{Region.\allowbreak upperDeal}, \lean{Region.\allowbreak upperDealRisk}, \lean{Region.\allowbreak upperDeal\_price}, \lean{Region.\allowbreak upperBudget}, \lean{Region.\allowbreak upperTest}, \lean{Region.\allowbreak upper\_control}, \lean{loss\_control}, \lean{entropy\_lower\_bound}, and \lean{threshold\_bound}.}
+
+We are ready to assemble all quantitative bounds on the moderate-kick interval $3130 \le K = 2\pi k \le 10000$,
+derive a contradiction from any hypothetical minimal crossing $N > 60{,}000$, and combine the moderate and high
+parameter regimes to prove the main theorems of the paper.
+
+First, we evaluate the parameter-dependent allowances $(Y, Z, E, C, P)$ uniformly across $3130 \le K \le 10000$---crucially including all resonant values of $k$ without parameter excision.
+
+\begin{proposition}[Uniform moderate-regime return and short-window allowances with peak-mass rebate]\label{prop:moderate-allowances}
+Let $3130 \le K = 2\pi k \le 10000$ and let $p = 2000^2\,m(\chi(k))$ denote the scaled radius-twelve peak area. Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{Peak area and return trail errors.} One has $0 \le p \le P = 0.294$, and the full
+  and clipped return trail expectations satisfy
+  \begin{equation}\label{eq:Y-Z-values}
+    2000^2\int_{\TT^2} y_0\dd m \;\le\; Y \;=\; 167.07, \qquad
+    2000^2\int_{\TT^2} z_0\dd m \;\le\; Z \;=\; 90.7.
+  \end{equation}
+  \item \emph{Physical and trimmed short charges with peak-mass rebate.} Write
+  \[
+    E_{\mathrm{phys}}(k)=2000^2\int_{\TT^2}\delta^{\mathrm{phys}}_0\dd m,\qquad
+    C_{\mathrm{trim}}(k)=2000^2\int_{\TT^2}\delta^{\mathrm{trim}}_0\dd m .
+  \]
+  These charges satisfy
+  \begin{equation}\label{eq:E-C-rebate-bounds}
+    E_{\mathrm{phys}}(k) + 11.095\,p \;\le\; E \;=\; 39.57, \qquad
+    C_{\mathrm{trim}}(k) + 11.095\,p \;\le\; C \;=\; 31.29,
+  \end{equation}
+  and therefore $2000^2\int_{\TT^2} q_0\dd m \le Z + E - 11.095\,p \le 130.27$ and
+  $2000^2\int_{\TT^2} q^{\mathrm{short}}_0\dd m \le Z + C - 11.095\,p$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), since $\chi(k) \subset R_5(k)$ is refined on $|i| \le 5$ to residual tolerance $M^{-11}$ and bounded via the
+fixed-point subdivision certificate on $K \ge 3130$, one has $p = 2000^2\,m(\chi(k)) \le 0.294$. Furthermore, across
+$K \ge 3130$, evaluating the exponential moment generating function of the long-return run distribution with
+parameters $(C_0, D_0, t_0) = (0.12355, 0.12138, 6.1289)$ certifies the uniform return-budget constant
+$d_{\mathrm{ret}} = 7.325$. Substituting $d_{\mathrm{ret}} = 7.325$ into the two tilted block-$102$ trail laws (with
+per-step drifts $0.0255$ for $y_0$ and $0.0152$ for $z_0$) yields $2000^2\int y_0\dd m \le 167.07 = Y$ and
+$2000^2\int z_0\dd m \le 90.7 = Z$.
+
+For~(b), the scale for $K\ge0$ is
+$\sigma(k)=\max\{\min(K,1600),0.625\min(K,10000)\}$.
+The detuning test selects the near or outer estimate at this scale.
+For $K\ge3130$ we have $\sigma(k)\ge1956.25$.
+Setting $d_{\mathrm{sc}}=0.79234$ gives
+\[
+  d_{\mathrm{sc}}\,\sigma(k) \;\ge\; 0.79234 \times 1956.25 \;=\; 1550.015125 \;\ge\; 1550.
+\]
+Consequently, for every measurable singular-potential set $S \subset \TT^2$ whose $\sigma(k)K$-weighted measure
+satisfies $\sigma(k)K\,m(S) \le a$, multiplying by $d_{\mathrm{sc}}\,\sigma(k) \ge 1550$ gives
+$1550\,K\,m(S) \le a\,d_{\mathrm{sc}}$. Summing the kernel-integrated singular-potential expectations (which retain a
+credit of $11.095\,m(\chi(k))$ from excising the peak core before charging the surrounding collars of $R_3(k)$,
+$R_5(k)$, and the wide short-trim zone) yields
+\begin{align*}
+  1550\,K\,\Bigl(\int_{\TT^2} \delta^{\mathrm{phys}}_0\dd m + 11.095\,m(\chi(k))\Bigr) &\;\le\;
+  27 + 26.49 \times 0.79234 \;=\; 47.9890866,\\
+  1550\,K\,\Bigl(\int_{\TT^2} \delta^{\mathrm{trim}}_0\dd m + 11.095\,m(\chi(k))\Bigr) &\;\le\;
+  16.95 + 26.49 \times 0.79234 \;=\; 37.9390866.
+\end{align*}
+Because $K \ge 3130$, multiplying both sides by
+$\frac{2000^2}{1550\,K} \le \frac{2000^2}{1550 \times 3130} = \frac{4{,}000{,}000}{4{,}851{,}500}$ gives
+\begin{align*}
+  E_{\mathrm{phys}}(k) + 11.095\,p &\;\le\; \frac{4{,}000{,}000 \times
+  47.9890866}{4{,}851{,}500} \;=\; 39.566391\dots \;\le\; 39.57 \;=\; E,\\
+  C_{\mathrm{trim}}(k) + 11.095\,p &\;\le\; \frac{4{,}000{,}000 \times
+  37.9390866}{4{,}851{,}500} \;=\; 31.280294\dots \;\le\; 31.29 \;=\; C,
+\end{align*}
+proving \eqref{eq:E-C-rebate-bounds}.
+\end{proof}
+
+Next, we specify the explicit eight-parameter linear-programming weight tuple and verify every constraint of
+Definition~\ref{def:saddle-weights}, Lemma~\ref{lem:deal-comparison}(c), and
+Theorem~\ref{thm:peak-price-bound}(a),(c).
+
+\begin{proposition}[Verification of the moderate-regime linear-programming deal]\label{prop:upper-deal-check}
+Define the eight-tuple $A_\star = (x, \alpha, \beta, \gamma, c, \mathrm{rate}, \mathrm{net}, \mathrm{scale})$ by
+\begin{equation}\label{eq:upper-deal-tuple}
+  \begin{aligned}
+    (x,\; \alpha,\; \beta,\; \gamma,\; c) &\;=\; (0.1601075,\; 0.4137057,\; 0.3914916,\;
+    0.0168001,\; 0.0346952),\\
+    (\mathrm{rate},\; \mathrm{net},\; \mathrm{scale}) &\;=\; (1.078254,\; 0.635,\; 3.259701).
+  \end{aligned}
+\end{equation}
+Then:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item $A_\star$ satisfies all linear constraints \eqref{eq:saddle-weight-constraints} and
+  \eqref{eq:deal-constraints};
+  \item $A_\star$ satisfies the discrete lattice risk condition \eqref{eq:discrete-risk-budget}
+  at the uniform local contraction density $s = 0.299196$; and
+  \item the scalar peak price \eqref{eq:deal-price-def} of $A_\star$ satisfies
+  \begin{equation}\label{eq:upper-deal-price-3178}
+    \Pi(A_\star) \;\le\; 3178.63.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{table}[t]
+\centering
+\caption{Linear-programming constraints and discrete risk budget for $A_\star$. Margins are rounded to four significant figures.}
+\label{tab:upper-deal-verification}
+\small
+\begin{tabular}{@{}llll@{}}
+\toprule
+Constraint & Left-hand side & Right-hand side & Margin \\
+\midrule
+$x + \alpha + \beta + c = 1$ & $1.0000000$ & $1.0000000$ & exact \\
+$2.2\,x \le \alpha$ & $0.3522365$ & $0.4137057$ & $6.147 \times 10^{-2}$ \\
+$\gamma + 0.0323\,\alpha + 0.000022 \le 0.87\,c$ & $0.03018479411$ & $0.03018482400$ & $2.989 \times 10^{-8}$ \\
+$0.076\,\mathrm{rate} \le \mathrm{net}$ & $0.081947304$ & $0.635000000$ & $5.531 \times 10^{-1}$ \\
+$\mathrm{scale} \le \frac{303}{97}\mathrm{net} + \frac{20.12}{17}\mathrm{rate} - 10^{-6}$ & $3.259701000$ & $3.259701023\dots$ & $2.338 \times 10^{-8}$ \\
+$\frac{206}{97}\,\mathrm{net} \le \mathrm{scale}\,\alpha$ & $1.348556701\dots$ & $1.3485568839957$ & $1.830 \times 10^{-7}$ \\
+$\frac{20.12}{17}\,\mathrm{rate} \le \mathrm{scale}\,\beta$ & $1.276145322\dots$ & $1.276145560\dots$ & $2.377 \times 10^{-7}$ \\
+$\frac{1}{2048}\mathrm{net} + 0.0505012\,\mathrm{rate} \le \mathrm{scale}\,\gamma$ & $0.054763179\dots$ & $0.0547633027701$ & $1.233 \times 10^{-7}$ \\
+$(1-s)(1-qd) + s(1+h) \le 0.9999995$ & $0.999999138\dots$ & $0.999999500$ & $3.618 \times 10^{-7}$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{proof}
+Part~(a) follows by direct rational arithmetic as displayed in Table~\ref{tab:upper-deal-verification}, together with
+the range checks $x \in [0, 0.25]$, $\alpha \in [0, 0.6]$, $\beta \ge 0$, $c \in [0.008, 0.1]$, and
+$\mathrm{scale} > 0$.
+
+For~(b), set $h = \mathrm{net} = 0.635 \in [0.1, 1]$, $q = 1/(1 + h) = 1/1.635 = 200/327 \in [0.5, 1]$, and
+$d = 0.443254 \in [0, h]$, so $h + d = 0.635 + 0.443254 = 1.078254 = \mathrm{rate}$ and $q(1+h) = 1$. At
+$s = 0.299196$, we compute
+\[
+  (1 - 0.299196)\Bigl(1 - \frac{200} {327}\times 0.443254\Bigr) + 0.299196 \times 1.635 \;=\;
+  0.999999138155\dots \;\le\; 0.9999995,
+\]
+verifying \eqref{eq:discrete-risk-budget}.
+
+For~(c), we first evaluate the baseline floor
+$M_{\mathrm{lim}}(A_\star) = \max(1509, 5880 \times 0.1601075) = \max(1509, 941.4321) = 1509$. Next,
+$2367\,\mathrm{net} - 118.172808\,\mathrm{rate} = 1503.045 - 127.420302917232 = 1375.624697082768$, so
+\[
+  \mathcal{R} _{A_\star}(0,0,0) \;=\; \frac{1375.624697082768 + 1.006 \times 1.078254 \times
+  \frac{1.9} {17}}{3.259701} \;=\; 422.0466634\dots,
+\]
+giving $574.3 + 2\,\mathcal{R}_{A_\star}(0,0,0) = 1418.3933268\dots \le 1509$, so
+$\max(574.3 + 2\,\mathcal{R}_{A_\star}(0,0,0), M_{\mathrm{lim}}(A_\star)) = 1509$. Adding the early-relay and
+late-reserve terms in \eqref{eq:deal-price-def} gives
+\[
+  \begin{aligned}
+    \Pi(A_\star) &\;=\; 1509 + 340.4 \times \frac{2.012 \times 1.078254} {3.259701} +
+    \frac{4704} {3.259701}\\
+    &\;=\; 1509 + 226.54831689\dots + 1443.07714112\dots \;=\; 3178.625458\dots \;\le\; 3178.63,
+  \end{aligned}
+\]
+proving \eqref{eq:upper-deal-price-3178}.
+\end{proof}
+
+\begin{theorem}[Moderate-regime crossing contradiction and uniform loss control]\label{thm:moderate-loss-control}
+For every parameter $k \in \RR$ with $3130 \le K = 2\pi k \le 10000$ and every block length $n \ge 1$,
+\begin{equation}\label{eq:moderate-loss-control}
+  x_n(k) \;=\; 2000^2\,\beta_n(k) \;<\; 35{,}200 \qquad \Bigl(\text{equivalently, }\; \beta_n(k)
+  \;<\; \frac{11} {1250}\Bigr).
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix $k$ with $3130 \le K \le 10000$. By dilation subadditivity ($\beta_n(k) \le \beta_{a n}(k)$ for $a \ge 1$) and
+the starting-length bound $x_{60000}(k) < 35{,}200$, if
+\eqref{eq:moderate-loss-control} failed for some $n \ge 1$ there would exist a minimal crossing
+horizon $N > 60{,}000$ satisfying $x_N(k) \ge 35{,}200$ and $x_j(k) < 35{,}200$ for all $60{,}000 \le j < N$.
+
+Let $p = 2000^2\,m(\chi(k))$. By Proposition~\ref{prop:moderate-allowances}, $p \in [0, 0.294]$, the quadruple
+$(Y, Z, G, P) = (167.07, 90.7, 130.27, 0.294)$ is a valid survey allowance,
+$E_{\mathrm{phys}}(k) \le 39.57 - 11.095\,p$, and
+$2000^2\int_{\TT^2} q^{\mathrm{short}}_0\dd m \le 121.99 - 11.095\,p$. By Theorem~\ref{thm:steer-fixed-point}(b), the
+joint steering income satisfies
+\[
+  \frac{2000^2} {N}\,\mathcal{I}_{\mathrm{steer}}(k,N) \;\le\; I_\star \;=\; \frac{1.073}
+  {2000^2}\times 93{,}164 \times 85{,}560 \;=\; 2138.25075108.
+\]
+By Theorem~\ref{thm:beam-exclusions-complete}(c), Proposition~\ref{prop:upper-deal-check}(b),(c), and
+Theorem~\ref{thm:peak-price-bound}(c), the expected peak wage of $A_\star$ satisfies
+\[
+  2000^2\int_{\TT^2} \mathcal{W} _{A_\star}(k,N,U)\dd m(U) \;\le\; \Pi(A_\star)\,p \;\le\;
+  3178.63\,p.
+\]
+Applying Theorem~\ref{thm:saddle-necessary} to $A_\star$ at the hypothetical crossing $N$ therefore forces
+\begin{equation}\label{eq:crossing-lower-5635}
+  35{,}200\,x \;=\; 35{,}200 \times 0.1601075 \;=\; 5635.784 \;\le\; \mathcal{U}(p),
+\end{equation}
+where $\mathcal{U}(p)$ is the affine function of $p \in [0, 0.294]$ given by
+\begin{align*}
+  \mathcal{U} (p) &\;=\; 41 + 484\,x + 11.284\,(121.99 - 11.095\,p) + (3.01 + 2.009\,x)\,(39.57
+  - 11.095\,p)\\
+  &\qquad + c\,(167.07) + \alpha\,(90.7) + 448\,x + 30.604\,\beta + (97.32 + 241\,x)\,p +
+  1.366\,I_\star + 3178.63\,p.
+\end{align*}
+Collecting the constant term and the linear coefficient of $p$ for $A_\star$ yields
+\[
+  \mathcal{U}(0) \;=\; 4674.740345589655,
+\]
+and net linear slope
+\[
+  \mu_{\mathrm{net}} \;=\; 3178.63 + 97.32 + 241\,x - 11.095\,\bigl(11.284 + 3.01 +
+  2.009\,x\bigr) \;=\; 3152.37520454\dots \;>\; 0.
+\]
+The rebate in Proposition~\ref{prop:moderate-allowances}(b) reduces the
+slope by $162.1607029594125$, saving more than $47.67$ at $p=0.294$.
+Since the resulting slope is positive, the maximum is attained at the
+right endpoint. In fact,
+\begin{equation}\label{eq:crossing-upper-5601}
+  \sup_{p\in[0,0.294]}\mathcal U(p)=\mathcal U(0.294)
+    =5601.538655724587725 < 5635.784 = 35{,}200x,
+\end{equation}
+contradicting \eqref{eq:crossing-lower-5635} with a strict safety margin exceeding $34.245$. No moderate-regime
+crossing horizon $N$ can exist, proving \eqref{eq:moderate-loss-control} for all $n \ge 1$.
+\end{proof}
+
+Combining Theorem~\ref{thm:moderate-loss-control} on $3130 \le K \le 10000$ with Theorem~\ref{thm:high-ray-loss-control} on $K \ge 10000$ immediately establishes uniform finite-length loss control across the entire closed parameter ray $k \ge 1565/\pi$, completing the proofs of Theorem~\ref{thm:main-entropy} and Corollary~\ref{cor:threshold-bound}.
+
+\begin{proof}[Completion of the proofs of Theorem~\ref{thm:main-entropy} and Corollary~\ref{cor:threshold-bound}]
+Let $k \in \RR$ satisfy $k \ge 1565/\pi$, so that $K = 2\pi k \ge 3130$ and $M = 2\pi k + 4 \ge 3134$. We first verify uniform loss control~\eqref{eq:loss-control-def}, namely $2000^2\,\beta_n(k) < 35{,}200$ for every integer $n \ge 1$:
+\begin{itemize}[leftmargin=2.2em]
+  \item If $K \le 10000$, then $3130 \le K \le 10000$, and Theorem~\ref{thm:moderate-loss-control} gives $2000^2\,\beta_n(k) < 35{,}200$ directly for every $n \ge 1$.
+  \item If $K > 10000$ (in fact for every $K \ge 10000$), Theorem~\ref{thm:high-ray-loss-control} gives $10^8\,\beta_n(k) < 400{,}000$, whence
+  \[
+    2000^2\,\beta_n(k) \;=\; \frac{4 \times 10^6}{10^8}\bigl(10^8\,\beta_n(k)\bigr) \;<\; \frac{400{,}000}{25} \;=\; 16{,}000 \;<\; 35{,}200
+  \]
+  (equivalently, $\beta_n(k) < \frac{1}{250} < \frac{11}{1250}$) for every $n \ge 1$.
+\end{itemize}
+Thus uniform loss control~\eqref{eq:loss-control-def} holds for every $k \ge 1565/\pi$. Invoking Proposition~\ref{prop:entropy-from-loss} yields the quantitative metric entropy lower bound
+\[
+  0 \;<\; \log(\pi k) - \frac{11}{1250}\log(2\pi k + 4) \;\le\; h_m(f_k) \;<\; \infty
+\]
+for every $k \ge 1565/\pi$, which completes the proof of Theorem~\ref{thm:main-entropy}. As shown in Subsection~\ref{subsec:main-results}, Theorem~\ref{thm:main-entropy} implies $1565/\pi \in \mathcal{R}$, and since $\mathcal{R}$ is bounded below by $0$, taking the infimum yields $k_0 = \inf\mathcal{R} \le 1565/\pi$, completing the proof of Corollary~\ref{cor:threshold-bound}.
+\end{proof}

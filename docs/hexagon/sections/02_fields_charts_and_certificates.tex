@@ -1,0 +1,843 @@
+\section{Normalized Orbit Fields, Resonance Charts, and Certified Area Bounds}\label{sec:peaks-charts}
+
+\correspondence{This section corresponds to the directories \lean{Fields}, \lean{Sharp},
+\lean{Large}, \lean{Charts}, \lean{Certificate}, \lean{Low}, and \lean{Outer} under
+\lean{StandardMapModerateThreshold}.}
+
+To control the finite-length expansion loss of the companion transfer-matrix cocycle uniformly down to $K = 2\pi k
+= 3130$ without excising resonant parameters, we isolate the phase-space events where consecutive transfer steps
+nearly cancel. Normalizing an almost-singular orbit segment at a maximally amplified interior date produces a
+bounded scalar sequence satisfying an approximate homogeneous three-term recurrence. These \emph{admissible orbit
+fields} define compact Borel peak events $R_3(k)$, $R_5(k)$, and $\chi(k)$ on $\TT^2$. In this section we
+establish compactness and score-envelope integrability for orbit fields (Subsection~\ref{subsec:orbit-fields}),
+bound the mean single-step singular-value excess and adaptive reciprocal-weight integrals on monotone arcs
+(Subsection~\ref{subsec:singular-excess-arcs}), construct signed quarter-turn resonance charts and
+measure-preserving time reversal (Subsection~\ref{subsec:quarter-charts}), prove analytic defect-tube measure
+bounds when both neighboring potentials are large (Subsection~\ref{subsec:large-neighbors}), prove soundness of a
+fixed-point ($B = 10^4$) Taylor, continuant, and secant subdivision engine
+(Subsection~\ref{subsec:certificate-engine}), and combine certified sector covers with a remote-detuning slice
+estimate to obtain parameter-free two-scale area bounds on $R_5(k)$ and $\chi(k)$
+(Subsections~\ref{subsec:near-and-outer-covers}--\ref{subsec:radius-five-synthesis}).
+
+\subsection{Normalized Orbit Fields, Compact Peak Events, and Score Envelopes}\label{subsec:orbit-fields}
+
+\correspondence{Formalized in \lean{Fields} (\lean{Peak.lean}, \lean{Maximum.lean}, and
+\lean{Cost.lean}); key declarations include \lean{Admissible}, \lean{peak\_compact}, \lean{peak\_measurable},
+\lean{R3}, \lean{R5}, \lean{chi}, \lean{chi\_subset\_R5}, \lean{Scores.\allowbreak best}, \lean{Scores.\allowbreak
+integrable}, \lean{rowWeight}, and \lean{rowNorm\_le\_weight}.}
+
+We work in companion coordinates on $\TT^2 = \TT \times \TT$ ($\TT = \RR/\ZZ$) equipped with normalized Lebesgue
+probability area $m$. For $k \in \RR$, set $K = 2\pi k$ and $M = K + 4$. The companion automorphism $T_k : \TT^2
+\to \TT^2$,
+\[
+  T_k(q_0, q_{-1}) \;=\; \bigl(2q_0 + k\sin(2\pi q_0) - q_{-1},\; q_0\bigr) \pmod 1,
+\]
+is an $m$-preserving diffeomorphism. Writing $q_i(z) = (T_k^i z)_1 \in \TT$ for $z \in \TT^2$ and $i \in \ZZ$, we
+have $q_0(z) = z_1$, $q_{i-1}(z) = (T_k^i z)_2$, $q_{-1}(z) = z_2$, and
+\begin{equation}\label{eq:companion-recurrence}
+  q_{i+1}(z) \;=\; 2q_i(z) + k\sin\bigl(2\pi q_i(z)\bigr) - q_{i-1}(z) \quad \text{in } \TT.
+\end{equation}
+With the torus potential $\mathcal{V}_k(q) = 2 + K\cos(2\pi q)$, the continuous orbit potential $v_i(z) =
+\mathcal{V}_k(q_i(z))$ satisfies $v_i(T_k^j z) = v_{i+j}(z)$ for all $i,j \in \ZZ$, and $|v_i(z)| \le K + 2 = M -
+2$ whenever $k \ge 0$.
+
+\begin{definition}[Orbit fields, residuals, and peak events]\label{def:orbit-fields-peaks}
+For an \emph{orbit field} $u = (u_i)_{i \in \ZZ} \in \RR^\ZZ$ and $z \in \TT^2$, the \emph{tridiagonal residual}
+at date $i \in \ZZ$ is
+\begin{equation}\label{eq:tridiagonal-residual}
+  (\mathcal{L}_{k,z} u)_i \;=\; v_i(z) u_i - u_{i-1} - u_{i+1}.
+\end{equation}
+Given $a, b \in \NN$ and $\varepsilon : \ZZ \to \RR$, $u$ is \emph{$(a,b,\varepsilon)$-admissible at $z$} if $u_0
+= 1$, $|u_i| \le 1$ for all $-a \le i \le b$, and $|(\mathcal{L}_{k,z} u)_i| \le \varepsilon_i$ for all $-a < i <
+b$. The associated \emph{peak event} is
+\[
+  P_k(a, b; \varepsilon) \;=\; \bigl\{\, z \in \TT^2 \;\big|\;
+    \exists\, u \in \RR^\ZZ \text{ that is } (a,b,\varepsilon)\text{-admissible at } z \,\bigr\}.
+\]
+Writing constant tolerances as constant functions on $\ZZ$, we define
+\begin{equation}\label{eq:R3-R5-chi}
+  R_3(k) = P_k\bigl(3, 3; M^{-2}\bigr), \qquad
+  R_5(k) = P_k\bigl(5, 5; M^{-4}\bigr), \qquad
+  \chi(k) = P_k\bigl(12, 12; \varepsilon^{\chi}_k\bigr),
+\end{equation}
+where $\varepsilon^{\chi}_{k,i} = M^{-11}$ for $|i| \le 5$ and $\varepsilon^{\chi}_{k,i} = M^{-5}$ for $|i| \ge
+6$.
+\end{definition}
+
+\begin{proposition}[Properties and compactness of peak events]\label{prop:peak-compact}
+Let $k \in \RR$, $a, b \in \NN$, and $\varepsilon : \ZZ \to \RR$.
+\begin{enumerate}[label=(\alph*)]
+  \item Every $(a,b,\varepsilon)$-admissible $u$ at $z$ satisfies
+  $|v_i(z)|\,|u_i| \le 2 + \varepsilon_i$ for all $-a < i < b$.
+  \item If $a' \le a$, $b' \le b$, and $\varepsilon_i \le \varepsilon'_i$ on $-a' < i < b'$,
+  then $P_k(a,b;\varepsilon) \subseteq P_k(a',b';\varepsilon')$. In particular,
+  $\chi(k) \subseteq R_5(k) \subseteq R_3(k)$ for every $k \ge 0$.
+  \item The set $P_k(a,b;\varepsilon)$ is compact in $\TT^2$ and hence Borel measurable.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), if $-a < i < b$ then $i \pm 1 \in [-a,b]$, so $|u_{i\pm 1}| \le 1$ and $|v_i(z)|\,|u_i| \le |u_{i-1}| +
+|u_{i+1}| + |(\mathcal{L}_{k,z} u)_i| \le 2 + \varepsilon_i$. Part (b) is immediate from
+Definition~\ref{def:orbit-fields-peaks}; when $k \ge 0$, $M \ge 4 \ge 1$ gives $M^{-11} \le M^{-4} \le M^{-2}$,
+and $|i| \le 4 < 5$ on $(-5,5) \cap \ZZ$. For (c), equip $\RR^\ZZ$ with the product topology; by Tychonoff's
+theorem, $\mathcal{Q} = [-1,1]^\ZZ$ is compact. Since $z \mapsto v_i(z)$ and coordinate projections on $\RR^\ZZ$
+are continuous, $(z,w) \mapsto (\mathcal{L}_{k,z} w)_i$ is continuous, so the field graph
+\[
+  \mathcal{G}_k(a,b;\varepsilon)
+  \;=\; \bigl\{(z,w) \in \TT^2 \times \mathcal{Q} : w_0 = 1\bigr\}
+  \;\cap\; \bigcap_{-a < i < b}
+  \bigl\{(z,w) \in \TT^2 \times \mathcal{Q} : |(\mathcal{L}_{k,z} w)_i| \le \varepsilon_i\bigr\}
+\]
+is closed in $\TT^2 \times \mathcal{Q}$ and hence compact. Every $(a,b,\varepsilon)$-admissible $u$ at $z$ pads by
+$w_i = u_i$ on $-a \le i \le b$ and $w_i = 0$ outside to an element $(z,w) \in \mathcal{G}_k(a,b;\varepsilon)$
+because $(\mathcal{L}_{k,z} w)_i$ for $-a < i < b$ inspects only $w_{i-1}, w_i, w_{i+1}$. Thus
+$P_k(a,b;\varepsilon) = \pi_1(\mathcal{G}_k(a,b;\varepsilon))$ is compact and Borel.
+\end{proof}
+
+To maximize logarithmic decay over exact normalized fields ($\varepsilon = 0$), define for $a,b \in \NN$ and $u
+\in \RR^\ZZ$ the \emph{end-row size} and \emph{field height}
+\begin{equation}\label{eq:end-size-height}
+  \mathcal{E}_{a,b}(u) \;=\; \max\bigl\{|u_{-a}|,\; |u_{-a+1}|,\; |u_{b-1}|,\; |u_b|\bigr\},
+  \qquad
+  h_k(a,b;u) \;=\; -\frac{\log \mathcal{E}_{a,b}(u)}{\log M}.
+\end{equation}
+Let $A(v) = \bigl(\begin{smallmatrix} v & -1 \\ 1 & 0 \end{smallmatrix}\bigr)$ with Euclidean operator norm
+$\lVert A(v)\rVert$. For $d \ge 1$ ($d \in \{5,6\}$ below), define the single-step normalized log-norm and the
+clipped row weight
+\begin{equation}\label{eq:row-weight}
+  \nu_k(z,i) \;=\; \frac{\log \lVert A(v_i(z))\rVert}{\log M}, \qquad
+  w_{d,k}(z,i) \;=\; \frac{\log \max\bigl(M/d,\; |v_i(z)| + 2\bigr)}{\log M},
+\end{equation}
+and for any continuous weight $W : \TT^2 \times \ZZ \to \RR$, set $\mathcal{C}_W(a,b;z) = \sum_{i \in
+((-a,b)\cap\ZZ)\setminus\{0\}} W(z,i)$. Later sections maximize over rectangular caps $\mathcal{W}(m_0, s, t) =
+[m_0, s] \times [m_0, t]$ and total-length windows $\mathcal{W}_{\mathrm{tot}}(m_0, N) = \{(a,b) \in [m_0, N]^2 :
+a + b - 1 \le N\}$.
+
+\begin{proposition}[Row weights and compact score maxima]\label{prop:scores-maximum}
+Let $k \ge 0$ and $d \ge 1$.
+\begin{enumerate}[label=(\alph*)]
+  \item For all $z \in \TT^2$ and $i \in \ZZ$, $0 \le \nu_k(z,i) \le w_{d,k}(z,i) \le 1$.
+  \item Every $(a,b,0)$-admissible field $u$ at $z \in \TT^2$ satisfies
+  $\mathcal{E}_{a,b}(u) > 0$.
+  \item For any finite $\Lambda \subset \NN^2$ and penalty $\mathcal{C}(a,b;\cdot)$ continuous
+  on $\TT^2$, the upper envelope
+  \[
+    \mathcal{S}^*_{k,\Lambda}(z) \;=\; \sup\Bigl(\{0\} \cup \bigl\{\,
+      h_k(a,b;w) - \mathcal{C}(a,b;z) \;\big|\;
+      (a,b) \in \Lambda,\; (z,w) \in \mathcal{G}_k(a,b;0) \,\bigr\}\Bigr)
+  \]
+  is attained at every $z \in \TT^2$, satisfies $\mathcal{S}^*_{k,\Lambda}(z) \ge 0$, dominates
+  $h_k(a,b;u) - \mathcal{C}(a,b;z)$ for every $(a,b) \in \Lambda$ with $a,b \ge 1$ and every
+  $(a,b,0)$-admissible $u$ at $z$, is monotone in $\Lambda$, and is upper semicontinuous,
+  bounded, Borel measurable, and $m$-integrable on $\TT^2$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), $\det A(v) = 1$ implies $\lVert A(v)\rVert \ge 1$, while $\lVert A(v)\rVert \le |v| + 1 < |v| + 2 \le K +
+4 = M$ and $M/d \le M$ with $\log M \ge \log 4 > 0$. For (b), induction on $j \in \{0,\dots,b\}$ shows $(u_{j-1},
+u_j) \ne (0,0)$: $u_0 = 1$ handles $j = 0$, and if $u_j = u_{j+1} = 0$ for $1 \le j < b$, then $u_{j-1} = v_j(z)
+u_j - u_{j+1} = 0$, a contradiction; setting $j = b$ gives $\mathcal{E}_{a,b}(u) > 0$. For (c), when $a,b \ge 1$,
+zero-padding an $(a,b,0)$-admissible $u$ preserves $u_{-a}, u_{-a+1}, u_{b-1}, u_b$ and hence $\mathcal{E}_{a,b}$.
+By (b), $(z,w) \mapsto \bigl(z, h_k(a,b;w) - \mathcal{C}(a,b;z)\bigr)$ is continuous on the compact graph
+$\mathcal{G}_k(a,b;0)$, so the union $\mathcal{P}_\Lambda$ of $(\TT^2 \times \{0\})$ and these finite images is
+compact in $\TT^2 \times \RR$. Each vertical fiber $\pi_2(\mathcal{P}_\Lambda \cap (\{z\} \times \RR))$ is
+nonempty and compact, so $\mathcal{S}^*_{k,\Lambda}(z)$ is attained, nonnegative, and bounded above by $\sup
+\pi_2(\mathcal{P}_\Lambda) < \infty$. For every $c \in \RR$, $\{z : \mathcal{S}^*_{k,\Lambda}(z) \ge c\} =
+\pi_1(\mathcal{P}_\Lambda \cap (\TT^2 \times [c,\infty)))$ is compact and closed, proving upper semicontinuity,
+measurability, and $m$-integrability.
+\end{proof}
+
+\subsection{Single-Step Singular Value Excess and Monotone-Arc Integration}\label{subsec:singular-excess-arcs}
+
+\correspondence{Formalized in \lean{Sharp} (\lean{Variation.lean} and \lean{Mean.lean}) and in
+\lean{Large} (\lean{Weight.lean}, \lean{Period.lean}, and \lean{Signed.lean}); key declarations include
+\lean{Sharp.\allowbreak norm\_upper}, \lean{Sharp.\allowbreak distance\_gap}, \lean{Sharp.\allowbreak row\_error},
+\lean{Large.\allowbreak subst\_abs}, \lean{Large.\allowbreak scale}, \lean{Large.\allowbreak
+weight\_interval\_abs}, \lean{Large.\allowbreak SignedArc.\allowbreak high\_density}, and \lean{Large.\allowbreak
+SignedArc.\allowbreak outer\_density}.}
+
+On $\RR$, define the lifted phase recurrence and its first two derivatives by
+\[
+  \phi_k(x) = 2x + k\sin(2\pi x), \quad
+  V_k(x) = \phi'_k(x) = 2 + K\cos(2\pi x), \quad
+  \phi''_k(x) = V'_k(x) = -2\pi K\sin(2\pi x).
+\]
+For $K > 0$, $|V_k(x)| \le K + 2 < K + 3$, while $\phi''_k \le 0$ on $[0, 1/2]$ and $\phi''_k \ge 0$ on $[1/2,
+1]$. An interval $[a,b]$ ($a \le b$) is a \emph{monotone arc} if $\phi''_k$ has constant sign on $[a,b]$, and a
+\emph{one-sided monotone arc} if $V_k$ also has constant sign on $[a,b]$.
+
+\begin{lemma}[Change of variables on fixed-sign arcs]\label{lem:arc-subst}
+Let $a \le b$, let $f : \RR \to \RR$ be differentiable with continuous derivative $h = f'$ of constant sign on
+$[a,b]$, and let $g : \RR \to [0,\infty)$ be continuous. Then
+\begin{equation}\label{eq:subst-abs}
+  \int_a^b g\bigl(f(x)\bigr)\,|h(x)| \dd x
+  \;=\; \left|\int_{f(a)}^{f(b)} g(y) \dd y\right|
+  \;\le\; \int_{\underline{y}}^{\overline{y}} g(y) \dd y
+  \qquad \bigl(f(a), f(b) \in [\underline{y}, \overline{y}]\bigr).
+\end{equation}
+If $[a,b]$ is a one-sided monotone arc for $V_k$ and $g$ is even, then $\int_a^b g(|V_k(x)|)|\phi''_k(x)|\dd x =
+\bigl|\int_{|V_k(a)|}^{|V_k(b)|} g(y)\dd y\bigr|$.
+\end{lemma}
+
+\begin{proof}
+Because $g \ge 0$ and $h$ has constant sign on $[a,b]$, $(g \circ f)h$ has constant sign, so $\int_a^b
+g(f(x))|h(x)|\dd x = \bigl|\int_a^b g(f(x))f'(x)\dd x\bigr| = \bigl|\int_{f(a)}^{f(b)} g(y)\dd y\bigr|$, which is
+bounded by $\int_{\underline{y}}^{\overline{y}} g(y)\dd y$ when $f(a), f(b) \in [\underline{y}, \overline{y}]$. On
+a one-sided monotone arc, either $|V_k| = V_k$ or $|V_k| = -V_k$; applying~\eqref{eq:subst-abs} to $\pm V_k$ and
+using $g(-y) = g(y)$ gives the second claim.
+\end{proof}
+
+Set $D_1(k) = \int_{\TT^2} \nu_k(z,0)\dd m(z)$ and $\ell_k(z) = \log|\mathcal{V}_k(z_1)| / \log M$. Define
+\[
+  S(x) \;=\; \frac{x}{2} + \sqrt{1 + \left(\frac{x}{2}\right)^2}
+       \;=\; \exp\bigl(\operatorname{arsinh}(x/2)\bigr),
+  \qquad
+  \gamma(x) \;=\;
+  \begin{cases}
+    \operatorname{arsinh}(x/2) - \log x & \text{if } x > 0, \\
+    0 & \text{if } x = 0.
+  \end{cases}
+\]
+
+\begin{proposition}[Single-step singular value and mean logarithmic excess]\label{prop:single-step-excess}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item For all $x \in \RR$, $S(x) > 0$, $S(x)^2 = 1 + xS(x)$, and $\lVert A(x)\rVert \le S(|x|)$.
+  For $x > 0$, $x \le S(x) \le x + 1$, $0 \le \gamma(x) = \log S(x) - \log x$,
+  $x\gamma(x) \le S(x) - x$, $x^2\gamma(x) \le 1$, and
+  $F(x) = x\gamma(x) + x - 2\sqrt{1+(x/2)^2}$ satisfies $F'(x) = \gamma(x)$ and $F(x) \in [-2, 0]$.
+  \item For every $k \in \RR$ with $K = 2\pi k \ge 1550$,
+  \begin{equation}\label{eq:distance-gap-bound}
+    K \log M \left(D_1(k) - \int_{\TT^2} \ell_k \dd m\right) \;\le\; 1.2741,
+    \qquad
+    2000^2 \left(D_1(k) - \int_{\TT^2} \ell_k \dd m\right) \;\le\; 448.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), $(S(x) - x/2)^2 = 1 + (x/2)^2$ gives $S(x)^2 = 1 + xS(x)$, hence $x < S(x)$, and $\sqrt{1+(x/2)^2} \le 1
++ x/2$ for $x \ge 0$ gives $S(x) \le x + 1$. With $r = |x|$, $u = S(r) > 0$, $a = |\xi_1|$, and $b = |\xi_2|$,
+$u^2 = 1 + ru$ implies $\bigl(u^2(a^2+b^2) - ((ra+b)^2 + a^2)\bigr)u = r(a - ub)^2 \ge 0$, so $|x\xi_1 - \xi_2|^2
++ |\xi_1|^2 \le u^2(\xi_1^2 + \xi_2^2)$ and $\lVert A(x)\rVert \le S(|x|)$. For $x > 0$, $\log(S(x)/x) \le S(x)/x
+- 1$ gives $0 \le x\gamma(x) \le S(x) - x$, and multiplying by $x \le S(x)$ gives $x^2\gamma(x) \le S(x)^2 - xS(x)
+= 1$. Differentiating $F$ directly gives $F'(x) = \gamma(x)$, while $F(x) = x\gamma(x) + 2(x - S(x))$ and $0 \le
+x\gamma(x) \le S(x) - x \le 1$ yield $-2 \le F(x) \le 0$.
+
+For (b), set $\gamma_\varepsilon(y) = \gamma(\varepsilon + |y|)$ ($\varepsilon > 0$). By (a),
+$y^2\gamma_\varepsilon(y) \le 1$ and $\bigl|\int_a^b \gamma_\varepsilon(y)\dd y\bigr| \le 2\int_0^{\max(|a|,|b|)}
+\gamma_\varepsilon(y)\dd y \le 4$. Since $1 \le \cos^2(2\pi x) + |\sin(2\pi x)|$, $(y-2)^2 \le 1.1 y^2 + 44$, $44
+\le 0.00002 K^2$ ($K \ge 1550$), and $(2\pi)^{-1} \le 0.15916$, we have $0.99998 K \le \frac{1.1}{1550} V_k(x)^2 +
+0.15916 |\phi''_k(x)|$. Multiplying by $\gamma_\varepsilon(V_k(x))$ and integrating over $[0,1/2]$ and $[1/2,1]$
+via Lemma~\ref{lem:arc-subst} gives $0.99998 K \int_0^1 \gamma_\varepsilon(V_k(x))\dd x \le \frac{1.1}{1550} + 8
+\times 0.15916$, whence $K \int_{\TT^2} \gamma_\varepsilon(\mathcal{V}_k(z_1))\dd m \le 1.2741$. Let $g(z) = \log
+M(\nu_k(z,0) - \ell_k(z)) \le \gamma(|\mathcal{V}_k(z_1)|)$ (with $\log 0 = 0$; integrability of $\ell_k$ follows
+from Jensen's inequality $\int_{\TT^2} \log|\mathcal{V}_k(z_1)|\dd m \ge \log(\pi k) > 0$). Applying dominated
+convergence to $G_n(z) = \min\bigl(g(z), \gamma_{(n+1)^{-1}}(\mathcal{V}_k(z_1))\bigr)$ yields the first
+inequality in~\eqref{eq:distance-gap-bound}; since $\log M \ge \log 1554 > 7.3485$ and $1550 \times 7.3485 >
+11{,}390$, the second follows.
+\end{proof}
+
+Next, define the truncated reciprocal weight, adaptive potential scale (for $K \ge 0$), two-step product density,
+and ripple integrand by
+\begin{equation}\label{eq:W-scale-density}
+  W(y) = \frac{1}{\max(1, |y|)}, \quad
+  \omega_k(x) = W\bigl(V_k(x)\bigr), \quad
+  \sigma(k) = \max\Bigl(\min(K, 1600),\; 0.625\,\min(K, 10000)\Bigr),
+\end{equation}
+\[
+  \rho_{k,t}(p) \;=\; \omega_k(p)\,\omega_k\bigl(\phi_k(p) - t\bigr), \qquad
+  \mathcal{R}_{k,t}(p) \;=\; \sigma(k)\,\omega_k\bigl(\phi_k(p) - t\bigr)\,|V_k(p)| - 6.43\,|V_k(p)|.
+\]
+Clearly $1550 \le \sigma(k) \le K$ for $K \ge 1550$, $1956.25 \le \sigma(k) \le 0.625 K$ for $K \ge 3130$, and
+$\sigma(k) = 6250$ for $K \ge 10000$.
+
+\begin{proposition}[Adaptive reciprocal-weight and product-density bounds]\label{prop:weight-and-density}
+Let $k \in \RR$ satisfy $K = 2\pi k \ge 1550$.
+\begin{enumerate}[label=(\alph*)]
+  \item If $a > 0$, $r \ge 3.5$, and $\log(1603/a) \le r$, then
+  $\sigma(k)\log\bigl(\frac{K+3}{a}\bigr) \le K r$.
+  \item One has $\sigma(k)\int_0^1 \omega_k(x)\dd x \le 6.43$ and, for all $a,b \in \RR$,
+  \begin{equation}\label{eq:weight-interval}
+    \sigma(k) \left|\int_a^b \omega_k(x) \dd x\right| \;\le\; 6.43\,|b - a| + 3.242.
+  \end{equation}
+  \item On any one-sided monotone arc $[a,b]$ with $|V_k| \ge R \ge 1$ and $\log(1603/R) \le C$
+  ($C \ge 3.5$), every $t \in \RR$ satisfies
+  \begin{equation}\label{eq:high-density-general}
+    \sigma(k) \int_a^b \rho_{k,t}(p) \dd p
+    \;\le\; 0.0042\,(b - a) + \frac{3.242}{R^2} + \frac{6.43}{1550}\,(0.161\,C),
+  \end{equation}
+  where the additive constant is at most $0.003$ for $R = 70$ and at most $0.00847$ for $R = 24$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), whenever $0 < m \le K$, $r_0 \ge 1$, and $\log\bigl(\frac{m+3}{a}\bigr) \le r_0$,
+$\log\bigl(\frac{K+3}{m+3}\bigr) \le \frac{K+3}{m+3} - 1 \le \frac{K}{m} - 1$ gives
+$m\log\bigl(\frac{K+3}{a}\bigr) \le m r_0 + (K - m) \le K r_0$. This applies directly to $m_1 = \min(K, 1600)$
+with $r_0 = r$; for $m_2 = \min(K, 10000)$, $\log(10003/1603) \le 2$ gives $m_2\log\bigl(\frac{K+3}{a}\bigr) \le
+K(r + 2)$, and $0.625(r + 2) \le r$ for $r \ge 3.5$.
+
+For (b), $1 \le |\cos(2\pi x)| + |\sin(2\pi x)|$ and $K|\cos(2\pi x)| \le |V_k(x)| + 2$ imply $K \le 1.01|V_k(x)|
++ 0.161|\phi''_k(x)|$. Multiplying by $\omega_k(x)$ (using $W(y)|y| \le 1$) and applying Lemma~\ref{lem:arc-subst}
+on any monotone arc $[u,v]$ with $|V_k| \le K + 3$, $\int_{-(K+3)}^{K+3} W(y)\dd y = 2(1 + \log(K+3))$, $\log 1603
+\le 7.4$, and (a) yields $\sigma(k)\int_u^v \omega_k(x)\dd x \le 1.01(v - u) + 0.161 \times 16.8 = 1.01(v - u) +
+2.7048$. Summing over $[0,1/2]$ and $[1/2,1]$ gives $6.4196 \le 6.43$. On a sub-arc $[u,v]$ of $[0,1/2]$ or
+$[1/2,1]$ sharing an endpoint $c \in \{0, 1/2, 1\}$, either $v - u \ge 0.2$, so $1.01(v-u) + 2.7048 \le 6.43(v-u)
++ 1.621$, or $v - u \le 0.2$, where $|\cos(2\pi x)| \ge 1 - (1.26)^2/2 > 0.2$ implies $|V_k(x)| \ge 0.2 K - 2$ and
+$\sigma(k)\omega_k(x) \le 6.43$ pointwise. Splitting an arbitrary $[a,b]$ at integer endpoints and $1/2$
+yields~\eqref{eq:weight-interval}.
+
+For (c), applying Lemma~\ref{lem:arc-subst} to $f(p) = \phi_k(p) - t$ ($f' = V_k$) and
+using~\eqref{eq:weight-interval} gives $\int_u^v \mathcal{R}_{k,t}(p)\dd p \le 3.242$ on every subinterval $[u,v]
+\subseteq [a,b]$. Since $p \mapsto \omega_k(p)^2 \le R^{-2}$ is nonnegative and monotone on $[a,b]$, the second
+mean value theorem gives $\int_a^b \omega_k(p)^2 \mathcal{R}_{k,t}(p)\dd p \le 3.242/R^2$. On $|V_k| \ge R \ge 1$,
+$\omega_k(p)|V_k(p)| = 1$, so $\omega_k(p)^2 \mathcal{R}_{k,t}(p) = \sigma(k)\rho_{k,t}(p) - 6.43\omega_k(p)$,
+while Lemma~\ref{lem:arc-subst} and (a) give $\sigma(k)\int_a^b \omega_k(p)\dd p \le 1.01(b-a) + 0.161 C$.
+Dividing by $\sigma(k) \ge 1550$ gives~\eqref{eq:high-density-general}; taking $C = 3.5$ for $R = 70$ and $C =
+4.25$ for $R = 24$ yields $0.003$ and $0.00847$.
+\end{proof}
+
+\subsection{Signed Quarter-Turn Charts, Resonance Detuning, and Time Reversal}\label{subsec:quarter-charts}
+
+\correspondence{Formalized in \lean{Charts} (\lean{Sample.lean}, \lean{Nearest.lean},
+\lean{Area.lean}, and \lean{Reverse.lean}); key declarations include \lean{Low.\allowbreak detuning},
+\lean{Charts.\allowbreak parity}, \lean{Charts.\allowbreak lift}, \lean{Charts.\allowbreak coord},
+\lean{Charts.\allowbreak transition}, \lean{Charts.\allowbreak Turn}, \lean{Charts.\allowbreak local\_pair\_at},
+\lean{Charts.\allowbreak patch\_measure}, and \lean{Charts.\allowbreak rev}.}
+
+Set $\Gamma(k) = 2\pi K = 4\pi^2 k$ and define, for each $j \in \NN$, the \emph{quadratic detuning} and
+\emph{parity}
+\begin{equation}\label{eq:detuning-parity}
+  \Delta_j(k) \;=\; \frac{K(K - j\pi)}{2}, \qquad \epsilon_j \;=\; (-1)^j \in \{\pm 1\}.
+\end{equation}
+We say that $k$ is \emph{near resonance} if $\Delta_j(k) \in [-6, 9]$ for some $j \in \NN$. For $K > 0$ and $c \in
+\RR$, define the local phase and potential models
+\begin{equation}\label{eq:local-trig-models}
+  g_{K,c}(x) \;=\; \frac{x^2}{2} + K^2\left(1 - \cos\frac{x - c}{K}\right) - \frac{(x - c)^2}{2},
+  \qquad
+  \psi_{K,c}(x) \;=\; c + K\sin\frac{x - c}{K},
+\end{equation}
+satisfying $g'_{K,c} = \psi_{K,c}$, $\psi'_{K,c}(x) = \cos\bigl(\frac{x-c}{K}\bigr)$, and the Taylor and Lipschitz
+estimates
+\begin{equation}\label{eq:trig-model-taylor}
+  0 \le \frac{x^2}{2} - g_{K,c}(x) \le \frac{(x - c)^4}{24 K^2}, \qquad
+  \bigl|\psi_{K,c}(x) - x\bigr| \le \frac{|x - c|^3}{6 K^2}, \qquad
+  \bigl|g_{K,c}(x)\bigr| \le \frac{(|x| + |c|)^2}{2},
+\end{equation}
+together with $(1 - 10^{-4})|x - y| \le |\psi_{K,c}(x) - \psi_{K,c}(y)| \le |x - y|$ for $K \ge 1550$, $|c| \le
+2$, and $|x|, |y| \le 2.0001$ (since $|x-c|/K \le 0.003$ implies $\cos\bigl(\frac{x-c}{K}\bigr) \ge 0.99999$).
+
+Write $\pi_{\TT} : \RR \to \TT$ and $\pi_{\TT^2} = \pi_{\TT} \times \pi_{\TT} : \RR^2 \to \TT^2$. For orientation
+and quarter signs $\eta, s, r \in \{\pm 1\}$, define
+\begin{equation}\label{eq:quarter-lift-coord}
+  \Lambda_{k,\eta,s}(x) = s\left(\frac{1}{4} + \frac{2 - \eta x}{\Gamma(k)}\right), \qquad
+  \Xi_{k,\eta,s}(t) = \eta\left(2 - \Gamma(k)\Bigl(st - \frac{1}{4}\Bigr)\right),
+\end{equation}
+$\varpi_{k,\eta,s}(x) = \pi_{\TT}(\Lambda_{k,\eta,s}(x))$, $\Phi_{k,\eta,s,r}(x,a) = (\varpi_{k,\eta,s}(x),
+\varpi_{k,\eta,r}(a))$ (noting $\Phi_{k,-\eta,s,r}(-x,-a) = \Phi_{k,\eta,s,r}(x,a)$), and the \emph{time-reversal
+involution} $\mathcal{I}_k(q_0, q_{-1}) = (q_0, 2q_0 + k\sin(2\pi q_0) - q_{-1}) \pmod 1$.
+
+\begin{proposition}[Quarter-turn transition dynamics, time reversal, and chart area]\label{prop:quarter-charts}
+Let $K = 2\pi k > 0$, $j \in \NN$, and $\eta, s, r \in \{\pm 1\}$.
+\begin{enumerate}[label=(\alph*)]
+  \item For every $x \in \RR$, $\mathcal{V}_k(\varpi_{k,\eta,s}(x)) = \eta\,\psi_{K,2\eta}(x)$
+  and
+  \begin{equation}\label{eq:phi-at}
+    \phi_k\bigl(\Lambda_{k,\eta,s}(x)\bigr)
+    \;=\; \frac{s(1 + j)}{2} + \frac{s\bigl(2 + 2\Delta_j(k) - g_{K,2\eta}(x)\bigr)}{\Gamma(k)}.
+  \end{equation}
+  \item Set $d = 2 + 2\Delta_j(k) - 2(1 + \epsilon_j)sr$ and $b = \eta\epsilon_j rs \in \{\pm 1\}$.
+  Whenever $y + \epsilon_j a = b\bigl(g_{K,2\eta}(x) - d\bigr)$,
+  \begin{equation}\label{eq:quarter-transition}
+    2\varpi_{k,\eta,s}(x) + k\sin\bigl(2\pi \varpi_{k,\eta,s}(x)\bigr) - \varpi_{k,\eta,r}(a)
+    \;=\; \varpi_{k,\eta,\epsilon_j r}(y) \quad \text{in } \TT.
+  \end{equation}
+  Swapping $(s,r) \leftrightarrow (r,s)$ preserves $(d,b)$, while advancing
+  $(s,r) \mapsto (\epsilon_j r, s)$ preserves $d$ and replaces $b$ by $\epsilon_j b$.
+  \item The involution $\mathcal{I}_k$ preserves $m$ and satisfies
+  $T_k^i \circ \mathcal{I}_k = \mathcal{I}_k \circ T_k^{-i}$, $q_i(\mathcal{I}_k z) = q_{-i}(z)$,
+  $v_i(\mathcal{I}_k z) = v_{-i}(z)$, and $\mathcal{I}_k(R_5(k)) = R_5(k)$. If
+  $c + \epsilon_j a = b(g_{K,2\eta}(x) - d)$, then
+  \begin{equation}\label{eq:rev-loc}
+    \mathcal{I}_k\bigl(\Phi_{k,\eta,s,r}(x,a)\bigr)
+    \;=\; \Phi_{k,\eta,s,\epsilon_j r}(x,c),
+  \end{equation}
+  which for odd $j$ ($\epsilon_j = -1$) also equals $\Phi_{k,-\eta,s,-r}(-x, -c)$.
+  \item For $\mathcal{Q}_0 = (-1/2, 1/2]^2$ and any Borel $S \subseteq \RR^2$ with
+  $\Leb(S) < \infty$, the torus patch
+  $\mathcal{P}_{k,\eta,s,r}(S) = \pi_{\TT^2}\bigl((\Xi_{k,\eta,s} \times \Xi_{k,\eta,r})^{-1}(S) \cap \mathcal{Q}_0\bigr)$
+  satisfies $\Gamma(k)^2 m(\mathcal{P}_{k,\eta,s,r}(S)) \le \Leb(S)$, and contains
+  $\Phi_{k,\eta,s,r}(x,a)$ whenever $K \ge 1550$, $(x,a) \in S$, and $|x|, |a| \le 600$.
+  \item If $K \ge 1550$, $0 \le R \le 100$, $(R + 2)^3 < 14{,}415{,}000(R - L)$,
+  $z \in R_5(k)$, and $|v_{-1}(z)| \le L$, there exist $s, r \in \{\pm 1\}$ such that for each
+  $\eta \in \{\pm 1\}$ one has $z = \Phi_{k,\eta,s,r}(x,a)$ with $|x| \le 2.00001$ and $|a| \le R$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), the angle identity $2\pi\Lambda_{k,\eta,s}(x) = s(\pi/2 - \alpha)$ with $\alpha = \eta(x - 2\eta)/K$
+gives $\cos(2\pi\Lambda_{k,\eta,s}(x)) = \sin\alpha$ and $\sin(2\pi\Lambda_{k,\eta,s}(x)) = s\cos\alpha$, whence
+$\mathcal{V}_k(\varpi_{k,\eta,s}(x)) = \eta\psi_{K,2\eta}(x)$ and
+\begin{align*}
+  \Gamma(k)\,\phi_k\bigl(\Lambda_{k,\eta,s}(x)\bigr)
+  &\;=\; s\pi K + 2s(2 - \eta x) + sK^2\cos\frac{x - 2\eta}{K} \\
+  &\;=\; s(1+j)\pi K + s\bigl(2 + 2\Delta_j(k) - g_{K,2\eta}(x)\bigr),
+\end{align*}
+dividing by $\Gamma(k)$ to give~\eqref{eq:phi-at}. For (b), write $j = 2q + r_0$ ($r_0 \in \{0,1\}$) to verify $n
+:= \frac{s(1+j)}{2} - \frac{r}{4} - \frac{\epsilon_j r}{4} \in \ZZ$. Substituting $y + \epsilon_j a =
+\eta\epsilon_j rs(g_{K,2\eta}(x) - d)$ and $s^2 = r^2 = \eta^2 = \epsilon_j^2 = 1$ gives $\epsilon_j r(2 - \eta y)
++ r(2 - \eta a) = s(2 + 2\Delta_j(k) - g_{K,2\eta}(x))$; dividing by $\Gamma(k)$ and using~\eqref{eq:phi-at}
+yields $\phi_k(\Lambda_{k,\eta,s}(x)) - \Lambda_{k,\eta,r}(a) = \Lambda_{k,\eta,\epsilon_j r}(y) + n$,
+proving~\eqref{eq:quarter-transition}.
+
+For (c), $\mathcal{I}_k = \tau \circ T_k$ where $\tau(q_0, q_{-1}) = (q_{-1}, q_0)$ preserves $m$,
+$\mathcal{I}_k^2 = \mathrm{id}_{\TT^2}$, and $T_k \circ \mathcal{I}_k = \tau = \mathcal{I}_k \circ T_k^{-1}$.
+Reversing $u_i \mapsto u_{-i}$ preserves $(5,5,M^{-4})$-admissibility, and $(\mathcal{I}_k z)_2 = q_1(z)$
+gives~\eqref{eq:rev-loc}. For (d), $\pi_{\TT^2}|_{\mathcal{Q}_0}$ is a measure-preserving bijection onto $\TT^2$
+and $(\Xi_{k,\eta,s} \times \Xi_{k,\eta,r})_* \Leb = \Gamma(k)^{-2}\Leb$, so $m(\mathcal{P}_{k,\eta,s,r}(S)) \le
+\Gamma(k)^{-2}\Leb(S)$; for $K \ge 1550$ and $|x| \le 600$, $\Gamma(k) > 9000$ gives $|\Lambda_{k,\eta,s}(x)| \le
+0.35 < 1/2$. For (e), representing $p \in \TT$ by $t \in (-1/2, 1/2]$ and choosing $s \in \{\pm 1\}$ with $st \in
+[0, 1/2]$ gives $p = \varpi_{k,\eta,s}(x)$ with $|x - 2\eta|/K \le \pi/2$. If $|\psi_{K,2\eta}(x)| \le l$ and
+$(w+2)^3 < 14{,}415{,}000(w - l)$ ($0 \le w \le 100$), then~\eqref{eq:trig-model-taylor} and $6K^2 \ge
+14{,}415{,}000$ give $\psi_{K,2\eta}(-w) < -l \le l < \psi_{K,2\eta}(w)$, so monotonicity of $\psi_{K,2\eta}$ on
+$[2\eta - \frac{\pi}{2}K, 2\eta + \frac{\pi}{2}K]$ forces $|x| \le w$. Applying this to $z_1$ ($|v_0(z)| \le 2 +
+M^{-4}$, $w = 2.00001$) and $z_2$ ($|v_{-1}(z)| \le L$, $w = R$) completes the proof.
+\end{proof}
+
+\subsection{Two-Step Tubes and Analytic Measure Bounds for Large Neighboring Potentials}\label{subsec:large-neighbors}
+
+\correspondence{Formalized in \lean{Large} (\lean{Partition.lean}, \lean{Volume.lean}, and
+\lean{Outer.lean}); key declarations include \lean{Large.\allowbreak return\_lower}, \lean{Large.\allowbreak
+SignedArc.\allowbreak middle\_density}, \lean{Large.\allowbreak density\_bound}, \lean{Large.\allowbreak width},
+\lean{Large.\allowbreak field\_error}, \lean{Large.\allowbreak large\_near}, and \lean{Large.\allowbreak
+outer\_large}.}
+
+For $R \ge 12$, define the large-neighbor subset $R_5^{>}(k; R) = \{z \in R_5(k) : |v_{-1}(z)| \ge R \text{ and }
+|v_1(z)| \ge R\}$. Near resonance, a phase $p$ with intermediate potential $|V_k(p)| \in [12, 70]$ jumps in one
+step to a potential of modulus at least $\frac{1}{4}|V_k(p)|^2$, replacing the $R^{-2}$ tail
+in~\eqref{eq:high-density-general} by a parameter-free cubic reciprocal.
+
+\begin{lemma}[Quadratic first-return amplification and active charges]\label{lem:intermediate-cubic}
+Let $K = 2\pi k \ge 1550$, let $s \in \{\pm 1\}$, and set $t_0 = \Lambda_{k,1,s}(0)$.
+\begin{enumerate}[label=(\alph*)]
+  \item Suppose $\Delta_j(k) \in [-6,9]$ for some $j \in \NN$. Whenever
+  $t := |V_k(p)| \in [12, 70]$, one has $|V_k(\phi_k(p) - t_0)| \ge \frac{1}{4} t^2$ and
+  $K\rho_{k,t_0}(p) \le \frac{2}{3} W(t)^3 |\phi''_k(p)|$; consequently, on any one-sided
+  monotone arc $[u,w]$ mapped into $|V_k| \in [12,70]$,
+  $\sigma(k)\int_u^w \rho_{k,t_0}(p)\dd p \le \frac{1}{432}$.
+  \item Under $\Delta_j(k) \in [-6,9]$,
+  $\sigma(k)\int_{\{p \in (0,1] : |V_k(p)| \ge 12\}} \rho_{k,t_0}(p)\dd p \le 0.02546$.
+  Unconditionally (for all $K \ge 1550$ and $t \in \RR$),
+  $\sigma(k)\int_{\{p \in (0,1] : |V_k(p)| \ge 24\}} \rho_{k,t}(p)\dd p \le 0.03808$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), write $\pi_{\TT}(p) = \varpi_{k,1,r}(x)$ with $r \in \{\pm 1\}$ and $|x| \le 71$ as in
+Proposition~\ref{prop:quarter-charts}(e). By~\eqref{eq:trig-model-taylor}, $|t - |x|| \le |\psi_{K,2}(x) - x| <
+0.03$, so $0.996 t \le |x| \le 1.004 t$, while $(x - 2)^4 \le 73^2(1.2 t)^2$ and $24 K^2 \ge 57{,}000{,}000$ give
+$g_{K,2}(x) \in [0.49 t^2, 0.505 t^2]$. Applying Proposition~\ref{prop:quarter-charts}(b) with $a = 0$ and $d = 2
++ 2\Delta_j(k) - 2(1+\epsilon_j)rs \in [-14, 24]$ yields $|V_k(\phi_k(p) - t_0)| = |\psi_{K,2}(y)|$ with $|y| =
+g_{K,2}(x) - d \in [0.49 t^2 - 24, 0.505 t^2 + 14]$. Bounding $|\psi_{K,2}(y) - y|$
+via~\eqref{eq:trig-model-taylor} separately on $t \in [12,30]$ ($|y| \le 470$) and $t \in [30,70]$ ($|y| \le
+2490$) gives $|\psi_{K,2}(y)| \ge 0.25 t^2$, so $\omega_k(\phi_k(p) - t_0) \le 4 W(t)^2$. Meanwhile, $|V_k(p)| \le
+70$ implies $|\cos(2\pi p)| \le 72/1550 < 0.05$, $|\sin(2\pi p)| > 0.99$, and $|\phi''_k(p)| = 2\pi K|\sin(2\pi
+p)| \ge 6K$, giving $K\rho_{k,t_0}(p) \le \frac{2}{3} W(t)^3 |\phi''_k(p)|$. Integrating via
+Lemma~\ref{lem:arc-subst} yields $\sigma(k)\int_u^w \rho_{k,t_0}(p)\dd p \le \frac{2}{3}\int_{12}^{70} y^{-3}\dd y
+\le \frac{1}{432}$.
+
+For (b), on each monotone half-period $[0,1/2]$ and $[1/2,1]$, the preimage of any closed one-sided interval under
+$V_k$ is empty or a single one-sided monotone arc. Covering $\{|V_k| \ge 12\}$ on each half-period by
+$V_k^{-1}([12,70])$, $V_k^{-1}([-70,-12])$ (paying $\le 1/432$ each) and the disjoint tails $V_k^{-1}([70, K+3])$,
+$V_k^{-1}([-(K+3), -70])$ (paying $\le 0.0042\,\Leb + 2 \times 0.003$ by
+Proposition~\ref{prop:weight-and-density}(c)) sums over both half-periods to $0.0042 + 4/432 + 0.012 \le 0.02546$.
+Unconditionally, covering $\{|V_k| \ge 24\}$ by $V_k^{-1}([24, K+3])$ and $V_k^{-1}([-(K+3), -24])$ on each
+half-period pays $0.0042 + 4 \times 0.00847 = 0.03808$.
+\end{proof}
+
+\begin{theorem}[Analytic measure bounds for large neighboring potentials]\label{thm:large-neighbors-area}
+Let $k \in \RR$ satisfy $K = 2\pi k \ge 1550$.
+\begin{enumerate}[label=(\alph*)]
+  \item If $k$ is near resonance ($\Delta_j(k) \in [-6,9]$ for some $j \in \NN$), then
+  $\sigma(k) K\,m\bigl(R_5^{>}(k; 12)\bigr) \le 0.0991$.
+  \item For every $k$ without restriction, $\sigma(k) K\,m\bigl(R_5^{>}(k; 24)\bigr) \le 0.1482$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Fix $R \in \{12, 24\}$, $\varepsilon_* = 1500^{-4} > M^{-4}$, and $z \in R_5^{>}(k; R)$ with witness field $f$.
+For $\iota \in \{\pm 1\}$, $|v_\iota(z)| \ge 12$ and $|v_\iota(z)f_\iota - 1 - f_{2\iota}| \le \varepsilon_*$
+yield $|f_\iota| \le 0.167$, so $|\mathcal{V}_k(z_1) - f_{-1} - f_1| \le \varepsilon_*$ gives
+$|\mathcal{V}_k(z_1)| \le 0.335$; by Proposition~\ref{prop:quarter-charts}(e), $z_1 = \pi_{\TT}(x)$ for some $s
+\in \{\pm 1\}$ and $x \in (-1/2, 1/2]$ in the window $|\Xi_{k,1,s}(x)| \le 0.34$. Let $p_{-1}, p_1 \in (0,1]$
+represent $z_2$ and $(\mathcal{I}_k z)_2$, and set $t_0 = \Lambda_{k,1,s}(0)$. Since $V_k$ is
+$\Gamma(k)$-Lipschitz and $\Gamma(k)|x - t_0| = |\Xi_{k,1,s}(x)| \le 0.34$, we have $|V_k(\phi_k(p_\iota) - t_0)|
+\le |v_{2\iota}(z)| + 0.34$. From $|v_{2\iota}(z)f_{2\iota} - f_\iota - f_{3\iota}| \le \varepsilon_*$ we obtain
+$\max(1, |V_k(\phi_k(p_\iota) - t_0)|)|f_{2\iota}| \le 1.51$, which combined with $|V_k(p_\iota)|\,|f_\iota -
+V_k(p_\iota)^{-1}| \le |f_{2\iota}| + M^{-4}$ and $|V_k| \le M$ yields $|f_\iota - v_\iota(z)^{-1}| + M^{-4}/2 \le
+1.52\,\rho_{k,t_0}(p_\iota) =: E_{k,s}(p_\iota)$. Hence the $\mathcal{I}_k$-invariant defect $\mathcal{D}_k(z) =
+\mathcal{V}_k(z_1) - v_{-1}(z)^{-1} - v_1(z)^{-1}$ satisfies $|\mathcal{D}_k(z)| \le E_{k,s}(p_{-1}) +
+E_{k,s}(p_1)$. Selecting the larger of $E_{k,s}(p_{-1})$ and $E_{k,s}(p_1)$ via $\mathcal{I}_k$ covers $R_5^{>}(k;
+R)$ by $\mathcal{T}_R \cup \mathcal{I}_k^{-1}(\mathcal{T}_R)$, where $\mathcal{T}_R = \bigcup_{s \in \{\pm 1\}}
+\pi_{\TT^2}(\mathcal{U}_{k,s,R})$ and
+\[
+  \mathcal{U}_{k,s,R} \;=\; \left\{ (x,p) \in \Bigl(-\frac{1}{2}, \frac{1}{2}\Bigr] \times (0,1]
+  \;\middle|\;
+  \begin{aligned}
+    &|\Xi_{k,1,s}(x)| \le 0.34,\; |V_k(p)| \ge R,\; |V_k(\phi_k(x) - p)| \ge 12, \\
+    &\bigl|V_k(x) - V_k(p)^{-1} - V_k(\phi_k(x) - p)^{-1}\bigr| \le 2 E_{k,s}(p)
+  \end{aligned}
+  \right\}.
+\]
+For any two points $(x,p), (a,p) \in \mathcal{U}_{k,s,R}$ at fixed $p$, $|V_k| \le 0.35$ on $|\Xi_{k,1,s}| \le
+0.34$ implies $|\phi_k(x) - \phi_k(a)| \le 0.35|x - a|$ and $|V_k(\phi_k(x) - p)^{-1} - V_k(\phi_k(a) - p)^{-1}|
+\le \frac{0.35}{144}\Gamma(k)|x - a|$, whereas $|V_k(x) - V_k(a)| \ge 0.9999\,\Gamma(k)|x - a|$. Subtracting the
+defects yields $\Gamma(k)|x - a| \le 4.02\,E_{k,s}(p) = 6.1104\,\rho_{k,t_0}(p)$. Integrating this horizontal
+diameter bound over $p \in (0,1] \cap \{|V_k| \ge R\}$ by Tonelli's theorem and summing over $s \in \{\pm 1\}$ and
+$\mathcal{I}_k^{-1}$ gives $\sigma(k)K\,m(R_5^{>}(k; R)) \le \frac{4 \times 6.1104\,C_R}{2 \times 3.1415}$, where
+$C_{12} = 0.02546$ and $C_{24} = 0.03808$ from Lemma~\ref{lem:intermediate-cubic}(b) yield $0.0991$ and $0.1482$.
+\end{proof}
+
+\subsection{Fixed-Point Interval Enclosures, Polynomial Pruning, and Subdivision Soundness}\label{subsec:certificate-engine}
+
+\correspondence{Formalized across the \lean{Certificate} modules \lean{Eval\allowbreak.lean},
+\lean{Taylor\allowbreak.lean}, \lean{Trig\allowbreak.lean}, \lean{Corners\allowbreak.lean},
+\lean{Entries\allowbreak.lean}, \lean{Pair\allowbreak.lean}, \lean{Path\allowbreak.lean},
+\lean{Secant\allowbreak.lean}, \lean{Region\allowbreak.lean}, \lean{Area\allowbreak.lean},
+\lean{Sound\allowbreak.lean}, \lean{Integral\allowbreak.lean}, \lean{Direct\allowbreak.lean},
+\lean{Sectors\allowbreak.lean}, \lean{Streams\allowbreak.lean}, and \lean{Join\allowbreak.lean}; key exported
+theorems include \lean{Cert.\allowbreak trig\_model}, \lean{Cert.\allowbreak Solution.\allowbreak feasible},
+\lean{Cert.\allowbreak Sample.\allowbreak diameter}, \lean{Cert.\allowbreak area\_by\_width},
+\lean{Cert.\allowbreak total\_sound}, \lean{Cert.\allowbreak Negative.\allowbreak area}, and
+\lean{Cert.\allowbreak Sector.\allowbreak area}.}
+
+Where $\min(|v_{-1}(z)|, |v_1(z)|) \le R$, we project the $(5,5,M^{-4})$ constraints into planar sector
+coordinates $(x,y) \in \RR^2$ and bound Lebesgue area via fixed-point interval arithmetic at scale $B = 10^4$.
+Write $\lceil n / d \rceil = -\lfloor (-n)/d \rfloor$ ($d > 0$). A grid interval $I = [\underline{I},
+\overline{I}] \in \ZZ^2$ encloses a stored value $z$ if $\underline{I} \le z \le \overline{I}$, and encloses a
+physical coordinate $x$ if $\underline{I} \le Bx \le \overline{I}$. Set $|I|_\infty = \max(\overline{I},
+-\underline{I})$, $|I|_{\mathrm{len}} = \max(0, \overline{I} - \underline{I})$, $\operatorname{near}(I) = \max(0,
+\underline{I}) - \max(0, -\overline{I})$, and $|I|_{\mathrm{gap}} = |\operatorname{near}(I)|$; when $Bx \in I$,
+$|I|_{\mathrm{gap}} \le B|x| \le |I|_\infty$ and $B x^2/2 \in I^{\mathrm{sq}} = [\lfloor
+\operatorname{near}(I)^2/(2B)\rfloor, \lceil |I|_\infty^2/(2B)\rceil]$.
+
+We classify local coordinate links into four sector families indexed by a mode $\mathfrak{m}$ with arm signs
+$(\sigma_{\mathrm{L}}, \sigma_{\mathrm{R}}) \in \{\pm 1\}^2$:
+\begin{enumerate}[label=(\Alph*)]
+  \item \emph{Odd same-sign}: $x \in [0,2]$, $a_{\mathrm{L}} = y + \max(d - g(x), 0)$,
+  $a_{\mathrm{R}} = y + \max(g(x) - d, 0)$, $(\sigma_{\mathrm{L}}, \sigma_{\mathrm{R}}) = (+1,+1)$;
+  \item \emph{Odd opposite-sign} ($\alpha \in \{\pm 1\}$): $|x| \le 1.0001$,
+  $B^{-1} \le y \le z \le 600$ with $y + z = \alpha(d - g(x))$, $a_{\mathrm{L}} = \alpha y$,
+  $a_{\mathrm{R}} = -\alpha z$, $(\sigma_{\mathrm{L}}, \sigma_{\mathrm{R}}) = (\alpha, -\alpha)$;
+  \item \emph{Even positive} ($\tau \in \{\pm 1\}$): $x \in [0,2]$,
+  $B^{-1} \le y \le a_{\mathrm{R}} \le 600$ with $y + a_{\mathrm{R}} = \tau(g(x) - d)$,
+  $a_{\mathrm{L}} = y$, $(\sigma_{\mathrm{L}}, \sigma_{\mathrm{R}}) = (+1,+1)$;
+  \item \emph{Even mixed-sign} ($\tau \in \{\pm 1\}$, standard or wide): $|x| \le 1.0001$,
+  $a_{\mathrm{L}} = -y$, $a_{\mathrm{R}} = y + \tau(g(x) - d)$ (with
+  $B^{-1} \le a_{\mathrm{R}} \le 600$ in the wide variant), and
+  $(\sigma_{\mathrm{L}}, \sigma_{\mathrm{R}}) = (-1,+1)$.
+\end{enumerate}
+Along the left ($\iota_{\mathrm{arm}} = +1$, $a_1 = a_{\mathrm{L}}$) and right ($\iota_{\mathrm{arm}} = -1$, $a_1
+= a_{\mathrm{R}}$) arms, the four-step coordinates $(a_1, a_2, a_3, a_4)$ follow $a_2 = \tau(g(a_1) - d) - x$,
+$a_3 = \tau(g(a_2) - d) - a_1$, $a_4 = \tau(g(a_3) - d) - a_2$ in even modes, and $a_2 = x +
+\iota_{\mathrm{arm}}(g(a_1) - d)$, $a_3 = a_1 - \iota_{\mathrm{arm}}(g(a_2) - d)$, $a_4 = a_2 +
+\iota_{\mathrm{arm}}(g(a_3) - d)$ in odd modes. For a $(5,5,M^{-4})$-admissible field $f$ along direction $\iota
+\in \{\pm 1\}$ with orientation $\eta$ and arm sign $\sigma_{\mathrm{arm}}$, setting $(e_1, e_2, e_3, e_4, e_5) =
+(\sigma_{\mathrm{arm}}\eta f_\iota, f_{2\iota}, \sigma_{\mathrm{arm}}\eta f_{3\iota}, f_{4\iota},
+\sigma_{\mathrm{arm}}\eta f_{5\iota})$ and $(w,h,r,j) = \sigma_{\mathrm{arm}}(\psi_{K,2\eta}(a_1), \dots,
+\psi_{K,2\eta}(a_4))$ preserves all four tridiagonal residual bounds identically.
+
+Set $D_{\mathfrak{m}} = 13{,}500{,}000$ on wide even sectors and $14{,}415{,}000$ otherwise. For $K \ge 1550$ and
+$|c| \le 2$, $D_{\mathfrak{m}} \le 6K^2$, so $(g, \psi) = (g_{K,c}, \psi_{K,c})$ satisfies $0 \le x^2/2 - g(x) \le
+(|x|+2)^4/(4 D_{\mathfrak{m}})$, $|\psi(x) - x| \le (|x|+2)^3/D_{\mathfrak{m}}$, $1$-Lipschitzness of $\psi$,
+$(B-1)|x-y| \le B|\psi(x)-\psi(y)|$ on $[-2.0001, 2.0001]$, and $B|g(x)-g(y)| \le
+|\mathcal{V}_{\mathfrak{m}}(I)|_\infty |x-y|$ on $Bx, By \in I$, where
+\[
+  \mathcal{G}_{\mathfrak{m}}(I) = \bigl[\underline{I^{\mathrm{sq}}} - e_4(\mathfrak{m},I),\; \overline{I^{\mathrm{sq}}}\bigr],
+  \qquad
+  \mathcal{V}_{\mathfrak{m}}(I) = \bigl[\underline{I} - e_3(\mathfrak{m},I),\; \overline{I} + e_3(\mathfrak{m},I)\bigr],
+\]
+with $e_4(\mathfrak{m},I) = \lceil (|I|_\infty + 2B)^4 / (4 D_{\mathfrak{m}} B^3)\rceil$ and $e_3(\mathfrak{m},I)
+= \lceil (|I|_\infty + 2B)^3 / (D_{\mathfrak{m}} B^2)\rceil$. Moreover, writing $g(y) - g(z) + s(y - z) =
+\frac{(y+s)^2 - (z+s)^2}{2} - (\frac{y^2}{2} - g(y)) + (\frac{z^2}{2} - g(z))$ encloses $x_0 + \tau(g(y) - g(z) +
+s(y - z))$ by widening $I_0 + \tau((I_1 + sB)^{\mathrm{sq}} - (I_2 + sB)^{\mathrm{sq}})$ by $e_4(\mathfrak{m},
+I_1) + e_4(\mathfrak{m}, I_2)$. Intersecting this coupled step with direct evaluation of $g(\cdot) - d$ propagates
+$Bd \in D$ and $(Bx, By) \in X \times Y$ without accumulating detuning widths, yielding arm enclosures
+$\mathfrak{A} = (\sigma_{\mathrm{arm}}, W, H, R, J)$ with $Bw \in W$, $Bh \in H$, $Br \in R$, and $J \in \ZZ$
+between $0$ and $Bj$.
+
+\begin{lemma}[Bilinear continuant pruning and fixed-ordinate secant width]\label{lem:continuant-and-secant}
+Let $\varepsilon_* = 1500^{-4}$, and suppose $c = (w, h, r, j)$ is enclosed by $\mathfrak{A} =
+(\sigma_{\mathrm{arm}}, W, H, R, J)$ while $e = (e_1,\dots,e_5) \in [-1,1]^5$ satisfies $B e_1 \ge -1$, $|j e_4 -
+e_3 - e_5| \le \varepsilon_*$, and
+\begin{equation}\label{eq:arm-system}
+  |w e_1 - 1 - e_2| \le \tilde{D}^{-4}, \qquad
+  |h e_2 - e_1 - e_3| \le \tilde{D}^{-4}, \qquad
+  |r e_3 - e_2 - e_4| \le \tilde{D}^{-4}
+\end{equation}
+for some $\tilde{D} \ge 1500$ with $|h|, |r|, |j| \le \tilde{D} - 2$.
+\begin{enumerate}[label=(\alph*)]
+  \item Set $t_2 = w e_1 - 1$, $t_3 = h t_2 - e_1$, $t_4 = r t_3 - t_2$, and
+  $t_5(j_*) = j_* t_4 - t_3$. Then $|t_3| < 1.0001$, $|t_4| < 1.0001$, $|t_5(J/B)| < 1.001$,
+  and $-1 \le B e_1 \le s_{\max}(\mathfrak{A}) := \min\bigl(B, \lceil B(2B+1)/\max(1, \underline{W})\rceil\bigr)$.
+  For $\nu \in \{3,4,5\}$ and $\sigma \in \{\pm 1\}$, define
+  \begin{equation}\label{eq:rule-polynomial}
+    \Psi_{\nu,\sigma}(J; \tilde{w}, \tilde{h}, \tilde{r}, s)
+    \;=\; \sigma\Bigl(\bigl(\alpha_\nu(J,\tilde{r})\,\tilde{h} - \gamma_\nu(J)\,B^2\bigr)(\tilde{w} s - B^2)
+          - \alpha_\nu(J,\tilde{r})\,B^2 s\Bigr),
+  \end{equation}
+  where $(\alpha_3, \gamma_3) = (1,0)$, $(\alpha_4, \gamma_4) = (\tilde{r}, 1)$,
+  $(\alpha_5, \gamma_5) = (J\tilde{r} - B^2, J)$, and
+  $(C_3, C_4, C_5) = ((B+1)B^2, (B+1)B^3, (B+10)B^4)$. Then
+  $\Psi_{\nu,\sigma}(J; Bw, Bh, Br, B e_1) < C_\nu$, whereas $\Psi_{\nu,\sigma}$ is separately
+  affine in $\tilde{r}$ and in $s$; hence if interval evaluation over $W, H$ verifies
+  $\Psi_{\nu,\sigma} \ge C_\nu$ at both $\tilde{r} \in \{\underline{R}, \overline{R}\}$ and both
+  $s \in \{s_-, s_+\}$ ($s_- \le s_+$), then $B e_1 \notin [s_-, s_+]$.
+  \item With $\kappa(q, d_0) = \min(B, \lceil Bq/d_0\rceil)$ for $d_0 > 0$ and $B$ otherwise,
+  define
+  \begin{align*}
+    p_0 &= \kappa(2B+1, |W|_{\mathrm{gap}}), &
+    u_0 &= \kappa(B+1+p_0, |H|_{\mathrm{gap}}), &
+    g_0 &= \kappa(B+1+u_0, |R|_{\mathrm{gap}}), \\
+    f_0 &= \kappa(B+1+g_0, |J|), &
+    g_1 &= \kappa(f_0+1+u_0, |R|_{\mathrm{gap}}), &
+    u_1 &= \kappa(g_1+1+p_0, |H|_{\mathrm{gap}}),
+  \end{align*}
+  and $p_1 = \kappa(B+1+u_1, |W|_{\mathrm{gap}})$. Then $B|e_1| \le p_1$, $B|e_2| \le u_1$, and
+  $B|e_3| \le g_1$. If $(c', e')$ is a second enclosed solution on $\mathfrak{A}$ with
+  $|w'| \le 1602$, $|h'| \le 190{,}000$, $B|w' - w| \le L\delta$, and
+  $B^2|h' - h| \le (B^2 + L|W|_\infty)\delta$ ($\delta \ge 0$), then
+  \begin{equation}\label{eq:secant-linear-control}
+    d_{\mathrm{arm}}\,B\bigl(|e'_1 - e_1| + \varepsilon_*\bigr)
+    \;\le\; 2B\,\alpha_{\mathrm{arm}} + \beta_{\mathrm{arm}}\,\delta,
+  \end{equation}
+  both for $(\alpha_{\mathrm{arm}}, \beta_{\mathrm{arm}}, d_{\mathrm{arm}}) =
+  (u_1 + 1, L p_1, |W|_{\mathrm{gap}})$ and for
+  $\bigl((g_1 + 1)B, (B^2 + L|W|_\infty)u_1 + L|H|_\infty p_1, |W \cdot H - B^2|_{\mathrm{gap}}\bigr)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), $|a x - y - \xi| \le |a|\,|x - u| + |y - v| + |a u - v - \xi|$ gives $|t_3 - e_3| \le
+(\tilde{D}-2)\tilde{D}^{-4} + \tilde{D}^{-4} < \tilde{D}^{-3}$ and $|t_4 - e_4| \le (\tilde{D}-2)\tilde{D}^{-3} +
+2\tilde{D}^{-4} \le \tilde{D}^{-2} < 10^{-6}$, so $|t_3|, |t_4| < 1.0001$. Since $J/B$ lies between $0$ and $j$,
+convexity of $t \mapsto |t e_4 - e_3|$ gives $|(J/B)e_4 - e_3| \le 1 + \varepsilon_*$, whence $|t_5(J/B)| \le 1 +
+\varepsilon_* + (\tilde{D}-2)\tilde{D}^{-2} + \tilde{D}^{-3} < 1.001$. If $\underline{W} \ge 1$ and $e_1 \ge 0$,
+$\underline{W}(B e_1) \le B^2 w e_1 \le B^2(2 + \varepsilon_*) < B(2B+1)$. Direct expansion gives
+$\Psi_{3,\sigma}(J; Bw, Bh, Br, B e_1) = \sigma B^3 t_3 < C_3$, $\Psi_{4,\sigma} = \sigma B^4 t_4 < C_4$, and
+$\Psi_{5,\sigma} = \sigma B^5 t_5(J/B) < C_5$; separate affineness in $\tilde{r}$ and $s$ propagates lower bounds
+$\ge C_\nu$ from the corners $\{\underline{R}, \overline{R}\} \times \{s_-, s_+\}$ to $[\underline{R},
+\overline{R}] \times [s_-, s_+]$.
+
+For (b), $|\omega\xi - \eta_1 - \eta_2| \le \varepsilon_*$ and $0 < d_0 \le B|\omega|$ imply $d_0|\xi| \le
+B|\eta_1| + B|\eta_2| + B\varepsilon_*$, so iterating forward from $e_1$ to $e_4$ and backward to $e_1$ gives the
+caps $(p_1, u_1, g_1)$. The algebraic identities $w'(e'_1 - e_1) = (w' e'_1 - 1) - (w e_1 - 1) - (w' - w)e_1$ and
+$(w' h' - 1)(e'_1 - e_1) = (e'_3 - e_3) + h'(r'_1 - r_1) + (r'_2 - r_2) - (h' - h)e_2 - h'(w' - w)e_1$ (with $r_1
+= w e_1 - 1 - e_2$ and $r_2 = h e_2 - e_1 - e_3$) yield $|w'|\,|e'_1 - e_1| \le |e'_2| + |e_2| + 2\varepsilon_* +
+|w' - w|\,|e_1|$ and $|w'h' - 1|\,|e'_1 - e_1| \le |e'_3| + |e_3| + 380{,}002\varepsilon_* + |h' - h|\,|e_2| +
+|h'|\,|w' - w|\,|e_1|$; multiplying by $B^2$ and $B^3$ gives~\eqref{eq:secant-linear-control}.
+\end{proof}
+
+On the feasible region $\Omega_{\mathfrak{m}}(g, \psi, d) \subset \RR^2$, any two points $(x,y), (x',y)$ at the
+same ordinate $y$ enclosed in $X \times Y$ satisfy $(B - 1)|x' - x| \le B\bigl(|e'_{1,\mathrm{L}} -
+e_{1,\mathrm{L}}| + |e'_{1,\mathrm{R}} - e_{1,\mathrm{R}}| + 2\varepsilon_*\bigr)$, $B|a'_{1,\mathrm{L}} -
+a_{1,\mathrm{L}}| \le L_{\mathrm{L}}|x' - x|$ ($L_{\mathrm{L}} = |\mathcal{V}_{\mathfrak{m}}(X)|_\infty$ in mode
+(A) and $0$ otherwise), and $B|a'_{1,\mathrm{R}} - a_{1,\mathrm{R}}| \le |\mathcal{V}_{\mathfrak{m}}(X)|_\infty
+|x' - x|$. Cross-multiplying the left and right bounds~\eqref{eq:secant-linear-control} gives
+\begin{equation}\label{eq:secant-width-formula}
+  B\,|x' - x| \;\le\; w_{\mathrm{sec}}
+  \;:=\; \left\lceil \frac{2B^2(\alpha_{\mathrm{L}} d_{\mathrm{R}} + \alpha_{\mathrm{R}} d_{\mathrm{L}})}{(B - 1)d_{\mathrm{L}} d_{\mathrm{R}} - \beta_{\mathrm{L}} d_{\mathrm{R}} - \beta_{\mathrm{R}} d_{\mathrm{L}}} \right\rceil
+\end{equation}
+whenever $d_{\mathrm{L}}, d_{\mathrm{R}} > 0$ and the denominator is positive (falling back to
+$|X|_{\mathrm{len}}$ otherwise). Setting $\operatorname{pay}(w, h) = \max\bigl(0, \lceil
+\max(0,w)\max(0,h)/B\rceil\bigr) \in \NN$, a leaf plan on $X \times Y$ iteratively trims $Y$ and shrinks $X$ via
+valid cuts from Lemma~\ref{lem:continuant-and-secant}(a) (using $|Bx - \sigma_{\mathrm{L}}(B e_{1,\mathrm{L}}) -
+\sigma_{\mathrm{R}}(B e_{1,\mathrm{R}})| \le 1$, returning $0$ if a neighbor box becomes empty), and closes by
+rectangle payment, full-arm polynomial discard, crossed-cut discard, or secant payment
+$\operatorname{pay}(w_{\mathrm{sec}}, |Y'|_{\mathrm{len}})$. A binary subdivision tree $\mathcal{T}$ splits $X$ or
+$Y$ at integer thresholds $c_0 \in \ZZ$ and sums leaf payments to $N_{\mathrm{tree}}(\mathfrak{m}, D, \mathcal{T},
+X, Y) \in \NN$.
+
+\begin{theorem}[Soundness of subdivision trees and parabolic supplements]\label{thm:certificate-soundness}
+\leavevmode
+\begin{enumerate}[label=(\alph*)]
+  \item If $S \subseteq \RR^2$ is Lebesgue measurable with $By \in Y$ for all $(x,y) \in S$ and
+  $B|x' - x| \le w$ whenever $(x,y), (x',y) \in S$, then
+  $\Leb(S) \le \operatorname{pay}(w, |Y|_{\mathrm{len}}) / B$.
+  \item Let $K \ge 1550$, $|c| \le 2$, and $Bd \in D$. For every tree $\mathcal{T}$ and every
+  measurable $S \subseteq \Omega_{\mathfrak{m}}(g_{K,c}, \psi_{K,c}, d)$ enclosed in $X \times Y$,
+  one has $\Leb(S) \le N_{\mathrm{tree}}(\mathfrak{m}, D, \mathcal{T}, X, Y)/B$.
+  \item If $0 \le b \le \min(2, d)$ and $N \subseteq \RR^2$ is measurable with $x \in [0,2]$ and
+  $0 \le 2y \le x^2/2 - d$ on $N$, then $\Leb(N) \le \frac{2}{3} - b + \frac{b\sqrt{2b}}{3}$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), each nonempty horizontal fiber $S_y$ ($By \in Y$) has $\Leb_1(S_y) \le \diam(S_y) \le \max(0,w)/B$, and
+$\{y : By \in Y\}$ has length $|Y|_{\mathrm{len}}/B$, so Tonelli's theorem gives $\Leb(S) \le
+\frac{\max(0,w)|Y|_{\mathrm{len}}}{B^2} \le \frac{\operatorname{pay}(w, |Y|_{\mathrm{len}})}{B}$. For (b), when $S
+\ne \emptyset$, any $(x_0, y_0) \in S$ prevents sound discard/cross tests from firing (so failed tests fall back
+to rectangle payment) and keeps trimmed intervals nonempty while preserving enclosure of all $(x,y) \in S$; stop
+and secant leaves follow from (a) and~\eqref{eq:secant-width-formula}. Inducting over tree cuts $c_0 \in \ZZ$
+splits $S = (S \cap \{Bx \le c_0\}) \cup (S \cap \{Bx \ge c_0\})$ (or in $y$) and applies subadditivity of $\Leb$.
+For (c), $0 \le y \le \max(x^2/2 - b, 0)/2$ on $x \in [0,2]$, and $\frac{1}{2}\int_{\sqrt{2b}}^2 (x^2/2 - b)\dd x
+= \frac{2}{3} - b + \frac{b\sqrt{2b}}{3}$.
+\end{proof}
+
+\subsection{Sector Decomposition Near Resonance and in the Exterior Detuning Range}\label{subsec:near-and-outer-covers}
+
+\correspondence{Formalized in \lean{Charts} (\lean{Cover\allowbreak.lean},
+\lean{Odd\allowbreak.lean}, \lean{OddAreas\allowbreak.lean}, \lean{Even\allowbreak.lean},
+\lean{EvenAreas\allowbreak.lean}, \lean{Payments\allowbreak.lean}, and \lean{Uniform\allowbreak.lean}), in
+\lean{Outer} (\lean{Cover\allowbreak.lean}, \lean{Odd\allowbreak.lean}, and \lean{Remote\allowbreak.lean}), and in
+\lean{Certificate} (\lean{Uniform\allowbreak.lean}, \lean{UniformRows\allowbreak.lean},
+\lean{OuterRows\allowbreak.lean}, \lean{StripTables\allowbreak.lean}, and \lean{OuterTables\allowbreak.lean}); key
+theorems include \lean{Charts.\allowbreak small\_bound}, \lean{Outer.\allowbreak remote\_total}, and
+\lean{Outer.\allowbreak below\_bound}.}
+
+Define $R_5^{\le}(k; R) = \{z \in R_5(k) : |v_{-1}(z)| \le R \text{ or } |v_1(z)| \le R\}$, so $R_5(k) =
+R_5^{>}(k; R) \cup R_5^{\le}(k; R)$. Whenever $T \subseteq \mathcal{U} \cup \mathcal{I}_k^{-1}(\mathcal{U})$ with
+$\mathcal{U} = \bigcup_{s,r \in \{\pm 1\}} S_{s,r}$ and $\Gamma(k)^2 m(S_{s,s}) + \Gamma(k)^2 m(S_{s,-s}) \le U$
+for each $s \in \{\pm 1\}$, $m$-invariance of $\mathcal{I}_k$ and $\Gamma(k)^2 = 4\pi^2 K^2$ give
+\begin{equation}\label{eq:four-quarter-cost}
+  K^2 m(T)\,\pi^2 \;=\; \frac{1}{4}\,\Gamma(k)^2 m(T)
+  \;\le\; \frac{1}{2}\,\Gamma(k)^2 m(\mathcal{U}) \;\le\; U.
+\end{equation}
+On each mode $\mathfrak{m}$, the skew-product shear $\Upsilon_{\mathfrak{m}}(x,a) = \bigl(x, \sigma_{\mathrm{L}}(a
+- \vartheta_{\mathfrak{m}}(x))\bigr)$ (where $\vartheta_{\mathrm{same}}(x) = \max(d - g_{K,2\eta}(x), 0)$ and
+$\vartheta_{\mathfrak{m}} = 0$ otherwise) preserves $\Leb$, so Proposition~\ref{prop:quarter-charts}(d) bounds
+$\Gamma(k)^2 m\bigl(\mathcal{P}_{k,\eta,s,r}(\Upsilon_{\mathfrak{m}}^{-1}(S))\bigr) \le \Leb(S)$ without any
+measurable field selection. Removing the boundary margin $\mathcal{M}_{k,\eta,s,r}(L)$ ($|a| \le 10^{-4}$ or $|x|
+\le 10^{-5}$ or $2 \le |x| \le 2.00001$, whose $\Gamma(k)^2$-cost is at most $0.000800004 + 0.00008 L$, giving
+$\le 0.0018$ at $L = 12.01$ and $< 0.003$ at $L = 24.01$), every ordered point ($|a| \le |c|$) satisfies $10^{-5}
+< |x| \le 2$ and $10^{-4} \le |a| \le |c|$. Moreover, $\sigma y \ge 10^{-4}$ implies $\sigma\psi_{K,2\eta}(y) \ge
+9 \times 10^{-5}$ and hence $\sigma(\eta f_{\pm 1}) \ge -3 \times 10^{-9}$; combined with $|x - \eta f_{-1} - \eta
+f_1| \le 6 \times 10^{-6}$, this forces $x \in [0,2]$ when $a, c \ge 10^{-4}$, $x \in [-2,0]$ when $a, c \le
+-10^{-4}$, and $|x| \le 1.0001$ when $a$ and $c$ have opposite signs.
+
+\begin{proposition}[Certified near-resonance and exterior small-neighbor bounds]\label{prop:small-and-below-bounds}
+Let $k \in \RR$ satisfy $K = 2\pi k \ge 1550$.
+\begin{enumerate}[label=(\alph*)]
+  \item If $k$ is near resonance ($\Delta_j(k) \in [-6,9]$ for some $j \in \NN$), then
+  $K^2 m(R_5^{\le}(k; 12))\,\pi^2 \le 5.5236$ and $K^2 m(R_5^{\le}(k; 12)) < 0.56$.
+  \item If $k$ is not near resonance ($\Delta_j(k) \notin [-6,9]$ for all $j \in \NN$), then
+  $K^2 m(R_5^{\le}(k; 24))\,\pi^2 \le 4.726$ and $K^2 m(R_5^{\le}(k; 24)) \le 0.48$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Using $\mathcal{I}_k$ to ensure $|v_{-1}| \le R$ and $|a| \le |c|$, Proposition~\ref{prop:quarter-charts}(e)
+localizes $(x,a)$ with $|a| \le 12.01$ in (a) and $|a| \le 24.01$ in (b).
+
+\emph{Part (a).} If $j$ is odd ($\epsilon_j = -1$), setting $\eta = -sr$ gives $b = 1$, $d = 2 + 2\Delta_j(k) \in
+[-10, 20]$, and $c - a = g_{K,2\eta}(x) - d$. Pairs with $a, c \ge 10^{-4}$ enter mode (A) via $y = \min(a,c) \le
+12.01$; pairs with $a, c \le -10^{-4}$ map under $\mathcal{I}_k$ via~\eqref{eq:rev-loc} to $(-x, -c, -a)$ in the
+$(s,-r)$ chart; opposite-sign pairs enter modes (B) with $y = |a|$. Across $26$ cells covering $d \in [-10, 20]$,
+Theorem~\ref{thm:certificate-soundness}(b) certifies combined tree cost $\le 27{,}600$, giving $2.76 + 0.0018 =
+2.7618$ per chart and $U = 5.5236$ by~\eqref{eq:four-quarter-cost}. If $j$ is even ($\epsilon_j = 1$), set $d =
+2\Delta_j(k) - 2 \in [-14, 16]$ for $r = s$ and $d + 8 \in [-6, 24]$ for $r = -s$, so $a + c = b(g_{K,2\eta}(x) -
+d)$. Positive and mixed-sign pairs enter modes (C) and (D), while negative pairs ($c \le a \le -10^{-4}$) occur
+only when $b = -1$ and $d \ge 0$, where $-x \in [0,2]$ and $2(-a) \le g_{K,2\eta}(x) - d \le (-x)^2/2 - d$, paying
+at most $\{6667, 5626, 3334, 1146\}/B$ above thresholds $d \ge \{0, 1/8, 1/2, 9/8\}$ by
+Theorem~\ref{thm:certificate-soundness}(c). Across $36$ cells for $d \in [-14, 16]$ paired with $d + 8$, the
+certified sum is $\le 55{,}200$, giving $U = 5.5236$ and $5.5236 / \pi^2 < 0.56$.
+
+The packed subdivision trees are in \lean{Certificate/\allowbreak Tables/}.
+The two covering lemmas in \lean{Certificate/\allowbreak UniformRows.lean}
+are \lean{odd\_cover} for $[-10,20]$ and \lean{even\_cover} for
+$[-14,16]$ with the paired offset $d+8$. Each row bounds the cost on
+its own closed cell. For a fixed $d$ we can use any row containing $d$.
+
+\emph{Part (b).} Let $j = \lfloor K/\pi + 1/2\rfloor$, so $|K - j\pi| \le \pi/2$. If $|\Delta_j(k)| \le 280$, the
+offsets lie in $[-570, -6] \cup [16, 570]$; since $g_{K,2\eta}(x) \in [-5 \times 10^{-6}, 2.00003]$,
+$g_{K,2\eta}(x) - d$ has fixed sign and modulus $\ge 5$, eliminating negative pairs and one mixed sector and
+leaving two active sectors on $y \in [10^{-4}, 24.01]$. Across $40$ exterior cells ($9$ negative and $11$ positive
+per parity), the four covers \lean{odd\_left}, \lean{odd\_right},
+\lean{even\_left} and \lean{even\_right} in \lean{Certificate/OuterRows.lean}
+together with Theorem~\ref{thm:certificate-soundness}(b) certify tree sum $\le 23{,}600$, giving $2.363$ per
+chart and $U = 4.726$. If $|\Delta_j(k)| \ge 280$, then $554 \le |d| \le 1.58 K + 6$. For $\eta = 1$, $|x| \le
+2.00001$, and $|a| \le 24.005$, the coordinates $c_1$ at date $1$ and $c_{-2}$ at date $-2$ satisfy $521 < |c_1| <
+1.82 K$ and $213 < |c_{-2}| < 1.82 K$, forcing $|v_1(z)| \ge 420$ and $|v_{-2}(z)| \ge 190$
+by~\eqref{eq:trig-model-taylor}, hence $|f_1| \le 0.0048$ and $|f_{-2}| \le 0.011$ by
+Proposition~\ref{prop:peak-compact}(a). Then $|\psi_{K,2}(a)f_{-1} - 1| \le 0.0111$ gives $|f_{-1} -
+\psi_{K,2}(a)^{-1}| \le 0.0113$ globally and $\le 0.00375$ on $|a| \ge 3$ (where $|\psi_{K,2}(a)| \ge 2.99$), so
+$|x - \psi_{K,2}(a)^{-1}| \le 0.0162$ for $|a| \le 3$ and $\le 0.0086$ for $3 \le |a| \le 24.005$.
+Theorem~\ref{thm:certificate-soundness}(a) with slice widths $324/B$ on $|a| \le 3$ and $172/B$ on $|a| \le
+24.005$ gives area $\le (\operatorname{pay}(324, 60{,}000) + \operatorname{pay}(172, 480{,}100))/B \le 1.073$ per
+chart, so $U = 2.146 < 4.726$, and $4.726 / \pi^2 \le 0.48$.
+\end{proof}
+
+\subsection{Synthesis: Uniform Two-Scale Area Bounds for \texorpdfstring{$R_5(k)$}{R5(k)} and \texorpdfstring{$\chi(k)$}{chi(k)}}\label{subsec:radius-five-synthesis}
+
+\correspondence{Formalized in \lean{Low} (\lean{Mass.lean} and \lean{RadiusFive.lean}),
+\lean{Outer/Together.lean}, and \lean{Comparison/Ray.lean}; key declarations include \lean{Low.\allowbreak mass},
+\lean{Low.\allowbreak near\_split}, \lean{Outer.\allowbreak split}, \lean{radius\_five}, \lean{Low.\allowbreak
+peak\_mass}, and \lean{High.\allowbreak peak\_mass}.}
+
+\begin{theorem}[Two-scale and uniform area bounds for $R_5(k)$ and $\chi(k)$]\label{thm:radius-five-master}
+Let $k \in \RR$ satisfy $K = 2\pi k \ge 1550$.
+\begin{enumerate}[label=(\alph*)]
+  \item For any $c, \alpha, \beta \ge 0$ with $c \le \alpha\,\sigma(k)K$ and $c \le \beta\,K^2$,
+  \begin{equation}\label{eq:two-scale-split}
+    c\,m\bigl(R_5(k)\bigr) \;\le\;
+    \begin{cases}
+      0.0991\,\alpha + 0.56\,\beta
+        & \text{if } \exists\,j \in \NN,\; \Delta_j(k) \in [-6,9], \\[2pt]
+      0.1482\,\alpha + 0.48\,\beta
+        & \text{if } \forall\,j \in \NN,\; \Delta_j(k) \notin [-6,9].
+    \end{cases}
+  \end{equation}
+  \item Across the entire closed ray $K = 2\pi k \ge 3130$ (including all resonances),
+  \begin{equation}\label{eq:moderate-ray-peak-bounds}
+    \sigma(k) K\,m\bigl(R_5(k)\bigr) \;\le\; 0.4491, \qquad
+    2000^2\,m\bigl(\chi(k)\bigr) \;\le\; 2000^2\,m\bigl(R_5(k)\bigr) \;\le\; 0.294.
+  \end{equation}
+  \item Across the high-parameter closed ray $K = 2\pi k \ge 10000$,
+  \begin{equation}\label{eq:high-ray-peak-bounds}
+    10^8\,m\bigl(\chi(k)\bigr) \;\le\; 10^8\,m\bigl(R_5(k)\bigr) \;\le\; 0.751 \;\le\; 1.93.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), decomposing $R_5(k) = R_5^{>}(k; R) \cup R_5^{\le}(k; R)$ with $R = 12$ near resonance and $R = 24$
+otherwise gives $c\,m(R_5(k)) \le \alpha\,\sigma(k)K\,m(R_5^{>}(k;R)) + \beta\,K^2 m(R_5^{\le}(k;R))$, and
+substituting Theorem~\ref{thm:large-neighbors-area} and Proposition~\ref{prop:small-and-below-bounds}
+yields~\eqref{eq:two-scale-split}. For (b), $K \ge 3130$ implies $1956.25 \le \sigma(k) \le 0.625 K$, so $(\alpha,
+\beta) = (1, 0.625)$ gives $\sigma(k)K\,m(R_5(k)) \le \max(0.4491, 0.4482) = 0.4491$; since $2000^2 \le 0.654
+\times 1956.25 \times 3130 \le 0.654\,\sigma(k)K$ and $\chi(k) \subseteq R_5(k)$, we obtain $2000^2 m(\chi(k)) \le
+0.654 \times 0.4491 < 0.294$. For (c), $K \ge 10000$ gives $\sigma(k) = 6250$, $10^8 \le 1.6\,\sigma(k)K$, and
+$10^8 \le K^2$, so $(\alpha, \beta) = (1.6, 1)$ gives $10^8 m(\chi(k)) \le 10^8 m(R_5(k)) \le 0.71856 \le 0.751$.
+\end{proof}
+
+\begin{table}[htbp]
+  \centering
+  \small
+  \caption{Two-scale decomposition and uniform area bounds for $R_5(k)$ and $\chi(k)$ ($K \ge 1550$).}
+  \label{tab:radius-five-summary}
+  \begin{tabular}{@{}lllll@{}}
+    \toprule
+    Parameter regime & Cut & Subregion & Estimation method & Area bound \\
+    \midrule
+    Near resonance ($\Delta_j \in [-6,9]$)
+      & $12$ & $R_5^{>}(k; 12)$ & Cubic-reciprocal tube & $\sigma(k) K\,m \le 0.0991$ \\
+    Near resonance ($\Delta_j \in [-6,9]$)
+      & $12$ & $R_5^{\le}(k; 12)$ & $26$ odd + $36$ even cells & $K^2 m < 0.56$ \\
+    \addlinespace[3pt]
+    Exterior ($\forall\,j,\; \Delta_j \notin [-6,9]$)
+      & $24$ & $R_5^{>}(k; 24)$ & Second-MVT ripple tube & $\sigma(k) K\,m \le 0.1482$ \\
+    Moderate exterior ($|\Delta_j| \le 280$)
+      & $24$ & $R_5^{\le}(k; 24)$ & $40$ exterior cells & $K^2 m\,\pi^2 \le 4.726$ \\
+    Remote exterior ($|\Delta_j| \ge 280$)
+      & $24$ & $R_5^{\le}(k; 24)$ & Direct inverse-graph slice & $K^2 m\,\pi^2 \le 2.146$ \\
+    \addlinespace[3pt]
+    Moderate closed ray ($K \ge 3130$)
+      & --- & $\chi(k) \subseteq R_5(k)$ & Two-scale synthesis & $2000^2 m \le 0.294$ \\
+    High closed ray ($K \ge 10000$)
+      & --- & $\chi(k) \subseteq R_5(k)$ & Two-scale synthesis & $10^8 m \le 0.751$ \\
+    \bottomrule
+  \end{tabular}
+\end{table}

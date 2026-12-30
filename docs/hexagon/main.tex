@@ -1,0 +1,198 @@
+\documentclass[11pt]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{bm}
+\usepackage{booktabs,array,longtable}
+\usepackage{etoolbox}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[final]{microtype}
+\usepackage{url}
+\usepackage[
+  colorlinks=true,
+  linkcolor=blue!60!black,
+  citecolor=green!45!black,
+  urlcolor=blue!60!black,
+  bookmarksnumbered=true,
+  pdftitle={A Moderate Threshold for Positive Metric Entropy of the Standard Map},
+  pdfauthor={}
+]{hyperref}
+
+\urlstyle{tt}
+\expandafter\def\expandafter\UrlBreaks\expandafter{\UrlBreaks\do\-\do\_\do\/\do\.\do\0\do\1\do\2\do\3\do\4\do\5\do\6\do\7\do\8\do\9\do\a\do\b\do\c\do\d\do\e\do\f}
+
+\linespread{1.06}
+\allowdisplaybreaks
+\setcounter{secnumdepth}{3}
+\setcounter{tocdepth}{2}
+\setlength{\emergencystretch}{2em}
+
+\makeatletter
+\renewcommand{\@pnumwidth}{2.2em}
+\renewcommand{\@tocrmarg}{3.1em}
+\makeatother
+
+\numberwithin{equation}{section}
+
+\theoremstyle{plain}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\newtheorem{construction}[theorem]{Construction}
+\newtheorem{hypothesis}[theorem]{Hypothesis}
+
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+
+% Standard mathematical macros
+\newcommand{\RR}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+\newcommand{\ZZ}{\mathbb{Z}}
+\newcommand{\NN}{\mathbb{N}}
+\newcommand{\QQ}{\mathbb{Q}}
+\newcommand{\TT}{\mathbb{T}}
+\newcommand{\PP}{\mathbb{P}}
+\newcommand{\EE}{\mathbb{E}}
+\newcommand{\DD}{\mathbb{D}}
+\newcommand{\ENNReal}{[0,\infty]}
+\newcommand{\dd}{\,\mathrm{d}}
+
+\newcommand{\leanunderscore}{\textunderscore\allowbreak}
+\newcommand{\lean}[1]{{\ttfamily\let\_\leanunderscore #1}}
+\newcommand{\leanid}[1]{{\ttfamily\let\_\leanunderscore #1}}
+\newcommand{\leanmod}[1]{{\ttfamily\let\_\leanunderscore #1}}
+
+\newcommand{\correspondence}[1]{%
+  \par\smallskip{\small\raggedright\setlength{\emergencystretch}{3em}\noindent\emph{Formalization correspondence.} #1\par}\medskip}
+
+\DeclareMathOperator{\opnorm}{op}
+\DeclareMathOperator{\Leb}{Leb}
+\DeclareMathOperator{\Haar}{Haar}
+\DeclareMathOperator{\diam}{diam}
+\DeclareMathOperator{\supp}{supp}
+\DeclareMathOperator{\sgn}{sgn}
+\DeclareMathOperator{\tr}{tr}
+
+\newcommand{\blfootnote}[1]{%
+  \begingroup
+  \renewcommand\thefootnote{}\footnote{#1}%
+  \addtocounter{footnote}{-1}%
+  \endgroup
+}
+
+\title{\vspace{-1.8em}\textbf{A Moderate Threshold for Positive\\ Metric Entropy of the Standard Map}\vspace{-0.8em}}
+
+\author{}
+
+\date{\vspace{-1.6em}}
+
+\begin{document}
+
+\maketitle
+\thispagestyle{plain}
+
+\blfootnote{\emph{2020 Mathematics Subject Classification.} Primary 37A35; Secondary 37E40, 37D25.}
+\blfootnote{\emph{Key words and phrases.} Standard map, Kolmogorov--Sinai metric entropy, Lyapunov exponent, transfer matrices, tridiagonal continuants, phase oscillation, Lean~4 formalization.}
+\blfootnote{\emph{Provenance note.} This exposition is based on the Lean~4 formalization \texttt{StandardMapModerateThreshold}~\cite{CaoRepo2026}. Section~\ref{sec:provenance} describes the sources and the scope of the checks. Appendix~\ref{sec:appendix-concordance} gives the module concordance.}
+
+\begin{abstract}
+\noindent For the standard map $f_k(x,y)=(x+y+k\sin(2\pi x),\,y+k\sin(2\pi x))\pmod 1$ on the unit two-torus with normalized Lebesgue area $m$, we present a Lean~4 proof of an explicit lower bound on metric entropy. For every $k\ge1565/\pi$, or equivalently $K=2\pi k\ge3130$, the entropy in natural logarithms satisfies $0<\log(\pi k)-\frac{11}{1250}\log(2\pi k+4)\le h_m(f_k)<\infty$. As an immediate consequence, the threshold $k_0 = \inf\{b > 0 \mid h_m(f_k) > 0 \text{ for every } k \ge b\}$ for closed positive-entropy rays satisfies $k_0 \le 1565/\pi$. Write $D_n$ for the mean logarithm, in base $M=K+4$, of the operator norm of the $n$-step companion transfer matrix. The entropy identity and a one-step Jensen bound reduce the problem to proving $D_1-D_n/n<11/1250$ for every $n\ge1$. Subadditivity permits a reduction to a starting length and a first crossing of the loss bound. The starting lengths are $60{,}000$ for $3130\le K\le10000$ and $300{,}000$ for $K\ge10000$. A tridiagonal determinant estimate and certified area bounds for orbit segments with small residuals handle both lengths, including resonant parameters. On the upper ray, phase oscillation rules out a crossing even at the stricter loss level $1/250$. On the moderate interval, a two-directional estimate for failed expansion tests and a bound on the cost of long excursions reduce the contradiction to an affine inequality in one area variable. The exposition follows the formal proof and refers to the Lean sources for subsidiary estimates and finite certificates.
+\end{abstract}
+
+\newpage
+\tableofcontents
+\newpage
+
+\input{sections/01_introduction}
+\input{sections/02_fields_charts_and_certificates}
+\input{sections/03_tridiagonal_determinants_and_initial_lengths}
+\input{sections/04_long_excursions_and_return_budgets}
+\input{sections/05_motion_shadowing_and_exponential_decay}
+\input{sections/06_high_regime_flow_and_phase_oscillation}
+\input{sections/07_moderate_regime_saddle_steer_and_slope}
+\input{sections/08_moderate_regime_beam_exclusions_and_closure}
+
+\appendix
+\input{sections/09_appendix_concordance}
+
+\begin{thebibliography}{99}
+\raggedright
+\setlength{\itemsep}{2.5pt plus 1pt minus 0.5pt}
+
+\bibitem{CaoRepo2026}
+J.~Cao,
+\emph{A moderate threshold for positive metric entropy of the standard map (\texttt{StandardMapModerateThreshold})},
+Lean~4 formalization repository \texttt{junyucao1024/standard-map-moderate-threshold}, commit \texttt{823d02b6e7db33dd525348847de462f05e02aa0b}, Apache License 2.0, December 2026.
+Available at \url{https://github.com/junyucao1024/standard-map-moderate-threshold/tree/823d02b6e7db33dd525348847de462f05e02aa0b}.
+
+\bibitem{CaoSmallParam2026}
+J.~Cao,
+\emph{Positive metric entropy for the standard map at small parameters (\texttt{SmallParameterStandardMap})},
+Lean~4 formalization repository, commit \texttt{60deead94918204514163a8626c50208c52f875c}, Apache License 2.0, December 2026.
+Available at \url{https://github.com/junyucao1024/standard-map-small-parameter}.
+
+\bibitem{Chirikov1979}
+B.~V.~Chirikov,
+\emph{A universal instability of many-dimensional oscillator systems},
+Physics Reports \textbf{52} (1979), no.~5, 263--379.
+
+\bibitem{Kingman1968}
+J.~F.~C.~Kingman,
+\emph{The ergodic theory of subadditive stochastic processes},
+Journal of the Royal Statistical Society, Series~B \textbf{30} (1968), no.~3, 499--510.
+
+\bibitem{Kolmogorov1958}
+A.~N.~Kolmogorov,
+\emph{A new metric invariant of transient dynamical systems and automorphisms in Lebesgue spaces},
+Doklady Akademii Nauk SSSR \textbf{119} (1958), 861--864.
+
+\bibitem{Mathlib2026}
+The mathlib Community,
+\emph{The Lean~4 Mathematical Library (\texttt{mathlib4}, release \texttt{v4.37.1}, commit \texttt{58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf})},
+2026. Available at \url{https://github.com/leanprover-community/mathlib4}.
+
+\bibitem{MouraUllrich2021}
+L.~de~Moura and S.~Ullrich,
+\emph{The Lean~4 theorem prover and programming language},
+in \emph{Automated Deduction -- CADE~28}, Lecture Notes in Computer Science, vol.~12699,
+Springer, 2021, pp.~625--635. Toolchain \texttt{leanprover/lean4:v4.37.1}.
+
+\bibitem{OpenAILargeParam2026}
+OpenAI,
+\emph{Positive Metric Entropy for the Standard Map at Large Parameters},
+preprint and Lean~4 formalization (\texttt{OAI.Dynamics.StandardMap}), commit \texttt{d8a83e95f2784780115951f4e26343f0de305676}, Apache License 2.0, September~23, 2026.
+Available at \url{https://github.com/openai/math/tree/d8a83e95f2784780115951f4e26343f0de305676}.
+
+\bibitem{PalomarRun2026}
+\texttt{PalomarRegistry/PalomarSubmission},
+\emph{GitHub Actions workflow run \texttt{52573796793}},
+December~29, 2026. The run completed successfully.
+Available at \url{https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/52573796793}.
+
+\bibitem{PalomarTemplate2026}
+Palomar Registry,
+\emph{\texttt{PalomarTemplate}: Auditable Challenge--Solution repository layout and verification scripts for Lean~4},
+commit \texttt{40509cb5b9a2721d6b662ad4f44dcb59e1b7d3b6}, Apache License 2.0, 2026.
+Available at \url{https://github.com/PalomarRegistry/PalomarTemplate/tree/40509cb5b9a2721d6b662ad4f44dcb59e1b7d3b6}.
+
+\bibitem{Pesin1977}
+Ya.~B.~Pesin,
+\emph{Characteristic Lyapunov exponents and smooth ergodic theory},
+Russian Mathematical Surveys \textbf{32} (1977), no.~4, 55--114.
+
+\bibitem{Sinai1959}
+Ya.~G.~Sinai,
+\emph{On the concept of entropy for a dynamic system},
+Doklady Akademii Nauk SSSR \textbf{124} (1959), 768--771.
+
+\end{thebibliography}
+
+\end{document}

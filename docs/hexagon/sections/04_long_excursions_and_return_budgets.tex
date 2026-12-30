@@ -1,0 +1,661 @@
+\section{Long-Block Excursion Decomposition and Return-Time Budgets}\label{sec:long-returns}
+\correspondence{This section corresponds to the eleven module directories \leanmod{Long}, \leanmod{Fine}, \leanmod{Seam}, \leanmod{ArcStep}, \leanmod{Ledger}, \leanmod{Budget}, \leanmod{Signal}, \leanmod{Gate}, \leanmod{Runs}, \leanmod{Trail}, and \leanmod{Bridge} under \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/}, together with \leanid{Region.return\_bounds} in \leanmod{Comparison/Upper.lean}.}
+
+The tridiagonal continuant averaging of Section~\ref{sec:determinants-bonds} discharges the fixed even starting block lengths $n_0 = 60{,}000$ on $3130 \le K \le 10000$ and $n_0 = 300{,}000$ on $K \ge 10000$, where the quadratic peak penalty $\frac{1}{2} n_0^2 m(\chi(k))$ remains controlled relative to $n_0$. Beyond $n_0$, however, no single global determinant estimate can bound blocks of arbitrary length $N > n_0$ directly, because the symmetric odd triangular weight grows linearly with the horizon $N$. Excluding a hypothetical minimal crossing $N > n_0$ via Proposition~\ref{prop:first-crossing-reduction} requires decomposing an arbitrarily long orbit block into peak-free complement segments---on which tridiagonal determinant and internal bond estimates apply without peak penalties---interrupted by localized near-cancellation excursions, while simultaneously controlling the ergodic fluctuations of logarithmic potential weights over subblocks of all intermediate lengths.
+
+This section establishes the four quantitative mechanisms governing that decomposition:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Four-point cocycle geometry and wave excursion extraction (Subsections~\ref{subsec:long-wave-excursion}--\ref{subsec:long-greedy-surplus}).} From the symplectic Grassmann--Pl\"ucker identity we derive a constant-one Ptolemy inequality for transfer operator norms, deduce exponential arrival-loss stability and monotone row drift, prove that any window whose internal cocycle growth drops by more than $16$ units below an intermediate summit produces a normalized exact admissible field centered in $\chi(k)$, and couple measurability-free greedy interval selection with delayed buffer allocation and cleared determinant surplus bounds.
+  \item \emph{Critical-point residual splitting and seam reversal duality (Subsection~\ref{subsec:fine-seam}).} Using a quarter-period monotonicity grid anchored at the zeroes of $V_k(x) = 2 + K\cos(2\pi x)$, we refund central critical-band troughs against adjacent monotone branch charges and prove a periodized strip-intersection duality bounding inner products $\langle F, G^{\mathrm{rev}}\rangle_{\TT^2}$ of forward and time-reversed graph bundles.
+  \item \emph{Curved inverse-branch transport and three-band ledger closure (Subsections~\ref{subsec:arcstep}--\ref{subsec:ledger-budget-gate}).} Tracking second derivatives along lifted phase graphs yields a spliced Jacobian floor comonotone with $|V_k|$ and compresses weak-band image windows on $1550 \le K \le 10000$ enough to cancel intermediate cutoffs across two-step transitions, closing a horizon-independent recursion for two certified capped-power boost profiles and their entrance gate duals.
+  \item \emph{Canonical excursion cuts, moderate return budgets, and internal bond tracking (Subsections~\ref{subsec:runs-trail}--\ref{subsec:bridge}).} Partitioning complete alert-free spans at their last run of one, two, or five high steps converts exponential word weights into stationary daily defect observables---yielding the explicit moderate-regime return budget $d = 7.325$ and the sharp scaled mean bounds $167.07$ and $90.7$ on $3130 \le K \le 10000$---and couples reciprocal-kernel bond averages with physical bridge-debit inequalities.
+\end{enumerate}
+
+\subsection{Pl\"ucker--Ptolemy Distance Paths, Wave Fields, and Excursion Extraction}\label{subsec:long-wave-excursion}
+\correspondence{Implemented under \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/} in \leanmod{Long/\allowbreak Segment.lean}, \leanmod{Long/\allowbreak Budget.lean}, \leanmod{Long/\allowbreak Wave.lean}, and \leanmod{Long/\allowbreak Excursion.lean}; key declarations include \leanid{Long.\allowbreak ptolemy}, \leanid{Long.\allowbreak Path}, \leanid{Long.\allowbreak forward}, \leanid{Long.\allowbreak Path.\allowbreak inc\_diff}, \leanid{Long.\allowbreak Path.\allowbreak recent\_close}, \leanid{Long.\allowbreak Path.\allowbreak average}, \leanid{Long.\allowbreak Path.\allowbreak drift\_rows}, \leanid{Long.\allowbreak wave\_peak}, \leanid{Long.\allowbreak exact\_field}, \leanid{Long.\allowbreak Visit}, and \leanid{Long.\allowbreak excursion}.}
+
+We work throughout in companion coordinates $z = (q_0, q_{-1}) \in \TT^2$ under the companion shift $S_k : \TT^2 \to \TT^2$ of~\eqref{eq:companion-step}, writing $S_k^i(z) = (q_i(z), q_{i-1}(z))$, $v_i(z) = V_k(q_i(z)) = 2 + K\cos(2\pi q_i(z))$, and $E_k(z; a, b) = \|T_k(z; a, b)\|_{\opnorm} = M^{d_k(z; a, b)}$ with $M = K + 4$.
+
+\begin{definition}[Segment sums, superadditive accounts, and exponential distance paths]\label{def:segment-account-path}
+Let $f : \ZZ \to \RR$ and $C, d : \ZZ \times \ZZ \to \RR$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For $a, b \in \ZZ$, the \emph{half-open segment sum} and \emph{time-reversed sequence} are
+  \[
+    \Sigma_f(a,b) \;:=\; \sum_{i \in [a,b) \cap \ZZ} f(i) \quad (\text{with } \Sigma_f(a,b) = 0 \text{ if } b \le a), \qquad f^{\mathrm{rev}}(t) \;:=\; f(-t-1),
+  \]
+  satisfying $\Sigma_{f^{\mathrm{rev}}}(a,b) = \Sigma_f(-b,-a)$ and $\Sigma_f(a,b) + \Sigma_f(b,c) = \Sigma_f(a,c)$ for $a \le b \le c$.
+  \item We call $C$ a \emph{superadditive account} if $C(a,b) \ge 0$ whenever $a \le b$ and $C(a,b) + C(b,c) \le C(a,c)$ whenever $a \le b \le c$ (which implies $C(l,r) \le C(a,b)$ for $a \le l \le r \le b$).
+  \item Given $L \in \RR$, we call $d$ an \emph{exponential distance path at base $L$} if $L > 7$ and for all $a,b,c,e \in \ZZ$: $d(a,b) \ge 0$, $d(a,a) = 0$, $d(a,b) = d(b,a)$, $d(a,c) \le d(a,b) + d(b,c)$, $d(a,a+1) \le 1$, and
+  \begin{equation}\label{eq:four-point-exp}
+    \exp\bigl(L(d(a,b) + d(c,e))\bigr) \;\le\; \exp\bigl(L(d(a,c) + d(b,e))\bigr) + \exp\bigl(L(d(a,e) + d(b,c))\bigr).
+  \end{equation}
+  For such $d$, we define the single-step sequence $\Delta_d(i) := d(i, i+1)$, the interval excess $\mathcal{E}_d(a,b) := \Sigma_{\Delta_d}(a,b) - d(a,b)$, and the \emph{row budget} relation $\mathrm{Budget}(d, f, \sigma)$ requiring $\sigma \le f(i) \le 1$ and $\Delta_d(i) \le f(i)$ for all $i \in \ZZ$.
+\end{enumerate}
+\end{definition}
+
+Note that for any exponential distance path $d$, the triangle inequality guarantees $d(a,b) \le \Sigma_{\Delta_d}(a,b)$ for $a \le b$ and $\mathcal{E}_d(a,b) + \mathcal{E}_d(b,c) \le \mathcal{E}_d(a,c)$ for $a \le b \le c$, so $\mathcal{E}_d$ is a superadditive account; moreover, the reversed path $d^{\mathrm{rev}}(i,j) := d(-i,-j)$ is again an exponential distance path at base $L$ with $\Delta_{d^{\mathrm{rev}}} = (\Delta_d)^{\mathrm{rev}}$ and $\mathcal{E}_{d^{\mathrm{rev}}}(a,b) = \mathcal{E}_d(-b,-a)$.
+
+\begin{proposition}[Pl\"ucker--Ptolemy transfer inequality and cocycle path structure]\label{prop:ptolemy-path}
+Identify $\RR^2$ with $\CC$ via $(x,y)^{\mathsf{T}} \leftrightarrow x + \mathrm{i}y$, so that $A(v)(x + \mathrm{i}y) = (vx - y) + \mathrm{i}x$ preserves the symplectic form $\omega(u,w) = \operatorname{Im}(\overline{u}w) = u_1 w_2 - u_2 w_1$. For every $k \in \RR$, $z \in \TT^2$, and $a,b,c,e \in \ZZ$,
+\begin{equation}\label{eq:ptolemy-norms}
+  E_k(z;a,b)\,E_k(z;c,e) \;\le\; E_k(z;a,c)\,E_k(z;b,e) + E_k(z;a,e)\,E_k(z;b,c).
+\end{equation}
+Consequently, whenever $K \ge 1550$, both $d_k(z; \cdot, \cdot)$ and $d_k^{\mathrm{rev}}(z; \cdot, \cdot)$ are exponential distance paths at base $L = \log M > 7$.
+\end{proposition}
+
+\begin{proof}
+Transport tangent vectors from each time $i \in \ZZ$ to time $0$ by defining $D_i(u) := T_k(z; i, 0)u$ for $u \in \CC$. Because $\det T_k(z; j, 0) = 1$ and $T_k(z; j, 0)\,T_k(z; i, j) = T_k(z; i, 0)$, symplectic invariance gives $\omega(D_i(u), D_j(w)) = \omega(T_k(z; i, j)u, w)$. Hence $|\omega(D_i(u), D_j(w))| \le \|T_k(z; i, j)u\|\,\|w\| \le E_k(z; i, j)$ whenever $\|u\| = \|w\| = 1$. Conversely, choosing a unit maximal singular vector $u \in \CC$ of $T_k(z; i, j)$ so that $\|T_k(z; i, j)u\| = E_k(z; i, j) > 0$ and setting $w = \mathrm{i}\,T_k(z; i, j)u / \|T_k(z; i, j)u\|$, we have $\|w\| = 1$ and $\omega(T_k(z; i, j)u, w) = \|T_k(z; i, j)u\| = E_k(z; i, j)$.
+
+Select unit pairs $(u,v)$ and $(w,x)$ attaining $E_k(z;a,b) = |\omega(D_a(u), D_b(v))|$ and $E_k(z;c,e) = |\omega(D_c(w), D_e(x))|$. For any four vectors $\xi_1,\xi_2,\xi_3,\xi_4 \in \CC$, direct polynomial expansion verifies the Grassmann--Pl\"ucker identity
+\[
+  \omega(\xi_1,\xi_2)\,\omega(\xi_3,\xi_4) \;=\; \omega(\xi_1,\xi_3)\,\omega(\xi_2,\xi_4) - \omega(\xi_1,\xi_4)\,\omega(\xi_2,\xi_3).
+\]
+Applying the triangle inequality at $(\xi_1,\xi_2,\xi_3,\xi_4) = (D_a(u), D_b(v), D_c(w), D_e(x))$ and majorizing each factor on the right by the corresponding operator norm yields~\eqref{eq:ptolemy-norms}. When $K \ge 1550$, Proposition~\ref{prop:row-error} gives $L = \log M > 7$, and substituting $E_k = e^{L d_k}$ into~\eqref{eq:ptolemy-norms} yields~\eqref{eq:four-point-exp}, while the remaining path axioms follow from the metric-cocycle properties of~\eqref{eq:product-distance} and $d_k(z; a, a+1) \le 1$.
+\end{proof}
+
+To quantify cocycle loss step by step, define for any path $d$ the \emph{incoming arrival loss} at $t \in \ZZ$ from $a \in \ZZ$ and its lag-$j$ specialization ($j \in \NN$) by
+\begin{equation}\label{eq:incoming-recent}
+  \iota_d(a, t) \;:=\; d(t-1, t) - d(a, t) + d(a, t-1), \qquad \rho_d(t, j) \;:=\; \iota_d(t - j, t),
+\end{equation}
+together with the local arrival mean $\overline{\rho}_d(t; R, w) := \frac{1}{w}\sum_{m=0}^{w-1} \rho_d(t, R+m)$ for $R, w \in \NN$. By the triangle inequality and $d(t-1,t) \le 1$, one has $0 \le \iota_d(a,t) \le 2$ and $\Sigma_{\iota_d(a, \cdot + 1)}(b, c) = \Sigma_{\Delta_d}(b, c) + d(a,b) - d(a,c)$ for $b \le c$; in particular, $\mathcal{E}_d(a,b) = \Sigma_{\iota_d(a, \cdot + 1)}(a,b)$ and $\mathcal{E}_d(a, b+1) = \mathcal{E}_d(a,b) + \iota_d(a, b+1)$ for $a \le b$.
+
+\begin{lemma}[Bounded odd primitive for four-point error summation]\label{lem:primitive-step}
+Define $\Phi : \RR \to \RR$ by $\Phi(x) := \min(e^x, 1) - \min(e^{-x}, 1)$. Then $\Phi$ is odd, nondecreasing, takes values in $[-1, 1]$ with $\Phi(x) = 1 - e^{-x}$ for $x \ge 0$, and satisfies
+\begin{equation}\label{eq:primitive-step}
+  e^{-|x|} \;\le\; 500\bigl(\Phi(x) - \Phi(y)\bigr) \qquad \text{whenever } y + 0.005 \;\le\; x.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Oddness $\Phi(-x) = -\Phi(x)$, monotonicity, and $-1 \le \Phi(x) \le 1$ follow immediately from monotonicity of $x \mapsto \min(e^x, 1)$ and $e^x \ge 1 \ge e^{-x} > 0$ for $x \ge 0$. Note first that whenever $u + 0.005 \le v$, one has $e^v - e^u = e^v(1 - e^{u-v}) \ge e^v(1 - e^{-0.005}) \ge 0.002\,e^v$ since $e^{0.005} \ge 1.005$ and $1 - 1.005^{-1} > 0.002$; similarly $\Phi(0.0025) = 1 - e^{-0.0025} \ge 1 - 1.0025^{-1} > 0.002$. Given $y + 0.005 \le x$, we consider three cases:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item If $x \le 0$, then $y < 0$, $e^{-|x|} = e^x$, and $\Phi(x) - \Phi(y) = (e^x - 1) - (e^y - 1) = e^x - e^y \ge 0.002\,e^x$.
+  \item If $0 \le y$, then $x > 0$, $-x + 0.005 \le -y$, and $\Phi(x) - \Phi(y) = e^{-y} - e^{-x} \ge 0.002\,e^{-y} \ge 0.002\,e^{-x} = 0.002\,e^{-|x|}$.
+  \item If $y < 0 \le x$, then either $x \ge 0.0025$---in which case $\Phi(x) - \Phi(y) \ge \Phi(0.0025) - \Phi(0) \ge 0.002 \ge 0.002\,e^{-|x|}$---or $x < 0.0025$, which forces $-y \ge 0.005 - x > 0.0025$ and hence $\Phi(x) - \Phi(y) \ge \Phi(0) + \Phi(-y) \ge \Phi(0.0025) \ge 0.002 \ge 0.002\,e^{-|x|}$.
+\end{enumerate}
+Multiplying by $500$ establishes~\eqref{eq:primitive-step} in all cases.
+\end{proof}
+
+\begin{proposition}[Incoming arrival stability and monotone row drift]\label{prop:arrival-drift}
+Let $d : \ZZ \times \ZZ \to \RR$ be an exponential distance path at base $L > 7$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{(Distant arrival stability)} For all $a, t \in \ZZ$,
+  \begin{equation}\label{eq:inc-diff}
+    L\,\bigl|\iota_d(a-1,t) - \iota_d(a,t)\bigr| \;\le\; \exp\bigl(L(4 - 2d(a,t))\bigr).
+  \end{equation}
+  Set $\theta_L(R, i) := 4 + L^{-1}\log(i/R)$ and $\varepsilon_L(R) := 2R\,e^{-4L}/L$. If $R \ge 1$ and $d(t - i, t) > \theta_L(R, i)$ for all integers $i \in [R, n]$, then $|\rho_d(t, j) - \rho_d(t, i)| \le \varepsilon_L(R)$ for all $i, j \in [R, n]$. Consequently, if $w \ge 1$, $h \ge R \ge 1$, and $d(t - i, t) > \theta_L(R, i)$ for all $i \in [R, \max(R+w-1, h)]$, then
+  \begin{equation}\label{eq:path-average}
+    \rho_d(t, h) \;\le\; \overline{\rho}_d(t; R, w) + \varepsilon_L(R).
+  \end{equation}
+  \item \emph{(Monotone row drift)} Let $\mathrm{Budget}(d, f, \sigma)$ hold with $\sigma \ge 0.00075$. If $a \le b \le c$, $\rho \in [1/2, 1]$, $\kappa(1 + \rho) \le 3\rho - 1$, and $d(i, c) \ge \rho\,\Sigma_f(i, c)$ for all $i \in [a, b]$, then
+  \begin{equation}\label{eq:drift-rows}
+    \kappa\,\Sigma_f(b, c) - 3 \;\le\; d(a, c) - d(a, b).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Observe first that whenever $e^{Lx} \le e^{Ly} + e^{Lu}$, dividing by $e^{Ly}$ and applying $1 + L(x-y) \le e^{L(x-y)}$ yields $L(x-y) \le e^{L(u-y)}$.
+
+(i) Apply~\eqref{eq:four-point-exp} to $(a, t, a-1, t-1)$ and to $(a, t-1, a-1, t)$. By the logarithmic gap inequality,
+\begin{align*}
+  L\bigl(\iota_d(a-1,t) - \iota_d(a,t)\bigr) &\;\le\; \exp\bigl(L(d(a-1,a) + d(t-1,t) - d(a,t-1) - d(a-1,t))\bigr), \\
+  L\bigl(\iota_d(a,t) - \iota_d(a-1,t)\bigr) &\;\le\; \exp\bigl(L(d(a-1,a) + d(t-1,t) - d(a,t) - d(a-1,t-1))\bigr).
+\end{align*}
+Since $d(a-1,a) \le 1$, $d(t-1,t) \le 1$, $d(a,t-1) \ge d(a,t) - 1$, $d(a-1,t) \ge d(a,t) - 1$, and $d(a-1,t-1) \ge d(a,t) - 2$, both exponents are at most $L(4 - 2d(a,t))$, proving~\eqref{eq:inc-diff}. When $d(t - m, t) > \theta_L(R, m)$ for $R \le m \le n$, evaluating~\eqref{eq:inc-diff} at $a = t - m$ gives $L|\rho_d(t, m+1) - \rho_d(t, m)| \le \exp(L(4 - 2\theta_L(R,m))) = e^{-4L}(R/m)^2$. Defining $\tau_L(R, m) := 2R^2 e^{-4L}/m$, elementary algebra shows $(R/m)^2 \le 2R^2/m - 2R^2/(m+1)$ for $m \ge 1$, so $L|\rho_d(t, j) - \rho_d(t, i)| + \tau_L(R, j) \le \tau_L(R, i) \le 2R e^{-4L}$ for $R \le i \le j \le n$. Dividing by $L$ gives $|\rho_d(t,j) - \rho_d(t,i)| \le \varepsilon_L(R)$, and averaging $\rho_d(t,h) \le \rho_d(t, R+m) + \varepsilon_L(R)$ over $0 \le m < w$ yields~\eqref{eq:path-average}.
+
+(ii) Define the ratio $R_u := \exp(L(d(a,u) - d(u,c) - d(a,c)))$. Applying~\eqref{eq:four-point-exp} to $(a, u+1, u, c)$, dividing by $\exp(L(d(u,c) + d(u+1,c) + d(a,c)))$, and using $d(u, u+1) - d(u+1, c) \le 2 - d(u,c)$ yields $R_{u+1} \le R_u + \exp(L(2 - 2d(u,c)))$. Set $B := \Sigma_f(b,c) \ge d(b,c)$, $X(u) := \Sigma_f(u,b) \ge d(u,b)$, $x_* := (d(b,c) - \rho B)/(1 + \rho)$, and $V := d(b,c) - x_* = \rho(B + x_*)$. For every $u \in [a,b]$: if $X(u) \ge x_*$, then $d(u,c) \ge \rho\Sigma_f(u,c) = \rho(B + X(u)) = V + \rho(X(u) - x_*) \ge V + \frac{1}{2}(X(u) - x_*)$ since $\rho \ge 1/2$; if $X(u) \le x_*$, then $x_* - X(u) \ge 0$ and $d(u,c) \ge d(b,c) - d(u,b) \ge d(b,c) - X(u) = V + (x_* - X(u)) \ge V + \frac{1}{2}(x_* - X(u))$. Hence $2d(u,c) \ge 2V + |X(u) - x_*|$ for all $u \in [a,b]$. Moreover, $X(u) - X(u+1) = f(u) \ge \sigma \ge 0.00075$, so $L(X(u) - x_*) - L(X(u+1) - x_*) \ge 7 \times 0.00075 = 0.00525 \ge 0.005$. Setting $C_0 := e^{L(2 - 2V)}$ and invoking Lemma~\ref{lem:primitive-step}, we obtain
+\[
+  R_{u+1} + 500\,C_0\,\Phi\bigl(L(X(u+1) - x_*)\bigr) \;\le\; R_u + 500\,C_0\,\Phi\bigl(L(X(u) - x_*)\bigr) \qquad (a \le u < b).
+\]
+Since $R_a \le C_0$ and $|\Phi| \le 1$, telescoping from $a$ to $b$ yields $R_b \le (1 + 500 + 500)C_0 = 1001\,C_0 \le e^L C_0 = e^{L(3 - 2V)}$ because $e^L > (2.7)^7 > 1001$. Taking logarithms gives $d(a,b) - d(b,c) - d(a,c) \le 3 - 2V$, and $(1 + \rho)(2V - d(b,c) - \kappa B) = (1 - \rho)(B - d(b,c)) + (3\rho - 1 - \kappa(1 + \rho))B \ge 0$ completes the proof of~\eqref{eq:drift-rows}.
+\end{proof}
+
+We now show that any drop of more than $16$ units in cocycle growth from an intermediate summit $e \in [a,b]$ to the right endpoint $b$ produces an exact normalized test field centered at an interior visit to the peak event $\chi(k)$ of Section~\ref{sec:peaks-charts}. Recall that a field $u : \ZZ \to \RR$ is $(p,q,0)$-admissible at $w \in \TT^2$ if $u(0) = 1$, $|u(j)| \le 1$ on $[-p, q]$, and $v_j(w) u(j) - u(j-1) - u(j+1) = 0$ for all $j \in (-p, q)$, with endpoint magnitude $\varepsilon_{p,q}(u) := \max(|u(-p)|, |u(-p+1)|, |u(q-1)|, |u(q)|) > 0$ and logarithmic height $h_k(p,q; u) := -\log_M \varepsilon_{p,q}(u)$. Whenever $p, q \ge 12$, restricting $u$ to $[-12, 12]$ certifies $w \in \chi(k)$.
+
+\begin{theorem}[Wave-peak excursion extraction]\label{thm:wave-excursion}
+Assume $K \ge 1550$, $z \in \TT^2$, and $a \le e \le b$ satisfy
+\begin{equation}\label{eq:excursion-trigger}
+  d_k(z; a, b) + 16 \;<\; d_k(z; a, e).
+\end{equation}
+Then there exist an integer $i \in [a+12, b-12]$, integers $p, q \ge 12$ with $i + 1 = a + p$ and $b = i + q$ (so $(p, q)$ belongs to the window index set $\{(p,q) \in \NN^2 : p \ge 3,\, q \ge 3,\, p + q - 1 \le N\}$ whenever $b - a \le N$), and a $(p, q, 0)$-admissible field $u : \ZZ \to \RR$ at $S_k^i(z) \in \chi(k)$ such that
+\begin{equation}\label{eq:excursion-height-gain}
+  d_k(z; a, e) - d_k(z; a, b) - 0.1 \;\le\; h_k(p, q; u),
+\end{equation}
+and for every nonnegative shift-covariant observable $g : \TT^2 \times \ZZ \to [0,\infty)$ satisfying $g(S_k^i z, j) = g(z, j + i)$, the punctured interior sum obeys $\sum_{j \in (-p, q) \setminus \{0\}} g(S_k^i z, j) \le \Sigma_{g(z,\cdot)}(a, b)$.
+\end{theorem}
+
+\begin{proof}
+Select a unit vector $x \in \CC$ ($\|x\| = 1$) attaining $\|T_k(z; a, e)x\| = E_k(z; a, e)$, and define the complex wave $w(j) := T_k(z; a, j)x$ and real field $\varphi(j) := \operatorname{Re} w(j)$ for $j \in \ZZ$. Because $w(j+1) = A(v_j(z)) w(j) = (v_j(z)\operatorname{Re} w(j) - \operatorname{Im} w(j)) + \mathrm{i}\operatorname{Re} w(j)$, we have $\operatorname{Im} w(j) = \varphi(j-1)$, the exact homogeneous recurrence $v_j(z)\varphi(j) - \varphi(j-1) = \varphi(j+1)$, and $\max(|\varphi(j)|, |\varphi(j-1)|) \le \|w(j)\| \le E_k(z; a, j)$. Choose $i \in [a-1, b]$ maximizing $|\varphi(j)|$ over $[a-1, b] \cap \ZZ$. Since $e, e-1 \in [a-1, b]$,
+\[
+  0 \;<\; E_k(z; a, e) \;=\; \|w(e)\| \;\le\; |\varphi(e)| + |\varphi(e-1)| \;\le\; 2|\varphi(i)| \;\le\; 2 E_k(z; a, i).
+\]
+Taking base-$M$ logarithms and using $\log 2 / \log M < 0.6932 / 7 < 0.1$ yields $d_k(z; a, e) \le d_k(z; a, i) + 0.1$. Together with~\eqref{eq:excursion-trigger}, $d_k(z; a, i) \le |i - a|$, and $d_k(z; a, i) \le d_k(z; a, b) + d_k(z; b, i) \le d_k(z; a, b) + (b - i)$, this forces $|i - a| > 15.9$ (whence $i \ge a + 16 \ge a + 12$ since $i \ge a - 1$) and $b - i > 15.9$ (whence $i + 12 \le b$).
+
+Put $p := i + 1 - a \ge 12$, $q := b - i \ge 12$, and $u(j) := \varphi(j + i)/\varphi(i)$. Clearly $u(0) = 1$, $|u(j)| \le 1$ for $j \in [-p, q]$ (as $j + i \in [a-1, b]$), and $v_j(S_k^i z)u(j) - u(j-1) - u(j+1) = 0$ identically, so $u$ is $(p,q,0)$-admissible at $S_k^i(z) \in \chi(k)$. At the endpoints, $\max(|\varphi(a-1)|, |\varphi(a)|) \le \|w(a)\| = \|x\| = 1 \le E_k(z; a, b)$ and $\max(|\varphi(b-1)|, |\varphi(b)|) \le \|w(b)\| \le E_k(z; a, b)$, whence
+\[
+  \varepsilon_{p,q}(u) \;\le\; \frac{E_k(z; a, b)}{|\varphi(i)|} \;\le\; \frac{2 E_k(z; a, b)}{E_k(z; a, e)} \;=\; 2\,M^{d_k(z;a,b) - d_k(z;a,e)}.
+\]
+Applying $-\log_M$ and $\log_M 2 < 0.1$ gives~\eqref{eq:excursion-height-gain}. Finally, every $j \in (-p, q) \setminus \{0\}$ maps under $j \mapsto j + i$ into $[a, b)$, yielding the segment-sum inequality by nonnegativity of $g$.
+\end{proof}
+
+\subsection{Greedy Interval Selection, Delayed Allocation, and Cleared Determinant Surplus}\label{subsec:long-greedy-surplus}
+\correspondence{Implemented under \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/} in \leanmod{Long/\allowbreak Greedy.lean}, \leanmod{Long/\allowbreak Window.lean}, \leanmod{Long/\allowbreak Clear.lean}, \leanmod{Long/\allowbreak DetError.lean}, \leanmod{Long/\allowbreak Allocate.lean}, \leanmod{Long/\allowbreak Surplus.lean}, \leanmod{Long/\allowbreak Shared.lean}, and \leanmod{Long/\allowbreak Expectation.lean}; key declarations include \leanid{Long.\allowbreak Account.\allowbreak greedy}, \leanid{Long.\allowbreak Account.\allowbreak count}, \leanid{Long.\allowbreak Process.\allowbreak window}, \leanid{Long.\allowbreak clear\_det}, \leanid{Long.\allowbreak det\_surplus}, \leanid{Long.\allowbreak Delay.\allowbreak local\_bound}, \leanid{Long.\allowbreak Delay.\allowbreak spend\_bound}, \leanid{Long.\allowbreak Delay.\allowbreak spare\_lower}, \leanid{Long.\allowbreak cost\_shared}, and \leanid{Long.\allowbreak total\_mono}.}
+
+\begin{proposition}[Measurability-free greedy interval selection]\label{prop:greedy-selection}
+Let $C : \ZZ \times \ZZ \to \RR$ be a superadditive account, $f : \ZZ \to \RR$ any sequence, and $a, b, c \in \ZZ$ with $a \le c$. If for every $i \in [a, b) \cap \ZZ$ there exists $j \in (i, c] \cap \ZZ$ such that $\Sigma_f(i, \min(j, b)) \le C(i, j)$, then $\Sigma_f(a, b) \le C(a, c)$. In particular, if $b \le c$, $w \ge 0$, $f(i) \le w$ for all $i \in \ZZ$, and every active index $i \in [a, b)$ with $f(i) > 0$ admits $j \in (i, c]$ satisfying $w(j - i) \le C(i, j)$, then $\Sigma_f(a, b) \le C(a, c)$.
+\end{proposition}
+
+\begin{proof}
+We establish $\Sigma_f(i, b) \le C(i, c)$ for all $i \in [a, c]$ by downward induction from $b$. For $b \le i \le c$, $\Sigma_f(i, b) = 0 \le C(i, c)$. For $a \le i < b$, assuming the estimate for all $j \in (i, c]$, pick $j \in (i, c]$ with $\Sigma_f(i, \min(j, b)) \le C(i, j)$. If $j \le b$, then $\Sigma_f(i, b) = \Sigma_f(i, j) + \Sigma_f(j, b) \le C(i, j) + C(j, c) \le C(i, c)$ by superadditivity; if $j > b$, then $\Sigma_f(i, b) \le C(i, j) \le C(i, c)$ by interval monotonicity of $C$. Setting $i = a$ gives the first assertion, and the active-site corollary follows by choosing $j = i + 1 \le c$ whenever $f(i) \le 0$ and noting $\Sigma_f(i, \min(j, b)) \le w(\min(j, b) - i) \le w(j - i) \le C(i, j)$ whenever $f(i) > 0$.
+\end{proof}
+
+For any observable $g : \TT^2 \to \RR$, denote its shift-observed process along companion orbits by $X_g(z, i) := g(S_k^i z)$. If $g \in L^1(\TT^2, m)$, $S_k$-invariance of $m$ implies $\int_{\TT^2} X_g(z, i)\dd m(z) = \int_{\TT^2} g\dd m$ for every $i \in \ZZ$, and hence $\int_{\TT^2} \Sigma_{X_g(z,\cdot)}(a, b)\dd m(z) = (b - a)\int_{\TT^2} g\dd m$ for $a \le b$. By shift covariance of $d_k$, $\mathcal{E}_{d_k(z)}(a, a + n) = \mathcal{L}_{k,n}(S_k^a z)$, whose integral over $(\TT^2, m)$ is the total length-$n$ loss $\Lambda_k(n) := n\,\beta_n(k) \ge 0$ for every $a \in \ZZ$. When $K \ge 1550$, superadditivity of $\mathcal{E}_{d_k(z)}$ implies $\mathcal{E}_{d_k(z)}(0, n_1) \le \mathcal{E}_{d_k(z)}(0, n_2)$ pointwise for $n_1 \le n_2$, so integrating gives monotonicity of total block loss: $\Lambda_k(n_1) \le \Lambda_k(n_2)$ whenever $n_1 \le n_2$.
+
+\begin{lemma}[Arrival expectations, symmetric shared windows, and cleared determinant surplus]\label{lem:shared-cleared-det}
+Assume $K \ge 1550$ and set $L = \log M$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For $d \in \{d_k, d_k^{\mathrm{rev}}\}$, $R \ge 1$, and $w \ge 1$, define the centered shared window $\varsigma_d(R, i) := \frac{1}{R}\mathcal{E}_d(i - R + 1, i + R)$ and shared fee $\widehat{\varsigma}_d(R, i) := \varsigma_d(R, i) + \varepsilon_L(R)$. Then $\varsigma_{d^{\mathrm{rev}}}(R) = (\varsigma_d(R))^{\mathrm{rev}}$,
+  \begin{equation}\label{eq:window-shared-means}
+    \int_{\TT^2} \overline{\rho}_{d(z)}(t; R + 1, w)\dd m(z) \;=\; \frac{\Lambda_k(R + w) - \Lambda_k(R)}{w}, \qquad \int_{\TT^2} \varsigma_{d(z)}(R, i)\dd m(z) \;=\; \frac{\Lambda_k(2R - 1)}{R},
+  \end{equation}
+  and deterministically for all $a, b \in \ZZ$,
+  \begin{equation}\label{eq:sharing-bound}
+    \sum_{i = a + R - 1}^{b - 1} \bigl(\overline{\rho}_d(i + 1; R, R) + \varepsilon_L(R)\bigr) \;\le\; \Sigma_{\widehat{\varsigma}_d(R,\cdot)}(a, b).
+  \end{equation}
+  \item Let $c_{\mathrm{red},k} : \TT^2 \to [0,\infty)$ be the fifth-power reduced tridiagonal cost of Section~\ref{sec:determinants-bonds}, and set $\Psi_k(s) := \log_M(M^s + M^{-s})$. Whenever $u \in \TT^2$ and $0 < b - a \le 580{,}000$ satisfy $\Sigma_{X_{\mathbf{1}_{\chi(k)}}(u,\cdot)}(a, b) < 1$,
+  \begin{equation}\label{eq:clear-det}
+    \Sigma_{X_{\ell_k}(u,\cdot)}(a, b) - \Sigma_{X_{c_{\mathrm{red},k}}(u,\cdot)}(a, b) \;\le\; \Psi_k\bigl(d_k(u; a, b)\bigr).
+  \end{equation}
+  Moreover, $\Psi_k(s) \le s + \frac{1}{10}$ for all $s \ge 0$, and $\Psi_k(s) \le s + (M^n \log M)^{-1}$ whenever $2s \ge n \in \NN$; in particular, for $K \ge 10000$, $v \ge 0.825$, and $0 \le s \le 0.77 v$, one has $\Psi_k(s) \le 0.77 v + 0.00005$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Reversal equivariance of $\varsigma_d$ follows from $\mathcal{E}_{d^{\mathrm{rev}}}(i - R + 1, i + R) = \mathcal{E}_d((-i-1) - R + 1, (-i-1) + R)$. Writing $a_0 = t - (j + 1)$ gives $\rho_d(t, j + 1) = \iota_d(a_0, a_0 + j + 1) = \mathcal{E}_d(a_0, a_0 + j + 1) - \mathcal{E}_d(a_0, a_0 + j)$, which integrates to $\Lambda_k(j + 1) - \Lambda_k(j)$; averaging over $j \in [R, R + w)$ telescopes to $(\Lambda_k(R+w) - \Lambda_k(R))/w$, and $\mathcal{E}_d(i - R + 1, i + R)$ has length $2R - 1$, proving~\eqref{eq:window-shared-means}. For~\eqref{eq:sharing-bound}, observe that for each $0 \le j < R$, $\rho_d(i + 1, R + j) = \iota_d((i - j) - R + 1, (i - j) + j + 1)$. Translating the index by $m = i - j$ maps $[a + R - 1, b)$ into $[a, b)$ since $0 \le j \le R - 1$, so nonnegativity of $\iota_d$ gives $\sum_{i=a+R-1}^{b-1} \rho_d(i+1, R+j) \le \sum_{m=a}^{b-1} \iota_d(m - R + 1, m + j + 1)$. Summing over $0 \le j < R$, dividing by $R$, and using $\sum_{j=0}^{R-1} \iota_d(m - R + 1, m + j + 1) \le \sum_{r=m-R+1}^{m+R-1} \iota_d(m - R + 1, r + 1) = \mathcal{E}_d(m - R + 1, m + R)$ yields~\eqref{eq:sharing-bound}.
+
+(ii) The condition $\Sigma_{X_{\mathbf{1}_{\chi(k)}}(u,\cdot)}(a, b) < 1$ forces $S_k^i(u) \notin \chi(k)$ for every $i \in [a, b)$, so the odd triangular $\chi(k)$-penalty on $[0, b-a)$ at $S_k^a(u)$ vanishes identically and the reduced continuant bound of Section~\ref{sec:determinants-bonds} gives~\eqref{eq:clear-det}. For $s \ge 0$, $M^s + M^{-s} \le 2 M^s$ and $\log_M 2 < 0.1$ give $\Psi_k(s) \le s + 0.1$; when $2s \ge n$, $\log(M^s(1 + M^{-2s})) \le s\log M + M^{-2s} \le s\log M + M^{-n}$ gives $\Psi_k(s) \le s + (M^n \log M)^{-1}$. For $K \ge 10000$, $v \ge 0.825$, and $0 \le s \le 0.77 v$, if $s \le 0.5$ then $\Psi_k(s) \le 0.6 < 0.77 \times 0.825 \le 0.77 v$, while if $s \ge 0.5$ then $n = 1$ gives $(M \log M)^{-1} \le (10000 \times 7)^{-1} < 0.00005$.
+\end{proof}
+
+When an interval estimate over $[a, b)$ charges an extended window $[a, b + r)$ on the right, direct summation across adjacent segments would overlap by $r$ steps. The following construction converts any delayed interval majorant into disjoint single-site payments while isolating unused buffer capacity as nonnegative spare funding.
+
+\begin{proposition}[Delayed charge allocation and retained surplus buffer]\label{prop:delay-surplus}
+Let $u, q : \ZZ \to [0,\infty)$ be nonnegative sequences, $\alpha \ge 0$, $r \in \ZZ_{\ge 0}$, and $C \ge \alpha r$ satisfy
+\begin{equation}\label{eq:delay-hyp}
+  \Sigma_u(a, b) \;\le\; \alpha(b - a) + C + \Sigma_q(a, b + r) \qquad \text{for all } a \le b.
+\end{equation}
+Set $\mathcal{Q}(i) := \Sigma_q(0, i) - \Sigma_q(i, 0)$, so $\mathcal{Q}(b) - \mathcal{Q}(a) = \Sigma_q(a, b)$ for $a \le b$, and define
+\begin{align*}
+  V(t) &\;:=\; \max\Bigl(\mathcal{Q}(t),\; \sup_{a \le b \le t}\bigl[\mathcal{Q}(a) + \Sigma_u(a, b) - \alpha(b - a) - C\bigr]\Bigr), \qquad p(i) \;:=\; V(i + 1) - V(i), \\
+  B(t) &\;:=\; \sup_{b \ge t}\bigl[\Sigma_u(t, b) - \alpha(b - t) - \Sigma_p(t, b)\bigr], \qquad s(i) \;:=\; \max\bigl(0,\, u(i) - \alpha + B(i + 1) - B(i)\bigr),
+\end{align*}
+and $\sigma(i) := p(i) - s(i)$. Then $V$ is finite and nondecreasing, $p(i) \ge 0$, $0 \le B(t) \le C$, $s(i) \ge 0$, $\sigma(i) \ge 0$, and for all $a \le b$:
+\begin{equation}\label{eq:surplus-bounds}
+  \Sigma_u(a, b) \;\le\; \alpha(b - a) + C + \Sigma_s(a, b), \qquad \Sigma_s(a, b) \;\le\; \Sigma_u(a, b) + C, \qquad \Sigma_p(a, b) \;\le\; \Sigma_q(a, b + r).
+\end{equation}
+If furthermore $u(i) \le m_0$ for all $i \in \ZZ$ with $\alpha \le m_0$, then for all $a \le b$,
+\begin{equation}\label{eq:spare-lower}
+  \Sigma_q(a, b) \;\le\; \Sigma_\sigma(a, b) + \Sigma_u(a, b) + C + (m_0 - \alpha)r.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Write $\mathcal{B}(a,b) := \mathcal{Q}(a) + \Sigma_u(a,b) - \alpha(b-a) - C$. By~\eqref{eq:delay-hyp}, every $a \le b \le t$ satisfies $\mathcal{B}(a,b) \le \mathcal{Q}(b+r) \le \mathcal{Q}(t+r)$, so $\mathcal{Q}(t) \le V(t) \le \mathcal{Q}(t+r) < \infty$, $V$ is nondecreasing, $p(i) \ge 0$, and $\Sigma_p(a,c) = V(c) - V(a) \le \mathcal{Q}(c+r) - \mathcal{Q}(a) = \Sigma_q(a, c+r)$ for $a \le c$. Moreover, we claim $V(a) + \Sigma_u(a,c) - \alpha(c-a) - C \le V(c)$ for $a \le c$. Indeed, $\mathcal{Q}(a) + \Sigma_u(a,c) - \alpha(c-a) - C = \mathcal{B}(a,c) \le V(c)$, while for any $i \le j \le a$: if $j + r \le a$, then $\mathcal{B}(i,j) \le \mathcal{Q}(j+r) \le \mathcal{Q}(a)$ reduces to the preceding bound; if $a < j + r$, then $\alpha(a - j) \le \alpha r \le C$ and $\Sigma_u(j,a) \ge 0$ give $\mathcal{B}(i,j) + \Sigma_u(a,c) - \alpha(c-a) - C \le \mathcal{B}(i,j) + \Sigma_u(j,c) - \alpha(c-j) = \mathcal{B}(i,c) \le V(c)$. Taking the supremum over $i \le j \le a$ gives $\Sigma_u(a,c) \le \alpha(c-a) + C + \Sigma_p(a,c)$.
+
+Consequently, $0 \le B(t) \le C$ for every $t \in \ZZ$ (testing $b = t$ for the lower bound). For any $b \ge i + 1$, splitting at $i + 1$ gives $(u(i) - \alpha - p(i)) + [\Sigma_u(i+1, b) - \alpha(b - i - 1) - \Sigma_p(i+1, b)] \le B(i)$, so taking the supremum over $b \ge i + 1$ yields $u(i) - \alpha + B(i+1) - B(i) \le p(i)$ and hence $\sigma(i) = p(i) - s(i) \ge 0$. Likewise, $B(i) \le u(i) + B(i+1)$ (since $\alpha, p(i) \ge 0$) yields $s(i) \le u(i) + B(i+1) - B(i)$. Summing $u(i) - \alpha + B(i+1) - B(i) \le s(i) \le u(i) + B(i+1) - B(i)$ over $i \in [a,b)$ and using $0 \le B(a), B(b) \le C$ establishes~\eqref{eq:surplus-bounds}. Finally, if $u \le m_0$ with $\alpha \le m_0$, any $i \le j \le t$ with $j + r > t$ satisfies either $i \le t - r$---where~\eqref{eq:delay-hyp} on $[i, t-r]$ and $\Sigma_u(t-r, j) \le m_0(j - t + r)$ give $\mathcal{B}(i,j) \le \mathcal{Q}(t) + (m_0 - \alpha)r$---or $i > t - r$, where $\Sigma_u(i,j) - \alpha(j-i) - C \le (m_0 - \alpha)(j-i) \le (m_0 - \alpha)r$ and $\mathcal{Q}(i) \le \mathcal{Q}(t)$. Thus $V(a) \le \mathcal{Q}(a) + (m_0 - \alpha)r$, and
+\[
+  \Sigma_q(a,b) \;=\; \mathcal{Q}(b) - \mathcal{Q}(a) \;\le\; V(b) - V(a) + (m_0 - \alpha)r \;=\; \Sigma_\sigma(a,b) + \Sigma_s(a,b) + (m_0 - \alpha)r,
+\]
+which combines with $\Sigma_s(a,b) \le \Sigma_u(a,b) + C$ to yield~\eqref{eq:spare-lower}.
+\end{proof}
+
+\subsection{Critical-Point Residual Splitting, Seam Periodization, and Reversal Duality}\label{subsec:fine-seam}
+\correspondence{Implemented under \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/} in \leanmod{Fine/\allowbreak Residual.lean}, \leanmod{Seam/\allowbreak Windows.lean}, and \leanmod{Seam/\allowbreak Meeting.lean}; key declarations include \leanid{Fine.\allowbreak unit}, \leanid{Fine.\allowbreak short\_cases}, \leanid{Fine.\allowbreak LocalCost.\allowbreak center}, \leanid{Fine.\allowbreak LocalCost.\allowbreak total}, \leanid{Seam.\allowbreak meeting\_count}, \leanid{Seam.\allowbreak cover\_bound}, \leanid{Seam.\allowbreak cover\_integral}, and \leanid{Seam.\allowbreak meeting}.}
+
+On $\RR^2$, the companion shift $S_k$ lifts to $\Pi_k(x, y) := (\phi_k(x) - y, x)$, where $\phi_k(x) = 2x + k\sin(2\pi x)$ satisfies $\phi_k'(x) = V_k(x) = 2 + K\cos(2\pi x)$ and $|\phi_k''(x)| = 2\pi K|\sin(2\pi x)| \le 6.284 K$. Set $A_k(x) := |V_k(x)|$ and define the moderate potential unit and normalized level by
+\begin{equation}\label{eq:unit-and-level}
+  \eta_k \;:=\; \frac{M}{1554} \;=\; \frac{K + 4}{1554} \;\ge\; 1 \quad (K \ge 1550), \qquad \lambda_k(x) \;:=\; \frac{A_k(x)}{\eta_k} \;\in\; [0, 1554].
+\end{equation}
+Because $1550\,\eta_k \le K \le 1554\,\eta_k$ for $K \ge 1550$ and $2\pi \cdot 1554 < 9800$, the normalized level obeys the uniform Lipschitz bound $|\lambda_k(x) - \lambda_k(y)| \le 9800\,|x - y|$ for all $x, y \in \RR$.
+
+An open, bounded, order-connected subset $S \subset \RR$ (equivalently, a possibly empty open interval $(a, b)$ with $a \le b$) will be called a \emph{window}. Since $V_k(1/4) = 2 > 0$ and $V_k(0.251) = 2 - K\sin(0.002\pi) \le 2 - 1550 \times 0.004 < 0$ for $K \ge 1550$, there exists $z_* \in [0.25, 0.251]$ with $V_k(z_*) = 0$. Setting $e_{4n} = n$, $e_{4n+1} = n + z_*$, $e_{4n+2} = n + 1/2$, and $e_{4n+3} = n + 1 - z_*$ ($n \in \ZZ$) defines a strictly increasing grid with $|e_i - i/4| \le 0.001$ such that $A_k$ is monotone (either nondecreasing or nonincreasing) on each $[e_i, e_{i+1}]$, and any window $S$ is covered by at most $4(\Leb(S) + 0.502)$ cells (at most $4$ cells when $S = (0,1)$).
+
+\begin{proposition}[Critical-band refund on short and arbitrary windows]\label{prop:local-cost}
+Assume $K \ge 1550$, let $S \subset \RR$ be a window, and let $f \in L^1(S)$ satisfy, for constants $D \le R$ ($R \ge 0$) and $C, J \ge 0$ obeying $2D - 2(J/9800)C \le R$:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item $\int_T f(x)\dd x \le D$ for every subwindow $T \subseteq S$ on which $A_k$ is monotone;
+  \item $\int_T f(x)\dd x \le R/2$ for every subwindow $T \subseteq S$ on which $A_k$ is monotone and $\lambda_k \ge 320$;
+  \item $f(x) \le -C$ for every $x \in S$ satisfying $\lambda_k(x) \le J$.
+\end{enumerate}
+Then $\int_a^b f(x)\dd x \le R$ for every subwindow $(a, b) \subseteq S$ with $b - a \le 0.125$, and globally
+\begin{equation}\label{eq:local-cost-total}
+  \int_S f(x)\dd x \;\le\; 8R\,\Leb(S) + R.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $(a, b) \subseteq S$ satisfy $b - a \le 0.125$. Taking $i = \lfloor 4(a - 0.001)\rfloor$ gives $e_i \le a$ and $b \le e_{i+2}$. If $x_* := e_{i+1} \notin (a, b)$, then $(a, b)$ lies in a single monotone cell and~(a) yields $\int_a^b f \le D \le R$. Suppose $x_* \in (a, b)$, so $A_k$ is monotone on $(a, x_*)$ and on $(x_*, b)$. By definition of $e_{i+1}$, either $i + 1$ is odd---where $V_k(x_*) = 0$ and $\lambda_k(x_*) = 0$---or $i + 1$ is even, where $A_k(x_*) = |2 \pm K| \ge K - 2 \ge 1550\,\eta_k - 2 \ge 1548\,\eta_k$. In the even case, every $y \in (a, b)$ satisfies $\lambda_k(y) \ge 1548 - 9800 \times 0.125 = 323 \ge 320$, so~(b) on $(a, x_*)$ and $(x_*, b)$ gives $\int_a^b f \le R/2 + R/2 = R$. In the odd case ($\lambda_k(x_*) = 0$), put $l = \max(a, x_* - J/9800)$ and $u = \min(b, x_* + J/9800)$. On $(l, u)$, $|y - x_*| \le J/9800$ implies $\lambda_k(y) \le J$, so $f(y) \le -C$ by~(c) and $\int_l^u f \le -(u - l)C \le 0$. If $l = a$ or $u = b$, one outer interval is empty and~(a) on the other gives $\int_a^b f \le D \le R$; otherwise $u - l = 2(J/9800)$ and~(a) on $(a, l)$ and $(u, b)$ yields $\int_a^b f \le 2D - 2(J/9800)C \le R$. Partitioning any $S = (a_0, b_0)$ into $\lfloor (b_0 - a_0)/0.125\rfloor + 1$ pieces of length at most $0.125$ gives $\int_S f \le ((b_0 - a_0)/0.125 + 1)R \le 8R\,\Leb(S) + R$.
+\end{proof}
+
+We next formalize reversal duality across lifted graph bundles. A function $g : S \to \RR$ on a window $S$ is an \emph{$s$-sloped graph} if $g$ is strictly differentiable on $S$ with $|g'(x)| \le s$ and $g(S)$ bounded. A Borel function $F : \RR^2 \to \RR$ is \emph{admissible} if $0 \le F(p) \le B_F < \infty$ for all $p \in \RR^2$, and \emph{$\ZZ^2$-periodic} if $F(x + m, y + n) = F(x, y)$ for all $(m, n) \in \ZZ^2$. For admissible $\ZZ^2$-periodic $F, G$, write
+\[
+  \langle F, G\rangle_{\TT^2} \;:=\; \int_{(0,1)^2} F(x, y)\,G(x, y)\dd x\dd y, \qquad G^{\mathrm{rev}}(x, y) \;:=\; G(y, x).
+\]
+We write $F \in \mathcal{B}(s, a)$ ($a \ge 0$) if $F$ is admissible, $\ZZ^2$-periodic, and obeys $\langle F, G\rangle_{\TT^2} \le a C$ for every admissible $\ZZ^2$-periodic $G$ satisfying $\int_T G(x, h(x))\dd x \le C\,\Leb(T) + C$ for all windows $T$ and $s$-sloped graphs $h : T \to \RR$.
+
+\begin{theorem}[Seam periodization and reversal pairing duality]\label{thm:seam-meeting}
+Let $0 \le s < 1$ and $a, b \ge 0$. For every $F \in \mathcal{B}(s, a)$ and $G \in \mathcal{B}(s, b)$,
+\begin{equation}\label{eq:seam-meeting}
+  \langle F, G^{\mathrm{rev}}\rangle_{\TT^2} \;\le\; a b\,\frac{(1 + s)(1 + s^2)}{1 - s^2}.
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix $\varepsilon > 0$, a window $S$, and an $s$-sloped graph $f : S \to \RR$. Define the open strip $B_\varepsilon(S, f) := \{(x, y) \in \RR^2 : y \in S,\, 0 < x - f(y) < \varepsilon\}$ and its $\ZZ^2$-periodized cover $\Sigma_{S,f,\varepsilon}(p) := \sum_{i \in \ZZ^2} \mathbf{1}_{B_\varepsilon(S,f)}(p + i)$, which is admissible (bounded by a finite box count since $B_\varepsilon(S,f)$ is bounded) and $\ZZ^2$-periodic. Let $T$ be a window and $h : T \to \RR$ an $s$-sloped graph. If $x, y \in T$ satisfy $(x + i_1, h(x) + i_2) \in B_\varepsilon(S, f)$ and $(y + j_1, h(y) + j_2) \in B_\varepsilon(S, f)$ for lattice shifts $i, j \in \ZZ^2$, set $u := (h(x) + i_2) - (h(y) + j_2) \in S - S$. By the mean value theorem on $f$ and $h$,
+\[
+  \bigl|x - y + (i_1 - j_1)\bigr| \;\le\; s|u| + \varepsilon, \qquad \bigl|u - (i_2 - j_2)\bigr| \;\le\; s|x - y|.
+\]
+For a single shift $i = j$, substituting $|u| \le s|x - y|$ into the first inequality gives $(1 - s^2)|x - y| \le \varepsilon$, so $\Leb\{x \in T : (x, h(x)) + i \in B_\varepsilon(S, f)\} \le \varepsilon / (1 - s^2)$. Across any finite set $\mathcal{V} \subset \ZZ^2$ of active shifts, $|x - y| \le \Leb(T)$ and $|u| \le \Leb(S)$ give $i_1 - j_1 \le \Leb(T) + s\Leb(S) + \varepsilon$ (and symmetrically $i_2 - j_2 \le \Leb(S) + s\Leb(T) + \varepsilon$). Moreover, on any fiber where $i_1 = j_1$, the first estimate gives $|x - y| \le s\Leb(S) + \varepsilon$, whence the second gives $i_2 - j_2 \le \Leb(S) + s(s\Leb(S) + \varepsilon) \le (1 + s^2)\Leb(S) + \varepsilon$ (and symmetrically when $i_2 = j_2$). Assuming $\Leb(S) \le \Leb(T)$ without loss of generality and summing fiber cardinalities over the image of $i \mapsto i_1$ yields
+\[
+  |\mathcal{V}| \;\le\; \bigl(1 + \Leb(T) + s\Leb(S) + \varepsilon\bigr)\bigl(1 + (1 + s^2)\Leb(S) + \varepsilon\bigr) \;\le\; \Omega(s, \varepsilon)\bigl(1 + \Leb(S)\bigr)\bigl(1 + \Leb(T)\bigr),
+\]
+where $\Omega(s, \varepsilon) := (1 + s + \varepsilon)(1 + s^2 + \varepsilon)$. Multiplying by $\varepsilon / (1 - s^2)$ shows that $\Sigma_{S,f,\varepsilon}$ satisfies the uniform $s$-graph bound with constant $C_\varepsilon := \varepsilon\,\Theta(s, \varepsilon)(1 + \Leb(S))$, where $\Theta(s, \varepsilon) := \Omega(s, \varepsilon)/(1 - s^2)$.
+
+Define the smeared transpose $\mathcal{S}_\varepsilon G(x, y) := \frac{1}{\varepsilon}\int_0^\varepsilon G(y + u, x)\dd u$. Unfolding the $\RR^2$-integral over integer translates of $(0,1)^2$ by $\ZZ^2$-periodicity of $G$ gives
+\[
+  \int_S \mathcal{S}_\varepsilon G\bigl(y, f(y)\bigr)\dd y \;=\; \frac{1}{\varepsilon}\int_{\RR^2} \mathbf{1}_{B_\varepsilon(S,f)}(x, y)\,G(x, y)\dd x\dd y \;=\; \frac{1}{\varepsilon}\,\langle G, \Sigma_{S,f,\varepsilon}\rangle_{\TT^2} \;\le\; b\,\Theta(s, \varepsilon)\bigl(1 + \Leb(S)\bigr)
+\]
+since $G \in \mathcal{B}(s, b)$. Thus $\mathcal{S}_\varepsilon G$ satisfies the uniform $s$-graph bound with constant $b\,\Theta(s, \varepsilon)$, and $F \in \mathcal{B}(s, a)$ implies $\langle F, \mathcal{S}_\varepsilon G\rangle_{\TT^2} \le a b\,\Theta(s, \varepsilon)$. Along $\varepsilon_n = (n + 1)^{-1}$, the Lebesgue differentiation theorem on each vertical line $x \in (0, 1)$ gives $\mathcal{S}_{\varepsilon_n} G(x, y) \to G(y, x) = G^{\mathrm{rev}}(x, y)$ for $\Leb$-a.e.\ $y \in (0, 1)$, hence $\Leb^2$-a.e.\ on $(0, 1)^2$ by Tonelli's theorem. Since $0 \le F \cdot \mathcal{S}_{\varepsilon_n} G \le B_F B_G$, dominated convergence as $n \to \infty$ yields $\langle F, G^{\mathrm{rev}}\rangle_{\TT^2} \le a b\,\Theta(s, 0)$, proving~\eqref{eq:seam-meeting}.
+\end{proof}
+
+\subsection{Inverse-Graph Curvature, Monotone Denominator Floors, and Weak Two-Step Transport}\label{subsec:arcstep}
+\correspondence{Implemented under \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/} in \leanmod{ArcStep/\allowbreak Denominator.lean}, \leanmod{ArcStep/\allowbreak One.lean}, and \leanmod{ArcStep/\allowbreak Weak.lean}; key declarations include \leanid{ArcStep.\allowbreak State}, \leanid{ArcStep.\allowbreak State.\allowbreak direct}, \leanid{ArcStep.\allowbreak denom}, \leanid{ArcStep.\allowbreak denom\_mono}, \leanid{ArcStep.\allowbreak ratios}, \leanid{ArcStep.\allowbreak send\_price}, \leanid{ArcStep.\allowbreak send\_cap}, \leanid{ArcStep.\allowbreak short\_quarters}, \leanid{ArcStep.\allowbreak Thin.\allowbreak cutoff}, and \leanid{ArcStep.\allowbreak Thin.\allowbreak weak\_settle}.}
+
+Along a lifted graph $(x, g(x))$ on a window $S$, the forward phase map $\Psi_{k,g}(x) := \phi_k(x) - g(x)$ has derivative modulus $U_{k,g}(x) := |V_k(x) - g'(x)|$. Controlling one-step changes of variables without logarithmic distortion factors requires tracking curvature alongside slope.
+
+\begin{definition}[Curved branches, aligned states, and monotone Jacobian floors]\label{def:state-denom}
+Let $S \subset \RR$ be a window and $k, s, E \in \RR$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item A function $g : S \to \RR$ is a \emph{$(k, s, E)$-curve} if it is an $s$-sloped graph whose derivative $g'$ is differentiable on $S$ with $|g''(x)| \le E K$ for all $x \in S$.
+  \item We call $g$ an \emph{aligned $s$-state}, written $g \in \mathcal{S}_{k,s}(S)$, if $g$ is a $(k, s, 0.08)$-curve satisfying the alignment tie $|g'(x)|\,A_k(g(x)) \le 1.06$ for all $x \in S$.
+  \item The \emph{monotone denominator floor} and \emph{distortion price} are defined by
+  \begin{equation}\label{eq:denom-def}
+    \mathcal{D}_{k,s,g}(x) \;:=\; \min\Bigl(U_{k,g}(x),\; \max\bigl(1200\,\eta_k,\, A_k(x) - s\bigr)\Bigr), \qquad \varpi(s) \;:=\; 1 + 0.001667\,s.
+  \end{equation}
+\end{enumerate}
+\end{definition}
+
+On $\{x \in \RR : \lambda_k(x) \in (0, J]\}$, elementary trigonometric bounds $|\cos(2\pi x)| \le c_J$ and $|\sin(2\pi x)| \ge \sqrt{1 - c_J^2}$ for $V_k(x) = 2 + K\cos(2\pi x)$ verify the inverse-derivative density inequalities
+\begin{equation}\label{eq:density-constants}
+  \begin{aligned}
+    4 &\;\le\; D_J\,|\lambda_k'(x)| \qquad \bigl(\lambda_k(x) \in (0, J]\bigr), \\
+    (D_{62}, D_{259}, D_{720}, D_{826}, D_{1250}) &\;=\; (0.000413,\, 0.000418,\, 0.000465,\, 0.00049,\, 0.001)
+  \end{aligned}
+\end{equation}
+for all $K \ge 1550$. By one-dimensional Jacobian change of variables,~\eqref{eq:density-constants} implies that on every $A_k$-monotone window $T$ with $P \subseteq (0, J]$ and $h \ge 0$ one has $\int_T \mathbf{1}_P(\lambda_k(x)) h(\lambda_k(x))\dd x \le \frac{1}{4} D_J \int_P h(u)\dd u$, and hence $\int_S \mathbf{1}_P(\lambda_k(x)) h(\lambda_k(x))\dd x \le D_J (\int_P h(u)\dd u)(\Leb(S) + \delta)$ on any window $S$ (with $\delta = 0.502$ in general and $\delta = 0$ for $S = (0,1)$).
+
+\begin{lemma}[Inverse-branch state propagation and comonotonicity of $\mathcal{D}_{k,s,g}$]\label{lem:denom-mono}
+Assume $K \ge 1550$ and let $S$ be a window.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item If $g$ is a $(k, s, E)$-curve on $S$ with $U_{k,g}(x) \ge u > 0$ everywhere on $S$, then $\Psi_{k,g}$ maps $S$ diffeomorphically onto a window $\Psi_{k,g}(S)$, and $h := (\Psi_{k,g}|_S)^{-1}$ is a $(k, t, E')$-curve on $\Psi_{k,g}(S)$ for any $t \ge 1/u$ and $E' \ge (6.284 + E)/u^3$. In particular, if $g \in \mathcal{S}_{k,s}(S)$ with $s \le 0.21$, $A_k(x) \ge a \ge 5$ on $S$, and $t \ge 1/(a - s)$, then $h \in \mathcal{S}_{k,t}(\Psi_{k,g}(S))$.
+  \item For every $g \in \mathcal{S}_{k,s}(S)$, one has $A_k(x) - s \le \mathcal{D}_{k,s,g}(x) \le U_{k,g}(x) \le \varpi(s)\,\mathcal{D}_{k,s,g}(x)$ on $S$. If $s \le 0.21$, $A_k(x) > s$ on $S$, and $A_k$ is monotone on $S$, then $A_k(x) \le A_k(y)$ implies $\mathcal{D}_{k,s,g}(x) \le \mathcal{D}_{k,s,g}(y)$ for all $x, y \in S$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Because $\Psi_{k,g}'(x) = V_k(x) - g'(x)$ never vanishes on $S$, $\Psi_{k,g}$ is injective and open, mapping the open interval $S$ onto an open bounded interval $\Psi_{k,g}(S)$. Differentiating $h'(\Psi_{k,g}(x)) = (\Psi_{k,g}'(x))^{-1}$ gives $|h'(\Psi_{k,g}(x))| = U_{k,g}(x)^{-1} \le 1/u \le t$ and
+\[
+  \bigl|h''\bigl(\Psi_{k,g}(x)\bigr)\bigr| \;=\; \frac{|\phi_k''(x) - g''(x)|}{|\Psi_{k,g}'(x)|^3} \;\le\; \frac{6.284 + E}{u^3}\,K \;\le\; E' K.
+\]
+When $g \in \mathcal{S}_{k,s}(S)$ with $s \le 0.21$ and $A_k \ge a \ge 5$, taking $u = a - s \ge 4.79$ gives $(6.284 + 0.08)/4.79^3 < 0.08$ and $|h'(\Psi_{k,g}(x))|\,A_k(x) = A_k(x)/U_{k,g}(x) \le A_k(x)/(A_k(x) - s) \le 5 / 4.79 < 1.06$, so $h \in \mathcal{S}_{k,t}(\Psi_{k,g}(S))$.
+
+(ii) Since $A_k(x) - s \le U_{k,g}(x) \le A_k(x) + s$ and $0 \le s$, the inequalities $A_k(x) - s \le \mathcal{D}_{k,s,g}(x) \le U_{k,g}(x)$ are immediate. When $U_{k,g}(x) > \max(1200\,\eta_k, A_k(x) - s) =: M_x$, one has $M_x \ge 1200\,\eta_k \ge 1200$ and $U_{k,g}(x) \le (A_k(x) - s) + 2s \le M_x + (2/1200)s M_x \le \varpi(s) M_x$. Next, let $x, y \in S$ satisfy $A_k(x) \le A_k(y)$. If $A_k(y) \ge 1250\,\eta_k$, then $A_k(y) - s \ge 1250\,\eta_k - 0.21 > 1200\,\eta_k$, so $\mathcal{D}_{k,s,g}(y) = A_k(y) - s \ge \max(1200\,\eta_k, A_k(x) - s) \ge \mathcal{D}_{k,s,g}(x)$. If instead $A_k(y) < 1250\,\eta_k$, both $x$ and $y$ lie in the subwindow $W = S \cap \{A_k < 1250\,\eta_k\}$, where $\lambda_k \in (0, 1250]$ and $V_k$ cannot change sign (since $A_k > s \ge 0$). By the mean value theorem on $g'$ and~\eqref{eq:density-constants} at $J = 1250$,
+\[
+  |g'(x) - g'(y)| \;\le\; 0.08 K\,|x - y| \;\le\; 0.08 \cdot 1554\,\eta_k \cdot \frac{0.001}{4}\,|\lambda_k(x) - \lambda_k(y)| \;<\; 0.04\,|A_k(x) - A_k(y)|.
+\]
+Since $V_k$ has constant sign and $|V_k| > |g'|$ on $W$, $A_k(y) - A_k(x) \le U_{k,g}(y) - U_{k,g}(x) + |g'(x) - g'(y)|$, whence $U_{k,g}(y) - U_{k,g}(x) \ge 0.96(A_k(y) - A_k(x)) \ge 0$ and $\mathcal{D}_{k,s,g}(x) \le \mathcal{D}_{k,s,g}(y)$.
+\end{proof}
+
+We define a \emph{band ticket} $(P, a, B, W)$ to consist of an order-connected Borel set $P \subseteq [a, \infty)$ and a measurable antitone weight $W : P \to [0, B]$ ($B \ge 0$). Associated to $(P, a, B, W)$ is the one-step transport operator $(\mathcal{T}_{P,W} F)(x, y) := \mathbf{1}_P(\lambda_k(x)) W(\lambda_k(x)) F(\phi_k(x) - y, x)$. For admissible $F, G : \RR^2 \to [0,\infty)$, we write $F \preceq_{k,t,r} G$ if $\int_T F(y, h(y))\dd y \le \int_T G(y, h(y))\dd y + r$ for every window $T$ and every $h \in \mathcal{S}_{k,t}(T)$. Recall the Fubini layer-integration principle: if $w : S \to [0, B]$ is monotone on a window $S$, $f \in L^1(S)$, and $\int_T f \le R$ on every subwindow $T \subseteq S$, then $\int_S w(x)f(x)\dd x = \int_0^B (\int_{S \cap \{w > t\}} f)\dd t \le B R$.
+
+\begin{lemma}[Weak-branch joint pass floor and short-image quarter reduction]\label{lem:weak-joint-floor}
+Assume $1550 \le K \le 10000$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Let $S$ be a window with $\Leb(S) \le 0.0108$, and let $f \in L^1(S)$ satisfy $\int_T f \le B$ on every $A_k$-monotone subwindow $T \subseteq S$, $\int_T f \le B/2$ on every $A_k$-monotone subwindow $T \subseteq S$ where $\lambda_k \ge 1440$, and $f(x) \le 0$ whenever $\lambda_k(x) < 54$. Then $\int_S f(x)\dd x \le B$.
+  \item Define $J_0(a) := \max(26.7, 34.7 - 16a)$. Whenever $\eta \ge 1$, $a \ge 0$, $b \ge 54$, and $a(b + 16.4\,\eta) \ge 36$, one has $a\eta b \ge 27.6$ and $J_0(a) \le 0.97\,a\eta b$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Write $S = (a_0, b_0)$ with $b_0 - a_0 \le 0.0108 < 0.125$. As in Proposition~\ref{prop:local-cost}, $(a_0, b_0)$ contains at most one grid point $x_* = e_{i+1}$. If $x_* \notin (a_0, b_0)$, $A_k$ is monotone on $S$ and $\int_S f \le B$. If $x_* \in (a_0, b_0)$ and $i + 1$ is even, then $\lambda_k(x_*) \ge 1548$, so $|\lambda_k(y) - \lambda_k(x_*)| \le 9800 \times 0.0108 = 105.84$ gives $\lambda_k(y) \ge 1440$ across $S$, yielding $\int_{a_0}^{x_*} f + \int_{x_*}^{b_0} f \le B/2 + B/2 = B$. If $i + 1$ is odd ($\lambda_k(x_*) = 0$), at least one of $(a_0, x_*)$ or $(x_*, b_0)$ has length at most $0.0054$; on that subinterval $\lambda_k(y) \le 9800 \times 0.0054 = 52.92 < 54$ so $f \le 0$, and the remaining monotone subinterval contributes at most $B$.
+
+(ii) Since $b \ge 54$ and $\eta \ge 1$, we have $16.4\,\eta \le (16.4/54)\eta b$ and $b \le \eta b$, so $b + 16.4\,\eta \le (70.4/54)\eta b$; multiplying by $a \ge 0$ gives $a\eta b \ge (54/70.4)\cdot 36 > 27.6$, whence $0.97\,a\eta b > 26.77 > 26.7$. For the second branch $34.7 - 16a$, if $a\eta \ge 0.67$ then $0.97\,a\eta b \ge 0.97 \times 0.67 \times 54 = 35.0946 > 34.7 - 16a$; if $a\eta \le 0.67$, then $a\eta(b + 16.4\,\eta) \ge 36\eta$ gives $a\eta b \ge 36\eta - 16.4(a\eta)\eta = 36 + 36(\eta - 1) - 16.4 a\eta^2$, and using $a\eta + a \le 1.34$ to bound $16.4 a(\eta^2 - 1) = 16.4 a(\eta + 1)(\eta - 1) \le 22(\eta - 1) \le 36(\eta - 1)$ yields $0.97\,a\eta b \ge 0.97(36 - 16.4 a) = 34.92 - 15.908 a > 34.7 - 16a$.
+\end{proof}
+
+\begin{proposition}[Direct branch layer transport and weak two-step settlement]\label{prop:arcstep-transport}
+Assume $K \ge 1550$ and let $S$ be an $A_k$-monotone window.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{(Direct uncapped and capped residuals)} Let $g \in \mathcal{S}_{k,s}(S)$ with $0 \le s \le 0.21$, let $(P, a, B, W)$ be a band ticket with $a \ge 5$ and $1/(a - s) \le t$, and let $F \preceq_{k,t,r} G$. Then
+  \begin{equation}\label{eq:direct-residual}
+    \int_S \bigl[(\mathcal{T}_{P,W} F)(x, g(x)) - \varpi(s)\,(\mathcal{T}_{P,W} G)(x, g(x))\bigr]\dd x \;\le\; \frac{B}{a - s}\,r.
+  \end{equation}
+  If furthermore $P = (a, \infty)$, $E, C \ge 0$, and $F - G \le C$ everywhere, then subtracting $C\int_S \mathbf{1}_{(a,\infty)}(\lambda_k(x))\max\bigl(0, W(\lambda_k(x)) - E(\lambda_k(x) - s)\bigr)\dd x$ from the left-hand side of~\eqref{eq:direct-residual} replaces $\frac{B}{a - s}r$ on the right-hand side by $E r$.
+  \item \emph{(Weak two-step settlement)} Assume additionally $K \le 10000$, $g \in \mathcal{S}_{k,0.02}(S)$, $L \ge 54$, let $(P, w, v, W)$ be a band ticket with $P \subseteq (0.05, 5.65]$, $w > 0.02$, and $26.7\,W(u) \le a_{\mathrm{wk}}\max(26.7, 34.7 - 16u)$ on $P$ ($a_{\mathrm{wk}} \ge 0$), and let $((L, \infty), L, B, W)$ be a high-band ticket. Define the pass set
+  \[
+    \mathcal{P}_{k,L} \;:=\; \bigl\{(x, y) \in \RR^2 : \lambda_k(\phi_k(x) - y) > L,\; \lambda_k(x)\lambda_k(y) \ge 36,\; \lambda_k(x)\lambda_k(\phi_k(x) - y) \ge 36\bigr\},
+  \]
+  the weak two-step operator $\mathcal{W}_{L,P,W} F := \mathbf{1}_{\mathcal{P}_{k,L}}\,\mathcal{T}_{P,W}(\mathcal{T}_{(L,\infty),W} F)$, and $\alpha(B, C) := \varpi(0.02)\cdot 1.078\,B C$. If $F \preceq_{k,0.02,r} C$ ($C, r \ge 0$) and an admissible supplement $R : \RR^2 \to [0,\infty)$ vanishes when $\lambda_k(x) \notin P$ or $\lambda_k(\phi_k(x) - y) > L$ while satisfying $R(x, y) \le 1.078\,B C\,W(\lambda_k(x))$ everywhere, then
+  \begin{equation}\label{eq:weak-two-step}
+    \int_S \Bigl[(\mathcal{W}_{L,P,W} F)(x, g(x)) + R(x, g(x)) - \alpha(B, C)\,\mathbf{1}_P(\lambda_k(x))W(\lambda_k(x))\Bigr]\dd x \;\le\; \frac{a_{\mathrm{wk}}\,B}{25.7}\,r.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Passing to the open window core of $S \cap \lambda_k^{-1}(P)$ (outside which the integrand is nonpositive), Lemma~\ref{lem:denom-mono}(ii) implies that $\mu(x) := W(\lambda_k(x))/\mathcal{D}_{k,s,g}(x)$ is antitone in $A_k(x)$, hence monotone on $S$, with $\mu(x) \in [0, B/(a - s)]$ and $W(\lambda_k(x)) \le \mu(x) U_{k,g}(x) \le \varpi(s) W(\lambda_k(x))$. Since $F, G \ge 0$, this gives $W(\lambda_k)[F(\Psi_{k,g}(x), x) - \varpi(s)G(\Psi_{k,g}(x), x)] \le \mu(x) U_{k,g}(x)(F - G)(\Psi_{k,g}(x), x)$. By Lemma~\ref{lem:denom-mono}(i), changing variables $y = \Psi_{k,g}(x)$ on any subwindow $T$ yields $\int_T U_{k,g}(x)(F - G)(\Psi_{k,g}(x), x)\dd x = \int_{\Psi_{k,g}(T)} (F - G)(y, h(y))\dd y \le r$, so layer integration against $\mu$ proves~\eqref{eq:direct-residual}. In the capped case, elementary case analysis on $\mu(x) \le E$ versus $\mu(x) > E$ (using $F - G \le C$, $\varpi(s) \ge 1$, and $U_{k,g}(x) \ge \lambda_k(x) - s$) shows that subtracting $C\max(0, W(\lambda_k(x)) - E(\lambda_k(x) - s))$ bounds the integrand by $\min(\mu(x), E)\,U_{k,g}(x)(F - G)(\Psi_{k,g}(x), x)$; layer integration against $\min(\mu, E) \in [0, E]$ gives $E r$.
+
+(ii) Restrict to the open window core of $S \cap \lambda_k^{-1}(P)$, on which $\lambda_k \in (0.05, 5.65]$. By~\eqref{eq:density-constants} at $J = 62$ and $U_{k,g}(x) \le (\lambda_k(x) + 0.02)\eta_k$, the image window $\Psi_{k,g}(S)$ has length
+\[
+  \Leb\bigl(\Psi_{k,g}(S)\bigr) \;=\; \int_S U_{k,g}(x)\dd x \;\le\; \frac{0.000413}{4}\int_0^{5.65} (u + 0.02)\eta_k\dd u \;\le\; 0.00167\,\eta_k \;\le\; 0.0108,
+\]
+since $K \le 10000$ gives $\eta_k = (K + 4)/1554 < 6.44$. Thus $|\lambda_k(\Psi_{k,g}(x)) - \lambda_k(\Psi_{k,g}(y))| \le 9800 \times 0.00167\,\eta_k \le 16.4\,\eta_k$ for all $x, y \in S$. Whenever $(x, g(x)) \in \mathcal{P}_{k,L}$, the alignment tie $|g'(x)|\,A_k(g(x)) \le 1.06$ and $A_k(x)A_k(g(x)) \ge \lambda_k(x)\lambda_k(g(x)) \ge 36$ give $|g'(x)| \le (1.06/36)A_k(x) < 0.03 A_k(x)$, so $U_{k,g}(x) \ge 0.97 A_k(x) = 0.97\,\eta_k\lambda_k(x)$. For any two passable points $x, y \in S$, $\lambda_k(x)(\lambda_k(\Psi_{k,g}(y)) + 16.4\,\eta_k) \ge 36$ and $\lambda_k(\Psi_{k,g}(y)) \ge L \ge 54$ imply by Lemma~\ref{lem:weak-joint-floor}(ii) that $J_0(\lambda_k(x)) \le 0.97\,\eta_k\lambda_k(x)\lambda_k(\Psi_{k,g}(y)) \le U_{k,g}(x)\lambda_k(\Psi_{k,g}(y))$.
+
+Set $b := \min\bigl(700,\, \inf\{\lambda_k(\Psi_{k,g}(y)) : y \in S,\, (y, g(y)) \in \mathcal{P}_{k,L}\}\bigr) \in [54, 700]$. Because $U_{k,g}(x) - J_0(\lambda_k(x))/b$ is comonotone with $A_k(x)$ on $S$, its nonnegativity locus has an open window core $T \subseteq S$ containing $\Leb$-a.e.\ passable point of $S$, on which $U_{k,g}(x) \ge J_0(\lambda_k(x))/b \ge 26.7/b$ and $W(\lambda_k(x))/U_{k,g}(x) \le a_{\mathrm{wk}}/(26.7/b)$. By Lemma~\ref{lem:denom-mono}(i), $h_1 := (\Psi_{k,g}|_T)^{-1}$ is a $(k, s_{\mathrm{mid}}, E_{\mathrm{mid}})$-curve on $\Psi_{k,g}(T)$ with $s_{\mathrm{mid}} := 10b/267$ and $E_{\mathrm{mid}} := 6.4 s_{\mathrm{mid}}^3$. Furthermore, $b - s_{\mathrm{mid}} = (257/267)b \ge 50$ and $6.284 + E_{\mathrm{mid}} \le 0.08(b - s_{\mathrm{mid}})^3$ for $b \ge 54$, so the second inverse step lands back in $\mathcal{S}_{k,0.02}$, while Lemma~\ref{lem:weak-joint-floor}(i) applies on $\Psi_{k,g}(T)$ (since $\Leb(\Psi_{k,g}(T)) \le 0.0108$ and $B/(1440 - s_{\mathrm{mid}}) \le \frac{1}{2} B/(b - s_{\mathrm{mid}})$ for $b \le 700$) with baseline allowance $(1 + 10/267)B C < 1.078 B C$ (which also covers $R(x, g(x))$ when $\lambda_k(\Psi_{k,g}(x)) \le L$). Layer integration across the two steps multiplies the caps and cancels $b$:
+\[
+  \frac{a_{\mathrm{wk}}}{26.7 / b} \cdot \frac{B}{b - 10b/267}\,r \;=\; \frac{a_{\mathrm{wk}}\,B}{26.7(1 - 10/267)}\,r \;=\; \frac{a_{\mathrm{wk}}\,B}{25.7}\,r,
+\]
+establishing~\eqref{eq:weak-two-step}.
+\end{proof}
+
+\subsection{Iterative Ledger Policies, Certified Boost Weights, and Entrance Gate Duals}\label{subsec:ledger-budget-gate}
+\correspondence{Implemented under \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/} in \leanmod{Ledger/\allowbreak Policy.lean}, \leanmod{Ledger/\allowbreak Iteration.lean}, \leanmod{Budget/\allowbreak Check.lean}, \leanmod{Budget/\allowbreak First.lean}, \leanmod{Budget/\allowbreak Second.lean}, \leanmod{Budget/\allowbreak Common.lean}, \leanmod{Signal/\allowbreak Dual.lean}, \leanmod{Gate/\allowbreak Slice.lean}, and \leanmod{Gate/\allowbreak Entrance.lean}; key declarations include \leanid{Ledger.\allowbreak Policy.\allowbreak Deposit.\allowbreak roll}, \leanid{Budget.\allowbreak lawA}, \leanid{Budget.\allowbreak lawB}, \leanid{Signal.\allowbreak adjoint}, \leanid{Signal.\allowbreak Test.\allowbreak exit}, \leanid{Signal.\allowbreak Dual.\allowbreak linked}, \leanid{Gate.\allowbreak start\_high}, and \leanid{Gate.\allowbreak start\_middle}.}
+
+Fix the three potential-level bands $H := (l, \infty)$, $D := (j, l]$, and $W_d := (w, j]$ with $w = 0.05$, $j = 5.65$, and $l = 54$. Given a weight profile $W : (0,\infty) \to (0,\infty)$, define the direct move operator $\mathcal{M}_W(F, G) := \mathcal{T}_{H,W} F + \mathcal{T}_{D,W} G$, the full expenditure operator $\mathcal{S}_W(F, G) := \mathcal{M}_W(F, G) + \mathcal{W}_{l,W_d,W} F$, and the capped high-band profile $Q_W(x) := W(\max(l, \lambda_k(x)))$. A \emph{ledger policy} $\mathfrak{p}$ consists of parameters $(c, f, m, A, a_{\mathrm{wk}}, V, B, q, \omega, I_W, I_D, I_C, \ell_0, h_0, r_h, r_d)$ with $c \in (j, l]$ such that $(H, l, B, W)$, $((j,\infty), j, V, W)$, and $(W_d, w, A, W)$ are band tickets, $f \le W(u)$ everywhere, $m \le W(l) \le B$, $m \le W(u)$ on $(w, l]$, $\ell_0(c - 0.21) \le W(c) \le h_0(c - 0.21)$, $\int_{W_d} W \le I_W$, $\int_D W \le I_D$, $\int_j^c W \le I_C$, $26.7\,W(u) \le a_{\mathrm{wk}}\max(26.7, 34.7 - 16u)$ on $W_d$, and $\int_S Q_W(x)\dd x \le q\,\Leb(S) + \omega$ for every window $S$.
+
+We say $(F, G)$ satisfies the \emph{loan invariant} $\mathcal{L}_{\mathfrak{p},W}(F, G)$ if $F, G$ are admissible and
+\begin{equation}\label{eq:loan-invariant}
+  F \;\preceq_{k,\,0.02,\,r_h}\; Q_W \circ \pi_1, \qquad G \;\preceq_{k,\,0.2,\,r_d}\; (Q_W \circ \pi_1) + 8 r_d,
+\end{equation}
+where $\pi_1(x, y) = x$. Set $\mu_{\mathfrak{p}}(s) := \varpi(s)^2 q$, $\sigma_{\mathfrak{p}}(s) := \mu_{\mathfrak{p}}(s) + 8\varpi(s)r_d$, $\eta_{\mathfrak{p}}(s) := \mu_{\mathfrak{p}}(s) m$, and define
+\begin{align*}
+  \mathcal{R}_{\mathrm{dir}}(s) &\;:=\; \frac{B}{l - s}\,r_h + \frac{V}{j - s}\,r_d + \varpi(s) h_0 \omega + \varpi(s)(B - q)\frac{D_{62}}{4}\Bigl(I_C - \ell_0(c - j)\bigl(\tfrac{c + j}{2} - 0.21\bigr)\Bigr) \\
+  &\qquad\quad + \frac{D_{62}}{4}\bigl(\sigma_{\mathfrak{p}}(s) I_D - \eta_{\mathfrak{p}}(s)(l - j)\bigr), \\
+  \mathcal{R}_{\mathrm{wk}} &\;:=\; \frac{a_{\mathrm{wk}}\,B}{25.7}\,r_h + \frac{D_{62}}{4}\bigl(\alpha(B, B) I_W - \eta_{\mathfrak{p}}(0.02)(j - w)\bigr), \qquad \tau_{\mathfrak{p}} \;:=\; 4\bigl(\mathcal{R}_{\mathrm{dir}}(0.02) + \mathcal{R}_{\mathrm{wk}}\bigr).
+\end{align*}
+
+\begin{table}[t]
+\centering
+\footnotesize
+\setlength{\tabcolsep}{3.5pt}
+\caption{Certified capped-power boost policies $\mathfrak{p}_A$ ($W_A = \mathcal{B}_{0.953358,\,1554,\,0.05}$) and $\mathfrak{p}_B$ ($W_B = \mathcal{B}_{0.979548,\,259,\,0.09}$) and their shared moderate-regime envelope on $1550 \le K \le 10000$.}\label{tab:boost-policies}
+\begin{tabular}{@{}lcccccccccc@{}}
+\toprule
+Policy & $c$ & $f$ & $m$ & $a_{\mathrm{wk}}$ & $V$ & $B$ & $q$ & $\omega$ & $r_h$ & $r_d$ \\
+\midrule
+Plan A ($W_A$) & $37$ & $0.953358$ & $1.127739$ & $1.4510$ & $1.262485$ & $1.127740$ & $0.988131$ & $0.011192$ & $0.004049$ & $0.001228$ \\
+Plan B ($W_B$) & $24$ & $0.979548$ & $1.127995$ & $1.7753$ & $1.382097$ & $1.127996$ & $0.987519$ & $0.004002$ & $0.004733$ & $0.001196$ \\
+Common & --- & $\ge 0.953$ & $\ge 1.12$ & $\le 1.7753$ & $\le 1.383$ & $\le 1.129$ & $\le 0.98814$ & $\le 0.0112$ & $\le 0.00475$ & $\le 0.00124$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{theorem}[Iterative three-band ledger closure and certified boost laws]\label{thm:ledger-boost}
+Assume $1550 \le K \le 10000$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{(Horizon-independent recursion)} Suppose $(W, \mathfrak{p})$ satisfies $\mu_{\mathfrak{p}}(0.2) \le 1$, $\mu_{\mathfrak{p}}(0.02) \le \alpha(B, B)$, $\mathcal{R}_{\mathrm{dir}}(0.2) \le r_d$, $2\mathcal{R}_{\mathrm{dir}}(0.2) - 2(j/9800)\eta_{\mathfrak{p}}(0.2) \le r_d$, $\frac{B}{320 - 0.2}(r_h + \omega) \le r_d / 2$, and $\tau_{\mathfrak{p}} \ge 0$. Let $P, R : \RR^2 \to [0,\infty)$ be admissible deposits satisfying
+  \begin{equation}\label{eq:deposit-conditions}
+    \begin{aligned}
+      \int_S P\bigl(x, g(x)\bigr)\dd x &\;\le\; g_{\mathfrak{p}}\,\Leb(S) + s_{\mathfrak{p}} \qquad \bigl(\forall\, g \in \mathcal{S}_{k,0.02}(S)\bigr), \\
+      \int_S R\bigl(x, h(x)\bigr)\dd x &\;\le\; \widetilde{g}_{\mathfrak{p}}\,\Leb(S) \qquad \bigl(\forall\, h \in \mathcal{S}_{k,0.2}(S)\bigr)
+    \end{aligned}
+  \end{equation}
+  on all windows $S$, where $g_{\mathfrak{p}} := (1 - \mu_{\mathfrak{p}}(0.02))f - \tau_{\mathfrak{p}}$, $s_{\mathfrak{p}} := r_h - 0.502\,\tau_{\mathfrak{p}}$, and $\widetilde{g}_{\mathfrak{p}} := (1 - \mu_{\mathfrak{p}}(0.2))f$. Setting $(F_0, G_0) = (0, 0)$ and $(F_{n+1}, G_{n+1}) = (P + \mathcal{S}_W(F_n, G_n),\, R + \mathcal{M}_W(F_n, G_n))$, the invariant $\mathcal{L}_{\mathfrak{p},W}(F_n, G_n)$ holds for all $n \in \NN$, and $(F_n, G_n)$ is $\ZZ^2$-periodic whenever $(P, R)$ is $\ZZ^2$-periodic.
+  \item \emph{(Certified boost weights)} For $m_0 \ge 0$, $H_0 \ge 54$, and $t \in (0, 1)$, set $\mathcal{B}_{m_0,H_0,t}(u) := m_0\max(1, H_0/u)^t$. Both $(\mathfrak{p}_A, W_A)$ (with $I_{W,A} = 7.4243$, $I_{D,A} = 56.594659$, $I_{C,A} = 37.252235$, $\ell_{0,A} = 0.031238$, $h_{0,A} = 0.031239$) and $(\mathfrak{p}_B, W_B)$ (with $I_{W,B} = 8.464942$, $I_{D,B} = 58.354881$, $I_{C,B} = 23.420613$, $\ell_{0,B} = 0.051004$, $h_{0,B} = 0.051005$) listed in Table~\ref{tab:boost-policies} satisfy all hypotheses of~(i), obey the common allowances $I_W \le 8.47$, $I_D \le 58.37$, $g_{\mathfrak{p}} \ge 0.00372$, $s_{\mathfrak{p}} \ge 0.00027$, and $\widetilde{g}_{\mathfrak{p}} \ge 0.0106$, and satisfy $\sqrt{W(u)} \le \mathcal{B}_{\mathrm{tip}}(u) := \mathcal{B}_{1.176,\,5.65,\,0.045}(u)$ for every $u \in (0, 5.65]$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Induct on $n$, the base $n = 0$ being trivial since $Q_W, r_h, r_d \ge 0$. Assume $\mathcal{L}_{\mathfrak{p},W}(F_n, G_n)$. On any $A_k$-monotone window $T$ with $g \in \mathcal{S}_{k,s}(T)$ ($0 \le s \le 0.2$), using $\mathbf{1}_{(j,\infty)} = \mathbf{1}_H + \mathbf{1}_D$ expands $\Delta_s(x) := \mathcal{M}_W(F_n, G_n)(x, g(x)) - \mu_{\mathfrak{p}}(s)\mathbf{1}_H(\lambda_k(x))W(\lambda_k(x)) - \eta_{\mathfrak{p}}(s)\mathbf{1}_D(\lambda_k(x))$ as the exact sum of five terms:
+\begin{align*}
+  &\bigl[(\mathcal{T}_{H,W} F_n)(x, g(x)) - \varpi(s)(\mathcal{T}_{H,W}(Q_W\circ\pi_1))(x, g(x))\bigr] \\
+  &\quad + \bigl[(\mathcal{T}_{D,W} G_n)(x, g(x)) - \varpi(s)(\mathcal{T}_{D,W}(Q_W\circ\pi_1 + 8r_d))(x, g(x))\bigr] \\
+  &\quad + \varpi(s)\Bigl[(\mathcal{T}_{(j,\infty),W}(Q_W\circ\pi_1))(x, g(x)) - \varpi(s)(\mathcal{T}_{(j,\infty),W} q)(x, g(x)) - (B - q)\mathcal{X}_s(\lambda_k(x))\Bigr] \\
+  &\quad + \varpi(s)(B - q)\mathcal{X}_s(\lambda_k(x)) + \bigl[\sigma_{\mathfrak{p}}(s)\mathbf{1}_D(\lambda_k(x))W(\lambda_k(x)) - \eta_{\mathfrak{p}}(s)\mathbf{1}_D(\lambda_k(x))\bigr],
+\end{align*}
+where $\mathcal{X}_s(u) := \mathbf{1}_{(j,\infty)}(u)\max(0, W(u) - h_0(u - s))$. Proposition~\ref{prop:arcstep-transport}(i) bounds the integrals over $T$ of the first three terms by $\frac{B}{l - s}r_h$, $\frac{V}{j - s}r_d$, and $\varpi(s) h_0 \omega$. Because $W$ is antitone and $\ell_0(c - 0.21) \le W(c) \le h_0(c - 0.21)$, $\mathcal{X}_s(u)$ vanishes for $u \ge c$ and is bounded on $(j, c]$ by $W(u) - \ell_0(u - 0.21) \ge 0$; applying~\eqref{eq:density-constants} at $J = 62$ bounds the last two integrals and gives $\int_T \Delta_s \le \mathcal{R}_{\mathrm{dir}}(s)$.
+
+At $s = 0.02$, Proposition~\ref{prop:arcstep-transport}(ii) with $R = 0$ and~\eqref{eq:density-constants} on $W_d$ yield $\int_T [\mathcal{W}_{l,W_d,W} F_n(x, g(x)) - \eta_{\mathfrak{p}}(0.02)\mathbf{1}_{W_d}(\lambda_k(x))]\dd x \le \mathcal{R}_{\mathrm{wk}}$. Since $\mu_{\mathfrak{p}}(0.02)\mathbf{1}_H(\lambda_k)W(\lambda_k) + \eta_{\mathfrak{p}}(0.02)\mathbf{1}_{D \cup W_d}(\lambda_k) \le \mu_{\mathfrak{p}}(0.02) Q_W$, summing over the monotone quarters of a window $S$ yields
+\[
+ \int_S \mathcal{S}_W(F_n,G_n)(x,g(x))\dd x
+ \le\mu_{\mathfrak p}(0.02)\int_S Q_W+\tau_{\mathfrak p}(\Leb(S)+0.502).
+\]
+Adding~\eqref{eq:deposit-conditions} for $P$ and using $(1 - \mu_{\mathfrak{p}}(0.02))f\,\Leb(S) \le (1 - \mu_{\mathfrak{p}}(0.02))\int_S Q_W$ yields $F_{n+1} \preceq_{k,0.02,r_h} Q_W \circ \pi_1$. At $s = 0.2$, $f_{\mathrm{err}}(x) := \mathcal{M}_W(F_n, G_n)(x, h(x)) - \mu_{\mathfrak{p}}(0.2)Q_W(x)$ satisfies $\int_T f_{\mathrm{err}} \le \mathcal{R}_{\mathrm{dir}}(0.2)$ on monotone quarters, $f_{\mathrm{err}}(x) = -\mu_{\mathfrak{p}}(0.2)W(l) \le -\eta_{\mathfrak{p}}(0.2)$ whenever $\lambda_k(x) \le j$, and $\int_T f_{\mathrm{err}} \le \frac{B}{320 - 0.2}(r_h + \omega) \le r_d / 2$ when $\lambda_k \ge 320$ on $T$. Proposition~\ref{prop:local-cost} therefore yields $\int_S f_{\mathrm{err}} \le 8 r_d\,\Leb(S) + r_d$, which combines with~\eqref{eq:deposit-conditions} for $R$ to establish $G_{n+1} \preceq_{k,0.2,r_d} (Q_W\circ\pi_1) + 8 r_d$. Periodicity is preserved inductively because $\lambda_k(x + m) = \lambda_k(x)$ and $\phi_k(x + m) - (y + i) = \phi_k(x) - y + (2m - i)$.
+
+(ii) Rational value enclosures $l_0 \le \mathcal{B}_{m_0,H_0,N/D}(u) \le h_0$ reduce by clearing $D$-th powers to exact integer inequalities, $\int_a^b \mathcal{B}_{m_0,H_0,t}(u)\dd u = (b\mathcal{B}(b) - a\mathcal{B}(a))/(1 - t)$ for $0 < a \le b \le H_0$, and evaluating at $0.05, 0.18, 0.35$ certifies the weak-band ratio cap $a_{\mathrm{wk}}$. For $W_B$ ($H_0 = 259$), $\max(0, Q_{W_B}(x) - m_B)$ is supported on $\lambda_k(x) \le 259$, so~\eqref{eq:density-constants} at $J = 259$ yields $\int_S Q_{W_B} \le q_B\Leb(S) + \omega_B$. For $W_A$ ($H_0 = 1554$), convexity of $z \mapsto e^z$ bounds $W_A(u) \le m_A + C_A\log(1554/u)$ on $[777, 1554]$ with $C_A = 0.048505$, while $\int_0^1 \log(M/A_k(x))\dd x \le 0.6958$ and~\eqref{eq:density-constants} at $J = 826$ bound $\int_0^1 Q_{W_A} \le q_A$; on fractional periods, $V_k(x + 1/2) = 4 - V_k(x)$ implies $\lambda_k(x + 1/2) \le \lambda_k(x) + 4$ and $Q_{W_A}(x) \le Q_{W_A}(x + 1/2) + B_A(4 t_A / 54)$, bounding $\int_S Q_{W_A}$ via the half-period twin sum $Q_{W_A}(x) + Q_{W_A}(x + 1/2)$ by $q_A\Leb(S) + \omega_A$. Lastly, $\sqrt{\mathcal{B}_{m_0,H_0,t}(u)} = \sqrt{\mathcal{B}(5.65)}(5.65/u)^{t/2} \le 1.176\,(5.65/u)^{0.045}$ on $(0, 5.65]$.
+\end{proof}
+
+Define the inverse lift $\Pi_k^{-1}(x, y) := (y, \phi_k(y) - x)$ ($\Pi_k^{-1} \circ \Pi_k = \mathrm{id}$). For admissible $\ZZ^2$-periodic functions, $S_k$-invariance of $m$ gives $\langle (Y \cdot F) \circ \Pi_k^{-1}, G\rangle_{\TT^2} = \langle F, Y \cdot (G \circ \Pi_k)\rangle_{\TT^2}$, making
+\[
+  \mathcal{H}^* F \;:=\; \bigl(\mathbf{1}_H(\lambda_k \circ \pi_1) W(\lambda_k \circ \pi_1)\,F\bigr) \circ \Pi_k^{-1}, \qquad
+  \mathcal{D}^* F \;:=\; \bigl(\mathbf{1}_D(\lambda_k \circ \pi_1) W(\lambda_k \circ \pi_1)\,F\bigr) \circ \Pi_k^{-1},
+\]
+and $\mathcal{W}^* F := \mathcal{H}^*\bigl((\mathbf{1}_{\mathcal{P}_{k,l}}\mathbf{1}_{W_d}(\lambda_k \circ \pi_1) W(\lambda_k \circ \pi_1)\,F) \circ \Pi_k^{-1}\bigr)$ the exact $\langle \cdot, \cdot\rangle_{\TT^2}$-adjoints of $\mathcal{T}_{H,W}$, $\mathcal{T}_{D,W}$, and $\mathcal{W}_{l,W_d,W}$. Write $G \in \mathfrak{T}_{k,s}(m_1, r_1)$ ($m_1, r_1 \ge 0$) if $G$ is admissible, $\ZZ^2$-periodic, and obeys $\int_S G(x, g(x))\dd x \le m_1\Leb(S) + r_1$ for all windows $S$ and $g \in \mathcal{S}_{k,s}(S)$; dually, write $F \in \mathfrak{D}_{k,s}(x, y)$ ($x, y \ge 0$) if $F$ is admissible, $\ZZ^2$-periodic, and obeys $\langle F, G\rangle_{\TT^2} \le x m_1 + y r_1$ for all $G \in \mathfrak{T}_{k,s}(m_1, r_1)$ (which implies $F \in \mathcal{B}(s, x + y)$).
+
+\begin{proposition}[Middle-string exit contraction and dual link transitions]\label{prop:middle-exit-dual}
+Under either certified law $(W, \mathfrak{p})$ of Theorem~\ref{thm:ledger-boost}(ii) on $1550 \le K \le 10000$, define $\mathcal{E}_0(G) := 0$ and $\mathcal{E}_{i+1}(G) := \mathcal{M}_W(G, \mathcal{E}_i(G))$ for $i \in \NN$, together with the adjoint operators $\mathcal{G}_i^*(F) := \sum_{m=0}^{i-1} \mathcal{H}^*(\mathcal{D}^*)^m F$, $\mathcal{L}_i^*(F) := \mathcal{G}_i^*(\mathcal{D}^* F) + \mathcal{W}^* F$, and $\sigma(x, y) := x + 0.502 y$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For every $G \in \mathfrak{T}_{k,0.02}(m_1, r_1)$ and every $i \in \NN$, one has $\langle \mathcal{G}_i^*(F), G\rangle_{\TT^2} = \langle F, \mathcal{E}_i(G)\rangle_{\TT^2}$ and
+  \begin{equation}\label{eq:exit-pool-bank}
+    \mathcal{E}_i(G) \;\in\; \mathfrak{T}_{k,0.2}\bigl(1.149\,m_1 + 0.19\,r_1,\; 0.00262\,m_1 + 0.093\,r_1\bigr).
+  \end{equation}
+  \item For $0 \le s \le 0.2$ and every $i \in \NN$, one has
+  \begin{equation}\label{eq:dual-transitions}
+    \begin{aligned}
+      F \in \mathfrak{D}_{k,s}(x, y) &\implies \mathcal{H}^* F \in \mathfrak{D}_{k,0.02}(0.989 x + 0.0113 y,\, 0.085 x + 0.043 y), \\
+      F \in \mathfrak{D}_{k,0.02}(x, y) &\implies \mathcal{L}_i^* F \in \mathfrak{D}_{k,0.02}\bigl(0.03475\,\sigma(x, y),\, 0.41109\,\sigma(x, y)\bigr).
+    \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) The adjoint identity $\langle \mathcal{G}_i^*(F), G\rangle_{\TT^2} = \langle F, \mathcal{E}_i(G)\rangle_{\TT^2}$ holds by induction on $i$ from $\mathcal{G}_{i+1}^*(F) = \mathcal{H}^* F + \mathcal{G}_i^*(\mathcal{D}^* F)$. To prove~\eqref{eq:exit-pool-bank} by induction on $i$ (with $i = 0$ immediate), put $p_1 := 1.149 m_1 + 0.19 r_1$ and $b_1 := 0.00262 m_1 + 0.093 r_1$, and assume $G' := \mathcal{E}_i(G) \in \mathfrak{T}_{k,0.2}(p_1, b_1)$. For any $g \in \mathcal{S}_{k,0.2}(S)$, consider $f(x) := \mathcal{M}_W(G, G')(x, g(x)) - 1.13 m_1$. On any $A_k$-monotone subwindow $T \subseteq S$, $\varpi(0.2)\mathbf{1}_H(\lambda_k)W(\lambda_k)m_1 + 1.13 m_1\mathbf{1}_D(\lambda_k) \le 1.13 m_1$ (since $\varpi(0.2)B \le 1.00034 \times 1.129 < 1.13$) and $\varpi(0.2)p_1 m \ge 1.00034 \times 1.149 \times 1.12 m_1 > 1.13 m_1$; applying Proposition~\ref{prop:arcstep-transport}(i) on $H$ and $D$ plus~\eqref{eq:density-constants} on $D$ ($I_D \le 58.37$, $B/(54 - 0.2) \le 0.021$, $V/(5.65 - 0.2) \le 0.254$) gives $\int_T f \le D_0 := 0.00196 m_1 + 0.0462 r_1$. When $\lambda_k \ge 320$ on $T$, $\mathbf{1}_D(\lambda_k) = 0$ and Proposition~\ref{prop:arcstep-transport}(i) on $[320, \infty)$ gives $\int_T f \le \frac{1.129}{319.8} r_1 < b_1 / 2$; when $\lambda_k(x) \le 5.65$, $f(x) = -1.13 m_1$. Since $2 D_0 - 2(5.65/9800)(1.13 m_1) \le b_1$, Proposition~\ref{prop:local-cost} yields $\int_S f \le b_1$ if $\Leb(S) < 0.125$, whereas for $\Leb(S) \ge 0.125$ summing $4 D_0(\Leb(S) + 0.502)$ gives $\int_S \mathcal{M}_W(G, G')(x, g(x))\dd x \le p_1\Leb(S) + b_1$.
+
+(ii) Using $\int_S \mathbf{1}_H(\lambda_k)W(\lambda_k) \le \int_S Q_W \le 0.98814\Leb(S) + 0.0112$ and $4(B/(54 - s)) \le 0.085$, Proposition~\ref{prop:arcstep-transport}(i) maps any $Y \in \mathfrak{T}_{k,0.02}(m_1, r_1)$ into $\mathfrak{T}_{k,s}(0.989 m_1 + 0.085 r_1,\, 0.0113 m_1 + 0.043 r_1)$, whose transpose gives the first implication in~\eqref{eq:dual-transitions}. Similarly, Proposition~\ref{prop:arcstep-transport}(i)--(ii) shows $\mathcal{T}_{D,W} Y' \in \mathfrak{T}_{k,s}(0.0242 m_1 + 1.016 r_1,\, 0.502(0.0242 m_1 + 1.016 r_1))$ for $Y' \in \mathfrak{T}_{k,0.2}(m_1, r_1)$ and $\mathcal{W}_{l,W_d,W} Y \in \mathfrak{T}_{k,0.02}(0.00427 m_1 + 0.312 r_1,\, 0.502(0.00427 m_1 + 0.312 r_1))$ for $Y \in \mathfrak{T}_{k,0.02}(m_1, r_1)$ (using $4(1.7753 \times 1.129 / 25.7) < 0.312$ and $I_W \le 8.47$). Composing $\mathcal{D}^*$ with $\mathcal{G}_i^*$ via~\eqref{eq:exit-pool-bank} and adding $\mathcal{W}^*$ yields the second implication in~\eqref{eq:dual-transitions}.
+\end{proof}
+
+To price excursion entrances at failed-weak or near-critical steps, define the symmetric seam condition $\mathrm{seam}(x, y, z) \Longleftrightarrow (y \le 0.05 \lor x \le 54 \lor z \le 54 \lor yx < 36 \lor yz < 36)$, the periodic seam zone $\mathcal{Z}_k := \{(x, y) \in \RR^2 : \mathrm{seam}(\lambda_k(\phi_k(y) - x), \lambda_k(y), \lambda_k(x))\}$, and for $i \in \NN$ the truncated entrance weights
+\begin{align*}
+  \mathrm{ink}_{k,i}(x) &\;:=\; \mathbf{1}_{(0,5.65]}(\lambda_k(x))\min\bigl(i,\, 1550\,\mathcal{B}_{\mathrm{tip}}(\lambda_k(x))\bigr), \\
+  \mathrm{stamp}_{k,i}(x, y) &\;:=\; \mathrm{ink}_{k,i}(x), \qquad
+  \mathrm{start}_{k,i} \;:=\; \mathbf{1}_{\mathcal{Z}_k}\,\mathrm{stamp}_{k,i}^{\mathrm{rev}}.
+\end{align*}
+
+\begin{lemma}[Entrance gate dual estimates]\label{lem:entrance-gate}
+Under either certified law of Theorem~\ref{thm:ledger-boost}(ii) on $1550 \le K \le 10000$ and for every $i \in \NN$, one has $\mathrm{stamp}_{k,i} \in \mathfrak{T}_{k,s}(4.46, 0.502 \times 4.46)$ for all $s \in \RR$, and
+\begin{equation}\label{eq:start-duals}
+  \mathcal{D}^*\,\mathrm{start}_{k,i} \;\in\; \mathfrak{D}_{k,0.2}(0.108,\; 4.54), \qquad \mathcal{H}^*\,\mathrm{start}_{k,i} \;\in\; \mathfrak{D}_{k,0.02}(0.22,\; 0.444).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Direct integration of $\mathcal{B}_{\mathrm{tip}}$ gives $D_{62} \int_0^{5.65} 1550\,\mathcal{B}_{\mathrm{tip}}(u)\dd u \le 4.46$, proving the $\mathrm{stamp}_{k,i}$ bound and, after one middle step ($\le 0.0242 m_1 + 1.016 r_1$ on $(0,1)$), $\mathcal{D}^*\,\mathrm{start}_{k,i} \in \mathfrak{D}_{k,0.2}(0.108, 4.54)$. For $\mathcal{H}^*\,\mathrm{start}_{k,i}$, let $G \in \mathfrak{T}_{k,0.02}(m_1, r_1)$ and bound the fiber slice $\mathcal{J}(x) := \int_0^1 \mathbf{1}_{\mathcal{Z}_k}(y, x)(\mathcal{T}_{H,W} G)(y, x)\dd y$ according to $u = \lambda_k(x) \in (0, 5.65]$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item For $u \in (0, 0.05]$, dropping $\mathbf{1}_{\mathcal{Z}_k}$ gives $\mathcal{J}(x) \le 1.001 m_1 + 0.128 r_1$, with $D_{62}\int_0^{0.05} 1550\,\mathcal{B}_{\mathrm{tip}}(u)\dd u \le 0.049$.
+  \item For $u \in (2/3, 5.65]$, any $(y, x) \in \mathcal{Z}_k$ with $\lambda_k(y) > 54$ satisfies $u\lambda_k(y) > 36$ and $u > 0.05$, forcing $\lambda_k(\phi_k(x) - y) \le 54$. Folding $(0,1)$ into two monotone half-periods of $y \mapsto \lambda_k(\phi_k(x) - y)$ bounds $\mathcal{J}(x) \le \tau_0(D_{62}\cdot 54) + 0.086 r_1$ with $\tau_0 := 1.13 m_1 + 0.085 r_1$, weighted by $D_{62}\int_{2/3}^{5.65} 1550\,\mathcal{B}_{\mathrm{tip}}(u)\dd u \le 3.88$.
+  \item For $u \in (0.05, 2/3]$, $(y, x) \in \mathcal{Z}_k$ with $\lambda_k(y) > 54$ implies either $\lambda_k(\phi_k(x) - y) \le 36/u$ or $\lambda_k(y) \in (54, 36/u]$, where $54 \le 36/u \le 720$. Applying $D_{720} = 0.000465$ to the reflected strip and to the radial shell $(54, 36/u]$ gives $\mathcal{J}(x) \le \tau_0 \cdot 0.000465(72/u - 54) + 0.171 r_1$. Retaining $-0.02511\,\tau_0$ as a refund $1550 \cdot 1.176 \cdot 0.02511\,\tau_0\,\mathbf{1}_{(0.05, 2/3]}(u)$ (since $\mathcal{B}_{\mathrm{tip}}(u) \ge 1.176$) and using the reciprocal integral $D_{62}\int_{0.05}^{2/3} 1550\,\mathcal{B}_{\mathrm{tip}}(u) u^{-1}\dd u = D_{62}\cdot 1550(\mathcal{B}_{\mathrm{tip}}(0.05) - \mathcal{B}_{\mathrm{tip}}(2/3))/0.045 \le 2.28$ together with $D_{62}\int_{0.05}^{2/3} 1550\,\mathcal{B}_{\mathrm{tip}}(u)\dd u \le 0.531$ yields $\langle \mathcal{H}^*\,\mathrm{start}_{k,i}, G\rangle_{\TT^2} \le 0.22 m_1 + 0.444 r_1$. \qedhere
+\end{enumerate}
+\end{proof}
+
+\subsection{Canonical Run-Length Excursion Pricing, Tilted Daily Accounts, and Parametric Return Budgets}\label{subsec:runs-trail}
+\correspondence{Implemented under \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/} in \leanmod{Runs/\allowbreak Few.lean}, \leanmod{Runs/\allowbreak Free.lean}, \leanmod{Runs/\allowbreak Adjacent.lean}, \leanmod{Runs/\allowbreak Prefix.lean}, \leanmod{Runs/\allowbreak Scaled.lean}, \leanmod{Trail/\allowbreak Walk.lean}, \leanmod{Trail/\allowbreak Day.lean}, \leanmod{Trail/\allowbreak Accounts.lean}, and \leanmod{Comparison/\allowbreak Upper.lean}; key declarations include \leanid{Runs.\allowbreak gap\_family}, \leanid{Runs.\allowbreak ReturnBudget}, \leanid{Runs.\allowbreak ReturnBudget.\allowbreak of\_lower}, \leanid{Trail.\allowbreak Span.\allowbreak cut}, \leanid{Trail.\allowbreak paid}, \leanid{Trail.\allowbreak full\_bound}, \leanid{Trail.\allowbreak cut\_bound}, and \leanid{Region.\allowbreak return\_bounds}.}
+
+For $u \in \TT^2$ and $a \in \ZZ$, let $z_k(u, a) \in (0, 1]^2$ denote the canonical lift of $S_k^a(u)$ and set $\lambda_k(u, a) := \lambda_k(q_a(u))$. Call $a \in \ZZ$ an \emph{alert date} for $u$ if $\lambda_k(u, a) \le 5.65$ and $\mathrm{seam}(\lambda_k(u, a-1), \lambda_k(u, a), \lambda_k(u, a+1))$ holds. By definition of $\mathrm{seam}$, every non-alert date $a$ falls into one of three disjoint classes: \emph{high} ($\lambda_k(u, a) > 54$), \emph{middle} ($\lambda_k(u, a) \in (5.65, 54]$), or \emph{isolated passable weak} ($\lambda_k(u, a) \in (0.05, 5.65]$ with $a - 1$ and $a + 1$ both high and $z_k(u, a) \in \mathcal{P}_{k,54}$). Under the measure-preserving coordinate-swap involution $\mathcal{I}_k(q_0, q_{-1}) := (q_{-1}, q_0)$ on $\TT^2$ (for which $S_k^a(\mathcal{I}_k u)$ reverses the companion trajectory with $\lambda_k(\mathcal{I}_k u, a) = \lambda_k(u, -a)$), $a$ is an alert date for $\mathcal{I}_k(u)$ if and only if $-a$ is an alert date for $u$, and $F(z_k(\mathcal{I}_k u, -t + 1)) = F^{\mathrm{rev}}(z_k(u, t))$ for every $\ZZ^2$-periodic $F$.
+
+Whenever $X : \ZZ \to \RR$ satisfies $e^{X(t)} \le W(\lambda_k(u, t))$ and $\lambda_k(u, t) > 0$ for all $t \in \ZZ$ under a certified law $(W, \mathfrak{p})$, Theorem~\ref{thm:ledger-boost}(ii) gives $1550\,e^{X(a)/2} \le 1550\sqrt{W(\lambda_k(u, a))} \le \mathrm{start}_{k,i}(z_k(u, a+1))$ at every alert date $a$ once $i \ge 1550\,e^{X(a)/2}$. Across an alert-free span $(a, b)$ between consecutive alerts $a < b$, define $\Pi_X(a, b) := 1550^2\exp\bigl(\frac{1}{2}X(a) + \Sigma_X(a+1, b) + \frac{1}{2}X(b)\bigr)$. To assemble span estimates and boundary estimates into a single shift-additive bound over arbitrary intervals $[a, b)$, we record the underlying discrete cover lemma and adjacent-alert logarithmic sheet bound.
+
+\begin{lemma}[Discrete alert-partition cover and adjacent-alert logarithmic sheet]\label{lem:alert-cover-sheet}
+\leavevmode
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Let $\mathcal{A} \subseteq \ZZ$ be any set of alert dates, $\rho \ge 0$, $A : \ZZ \to \RR$, and $D, R_0, L_0, Z : \ZZ \to [0,\infty)$ nonnegative sequences such that:
+  \begin{itemize}[leftmargin=1.8em]
+    \item $\Sigma_A(a, b) \le \rho + Z(a)$ whenever $a \le b$ and $[a, b) \cap \mathcal{A} = \emptyset$;
+    \item $\frac{1}{2}A(a) + \Sigma_A(a+1, b) \le \frac{1}{2}\rho + R_0(a)$ whenever $a < b$, $a \in \mathcal{A}$, and $(a, b) \cap \mathcal{A} = \emptyset$;
+    \item $\Sigma_A(a, b) + \frac{1}{2}A(b) \le \frac{1}{2}\rho + L_0(b)$ whenever $a \le b$, $b \in \mathcal{A}$, and $[a, b) \cap \mathcal{A} = \emptyset$;
+    \item $\frac{1}{2}A(a) + \Sigma_A(a+1, b) + \frac{1}{2}A(b) \le \Sigma_D(a+1, b+1)$ whenever $a < b$, $a, b \in \mathcal{A}$, and $(a, b) \cap \mathcal{A} = \emptyset$.
+  \end{itemize}
+  Then $\Sigma_A(a, b) \le \rho + \Sigma_{D + R_0 + L_0 + Z}(a, b)$ for all integers $a \le b$.
+  \item Assume $K \ge 1550$, define $\mathrm{logInk}_{k,i}(x) := \max(0, 2.21\,\mathrm{ink}_{k,i}(x) - 2.15\,\mathrm{ink}_{k,1550}(x))$, and set
+  \[
+    \mathrm{jointInk}_{k,i}(x, y) \;:=\; \mathrm{ink}_{k,1550}(y)\,\mathrm{logInk}_{k,i}(x) + \mathrm{logInk}_{k,i}(y)\,\mathrm{ink}_{k,1550}(x).
+  \]
+  Then $\int_{(0,1)^2} \mathrm{jointInk}_{k,i}\dd x\dd y \le 14.954$ for all $i \in \NN$, and whenever $1550^2 e^x \le \mathrm{start}_{k,i}(z)\allowbreak\cdot\allowbreak\mathrm{stamp}_{k,i}(z)$ at $z = (z_1, z_2) \in \RR^2$, one has $1550^2 \cdot 2.718\,x \le \mathrm{jointInk}_{k,i}(z)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) We first show by induction on $b - a \ge 1$ that $\frac{1}{2}A(a) + \Sigma_A(a+1, b) \le \frac{1}{2}\rho + \Sigma_D(a+1, b) + \Sigma_{R_0}(a, b)$ whenever $a \in \mathcal{A}$ and $a < b$. If $(a, b) \cap \mathcal{A} = \emptyset$, the second hypothesis gives $\frac{1}{2}\rho + R_0(a) \le \frac{1}{2}\rho + \Sigma_D(a+1, b) + \Sigma_{R_0}(a, b)$. Otherwise let $t$ be the minimal element of $(a, b) \cap \mathcal{A}$; combining the fourth hypothesis on $(a, t)$ with the induction hypothesis on $(t, b)$ yields
+\[
+  \frac{1}{2}A(a) + \Sigma_A(a+1, b) \;=\; \Bigl(\frac{1}{2}A(a) + \Sigma_A(a+1, t) + \frac{1}{2}A(t)\Bigr) + \Bigl(\frac{1}{2}A(t) + \Sigma_A(t+1, b)\Bigr)
+\]
+is bounded by $\frac{1}{2}\rho + \Sigma_D(a+1, b) + \Sigma_{R_0}(a, b)$.
+Now let $a \le b$ be arbitrary (with $a = b$ trivial since $\rho \ge 0$). If $[a, b) \cap \mathcal{A} = \emptyset$ and $a < b$, the first hypothesis gives $\Sigma_A(a, b) \le \rho + Z(a) \le \rho + \Sigma_{D+R_0+L_0+Z}(a, b)$. Otherwise let $t_1$ be the minimal element of $[a, b) \cap \mathcal{A}$; adding the third hypothesis on $[a, t_1]$ to the suffix estimate just proved on $(t_1, b)$ yields $\Sigma_A(a, b) \le \rho + \Sigma_D(t_1+1, b) + \Sigma_{R_0}(t_1, b) + L_0(t_1) \le \rho + \Sigma_{D+R_0+L_0+Z}(a, b)$.
+
+(ii) On $\lambda_k(x) \in (0, 5.65]$, $\mathcal{B}_{\mathrm{tip}}(\lambda_k(x)) \ge 1.176$ implies $\mathrm{ink}_{k,1550}(x) = 1550$, so~\eqref{eq:density-constants} at $J = 62$ gives $\int_0^1 \mathrm{ink}_{k,1550}(x)\dd x \le 0.000413 \times 5.65 \times 1550 < 3.617$ and $\int_0^1 \mathrm{logInk}_{k,i}(x)\dd x \le 0.000413\int_0^{5.65}(2.21\cdot 1550\,\mathcal{B}_{\mathrm{tip}}(u) - 2.15\cdot 1550)\dd u < 2.067$; Fubini's theorem therefore bounds $\int_{(0,1)^2}\mathrm{jointInk}_{k,i} \le 2 \times 3.617 \times 2.067 < 14.954$. Next, using $\log 1.23 \le 0.208$ (since $e^{0.208} > \sum_{m=0}^3 0.208^m/m! > 1.23$) and $\log((s/1550)/1.23) \le (s/1550)/1.23 - 1$, every $s > 0$ obeys $2.718 \cdot 1550\log(s/1550) \le 2.21 s - 2.15 \cdot 1550$. Whenever $1550^2 e^x \le \mathrm{start}_{k,i}(z)\,\mathrm{stamp}_{k,i}(z) \le \mathrm{ink}_{k,i}(z_2)\,\mathrm{ink}_{k,i}(z_1)$, both factors are positive (forcing $\mathrm{ink}_{k,1550}(z_1) = \mathrm{ink}_{k,1550}(z_2) = 1550$) and $x \le \log(\mathrm{ink}_{k,i}(z_2)/1550) + \log(\mathrm{ink}_{k,i}(z_1)/1550)$; multiplying by $1550^2 \cdot 2.718$ and applying the logarithmic bound to each term yields $1550^2 \cdot 2.718\,x \le \mathrm{jointInk}_{k,i}(z)$.
+\end{proof}
+
+\begin{theorem}[Canonical four-way excursion cut and tilted daily defect process]\label{thm:canonical-cut-daily}
+Let $(W, \mathfrak{p})$ be either certified law of Theorem~\ref{thm:ledger-boost}(ii) on $1550 \le K \le 10000$, define $\mathcal{R}_{i,0} := 0$ and $\mathcal{R}_{i,e+1} := \mathrm{stamp}_{k,i} + \mathcal{T}_{D,W}\mathcal{R}_{i,e}$, and suppose $d > 0$ satisfies $\langle \mathrm{start}_{k,i}, \mathcal{T}_{D,W}\mathcal{R}_{i,e}\rangle_{\TT^2} \le d$ for all $i, e \in \NN$. Then there exists a nonnegative function $\mathcal{G}_{\mathfrak{p},W} \in L^1(\TT^2, m)$ satisfying
+\begin{equation}\label{eq:gap-price}
+  \int_{\TT^2} \mathcal{G}_{\mathfrak{p},W}\dd m \;\le\; \Gamma(102, d) \;:=\; 14.954 + d + 10.114 + 7.487 + 102 \times 0.5368
+\end{equation}
+such that for $m$-a.e.\ $u \in \TT^2$, whenever $e^{\gamma A(t)} \le W(\lambda_k(u, t))$ for all $t \in \ZZ$ ($\gamma > 0$), every consecutive alert span $(a, b)$ admits $t \in (a, b] \cap \ZZ$ with
+\[
+  \frac{A(a)}{2} + \Sigma_A(a + 1, b) + \frac{A(b)}{2} \;\le\; r(\gamma)\,\mathcal{G}_{\mathfrak{p},W}\bigl(S_k^t u\bigr), \qquad r(\gamma) \;:=\; \frac{1}{1550^2 \cdot 2.718\,\gamma}.
+\]
+Furthermore, for any $\rho \ge 0$ and $\delta \ge 1550\,e^{-\gamma\rho/2}$, there exists a nonnegative function $\mathcal{D}_{\mathfrak{p},W,\gamma,\delta} \in L^1(\TT^2, m)$ satisfying
+\begin{equation}\label{eq:daily-mean-formula}
+  \int_{\TT^2} \mathcal{D}_{\mathfrak{p},W,\gamma,\delta}\dd m \;\le\; \overline{\mathcal{D}}(102, d, \gamma, \delta) \;:=\; r(\gamma)\Bigl[\Gamma(102, d) + \frac{2 \times 0.391}{0.0037}\,\delta + \frac{1.005}{0.0037}\,\delta^2\Bigr]
+\end{equation}
+such that for $m$-a.e.\ $u \in \TT^2$ and all $a \le b$, one has $\Sigma_A(a, b) \le \rho + \Sigma_{X_{\mathcal{D}_{\mathfrak{p},W,\gamma,\delta}}(u,\cdot)}(a, b)$.
+\end{theorem}
+
+\begin{proof}
+Using~\eqref{eq:dual-transitions} and Lemma~\ref{lem:entrance-gate}, the operator $\mathcal{F}_i := \mathcal{H}^*\,\mathrm{start}_{k,i} + \mathcal{G}_i^*(\mathcal{D}^*\,\mathrm{start}_{k,i})$ belongs to $\mathfrak{D}_{k,0.02}(0.35599, 0.88674)$. Iterating $\mathcal{U}_{i,b_0,0} = 0$ and $\mathcal{U}_{i,b_0,e+1} = \mathcal{F}_i + \mathcal{L}_i^*(\mathcal{C}_{b_0}(\mathcal{U}_{i,b_0,e}))$---where $\mathcal{C}_{\mathrm{true}}(F) = F$ and $\mathcal{C}_{\mathrm{false}}(F) = \sum_{m=0}^3 (\mathcal{H}^*)^m F$---closes two uniform dual bounds for all $i, e \in \NN$: $\mathcal{U}_{i,\mathrm{true},e} \in \mathfrak{D}_{k,0.02}(0.39268, 1.32073)$ and $\mathcal{U}_{i,\mathrm{false},e} \in \mathfrak{D}_{k,0.02}(0.46354, 2.15899)$, with $\mathcal{B}_{i,e} := \mathcal{C}_{\mathrm{false}}(\mathcal{U}_{i,\mathrm{false},e}) \in \mathfrak{D}_{k,0.02}(1.8997, 2.38069)$ and $(\mathcal{H}^*)^3\mathcal{U}_{i,\mathrm{false},e} \in \mathfrak{D}_{k,0.02}(0.47903, 0.04673)$. Meanwhile, induction on $e$ with $\mathrm{stamp}_{k,i} \in \mathfrak{T}_{k,0.2}(4.46, 0.502 \times 4.46)$ gives $\mathcal{R}_{i,e} \in \mathfrak{T}_{k,0.2}(9.58, 0.502 \times 9.58)$.
+
+Fix an alert-free span $(a, b)$ and $X = \gamma A$. For all sufficiently large $i \in \NN$, $\Pi_X(a, b)$ is majorized at a canonical cut $t \in (a, b]$ according to the maximal length of consecutive high runs in $(a, b)$:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{No high date in $(a, b)$ ($t = a + 1$):} Every site in $(a, b)$ is middle, so $\Pi_X(a, b)$ is bounded by $(\mathrm{start}_{k,i}\cdot \mathcal{R}_{i,i})(z_k(u, a+1))$. When $\lambda_k(q_{a+1}) \in (0, 5.65]$ (including adjacent alerts $b = a + 1$), $(\mathcal{T}_{D,W}\mathcal{R}_{i,i-1})(z_k(u, a+1)) = 0$, so $\Pi_X(a, b) \le (\mathrm{start}_{k,i}\cdot \mathrm{stamp}_{k,i})(z_k(u, a+1))$ and Lemma~\ref{lem:alert-cover-sheet}(ii) bounds $1550^2 \cdot 2.718\,\gamma(\frac{1}{2}A(a) + \Sigma_A(a+1, b) + \frac{1}{2}A(b))$ by $\mathrm{jointInk}_{k,i}(z_k(u, a+1))$, of integral at most $14.954$. Otherwise $\mathrm{stamp}_{k,i}(z_k(u, a+1)) = 0$, and $1550^2 e^x \ge 1550^2 \cdot 2.718 x$ bounds the same expression by $(\mathrm{start}_{k,i}\cdot \mathcal{T}_{D,W}\mathcal{R}_{i,i-1})(z_k(u, a+1))$, of integral at most $d$.
+  \item \emph{High dates exist, but no adjacent high pair ($t = c + 1$ at the last high $c$):} Then $(c, b)$ is purely middle and $(a, c]$ has no $2$-run, so $\Pi_X(a, b) \le (\mathcal{U}_{i,\mathrm{true},i}\cdot \mathcal{R}_{i,i})(z_k(u, c+1))$, of integral at most $0.39268 \times 9.58 + 1.32073 \times 0.502 \times 9.58 < 10.114$.
+  \item \emph{High pairs exist, but no $5$-run of highs ($t = c + 1$ at the last pair $(c, c+1)$):} Forward on $(a, c]$ there is no $5$-run (priced by $\mathcal{B}_{i,i} \in \mathcal{B}(0.02, 4.28039)$), while backward from $b$ to $c + 1$ under $\mathcal{I}_k$ there is no $2$-run (priced by $\mathcal{U}_{i,\mathrm{true},i}^{\mathrm{rev}}$ with $\mathcal{U}_{i,\mathrm{true},i} \in \mathcal{B}(0.02, 1.71341)$). Theorem~\ref{thm:seam-meeting} at $s = 0.02$ ($\Theta(0.02, 0) = 1.02 \times 1.0004 / 0.9996$) gives $\langle \mathcal{B}_{i,i}, \mathcal{U}_{i,\mathrm{true},i}^{\mathrm{rev}}\rangle_{\TT^2} \le 4.28039 \times 1.71341\,\Theta(0.02, 0) < 7.487$.
+  \item \emph{A $5$-run of highs exists ($t = c + 2$ at the last $5$-run $[c, c+5)$):} Backward from $b$ to $c + 2$, the three highs $(c+2, c+3, c+4)$ follow a non-high at $c + 5$ with no $5$-run in $(c+5, b)$, priced by $((\mathcal{H}^*)^3\mathcal{U}_{i,\mathrm{false},i})^{\mathrm{rev}}$ with $(\mathcal{H}^*)^3\mathcal{U}_{i,\mathrm{false},i} \in \mathcal{B}(0.02, 0.52576)$. Forward on $(a, c+1]$, the unrestricted adjoint walk $\mathcal{W}_{i,e}$ satisfies $\langle \mathcal{W}_{i,e,1}, P\rangle_{\TT^2} + \langle \mathcal{W}_{i,e,2}, Q\rangle_{\TT^2} = \langle \mathrm{start}_{k,i}, G_e\rangle_{\TT^2}$ for the rolled ledger $(F_e, G_e)$ of $(P, Q)$. For any $G \in \mathfrak{T}_{k,0.02}(1, 1)$, setting $P = m_0\,\mathcal{T}_{H,W} G$ with $m_0 = 0.003463$ and $Q = 0$ satisfies~\eqref{eq:deposit-conditions} (since $1.074\,m_0 < 0.00372$ and $0.0543\,m_0 < 0.00027$), so Theorem~\ref{thm:ledger-boost}(i) gives $\mathcal{L}_{\mathfrak{p},W}(F_e, G_e)$, Lemma~\ref{lem:entrance-gate} gives $\langle \mathrm{start}_{k,i}, \mathcal{M}_W(F_{e-1}, G_{e-1})\rangle_{\TT^2} \le 0.3532 \le 102\,m_0$, and hence $\mathcal{H}^*\mathcal{W}_{i,i,1} \in \mathcal{B}(0.02, 102)$. Theorem~\ref{thm:seam-meeting} bounds the pairing by $102 \times 0.52576\,\Theta(0.02, 0) < 102 \times 0.5368$.
+\end{enumerate}
+Summing the four nonnegative terms defines $U_i$ with $\int_{\TT^2} U_i\dd m \le \Gamma(102, d)$, and the monotone infimum envelope $\mathcal{G}_{\mathfrak{p},W}(z) := \sup_{i \in \NN} \inf_{j \ge i} U_j(z)$ satisfies~\eqref{eq:gap-price} by monotone convergence while dominating $\liminf_{i\to\infty} U_i$ along $m$-a.e.\ full orbit.
+
+For the exposed ends of an arbitrary interval $[a, b)$, rolling the deposit $P_0 = c_0(1 + \mathbf{1}_{W_d}(\lambda_k\circ\pi_1)W(\lambda_k\circ\pi_1))$ and $R_0 = c_0$ at $c_0 := 0.0037$ in Theorem~\ref{thm:ledger-boost}(i) produces envelopes $\mathcal{E}_{\mathrm{lone}}$ (mean $\le 1.005$) and $\mathcal{E}_{\mathrm{mark}}$ (mean $\le 0.391$) bounding $c_0 e^{\gamma\Sigma_A(a,b)} \le \mathcal{E}_{\mathrm{lone}}(S_k^a u)$ when $[a, b)$ has no alert, $c_0\cdot 1550 e^{\gamma(A(a)/2 + \Sigma_A(a+1,b))} \le \mathcal{E}_{\mathrm{mark}}(S_k^{a+1} u)$ when $(a, b)$ has no alert after an alert at $a$, and symmetrically $c_0\cdot 1550 e^{\gamma(\Sigma_A(a,b_1) + A(b_1)/2)} \le \mathcal{E}_{\mathrm{mark}}(S_k^{-b_1+1}\mathcal{I}_k u)$ up to a first alert $b_1$. Multiplying by $\delta^2/c_0$ and $\delta/c_0$ (using $1550\,e^{-\gamma\rho/2} \le \delta$ and $1550^2 e^{\gamma x} \le y \implies x \le r(\gamma) y$) verifies the four hypotheses of Lemma~\ref{lem:alert-cover-sheet}(i) with $D(j) = r(\gamma)\mathcal{G}_{\mathfrak{p},W}(S_k^j u)$, $R_0(j) = r(\gamma)(\delta/c_0)\mathcal{E}_{\mathrm{mark}}(S_k^{j+1} u)$, $L_0(j) = r(\gamma)(\delta/c_0)\mathcal{E}_{\mathrm{mark}}(S_k^1\mathcal{I}_k S_k^j u)$, and $Z(j) = r(\gamma)(\delta^2/c_0)\mathcal{E}_{\mathrm{lone}}(S_k^j u)$, defining $\mathcal{D}_{\mathfrak{p},W,\gamma,\delta}$ satisfying~\eqref{eq:daily-mean-formula} and $\Sigma_A(a, b) \le \rho + \Sigma_{X_{\mathcal{D}_{\mathfrak{p},W,\gamma,\delta}}(u,\cdot)}(a, b)$.
+\end{proof}
+
+On $1550 \le K \le 10000$, testing $\mathcal{R}_{i,e} \in \mathfrak{T}_{k,0.2}(9.58, 0.502 \times 9.58)$ against $\mathcal{D}^*\,\mathrm{start}_{k,i} \in \mathfrak{D}_{k,0.2}(0.108, 4.54)$ gives the baseline return budget $d = 22.88$. On $3130 \le K \le 10000$, exploiting the unscaled derivative floor $A_k(x) = \eta_k\lambda_k(x) \ge 5.65\,\eta_k$ with $\eta_k \ge 3134/1554$ reduces $d$ more than threefold to $7.325$.
+
+\begin{theorem}[Parametric return budget and moderate-regime interval bounds]\label{thm:moderate-return-means}
+Use the tilts $\gamma_1=7.3485\cdot0.05=0.367425$ and
+$\gamma_2=7.3485\cdot0.09=0.661365$. Define the clipped row observable,
+the row weight with floor $M/6$, and the two defects by
+\[
+ \begin{aligned}
+  s_k(u,i)&=\max(0,\log_M(M/6)-X_{\ell_k}(u,i)),\\
+  w_{6,k}(u,i)&=\log_M\max(M/6,|v_i(u)|+2),\\
+  \mathcal E_{\mathrm{full},k}&=\mathcal D_{\mathfrak p_A,W_A,\gamma_1,0.0255},\\
+  \mathcal E_{\mathrm{cut},k}&=\mathcal D_{\mathfrak p_B,W_B,\gamma_2,0.0152}.
+ \end{aligned}
+\]
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For every $k$ with $1550 \le K \le 10000$, $\mathcal{E}_{\mathrm{full},k}, \mathcal{E}_{\mathrm{cut},k} \ge 0$ belong to $L^1(\TT^2, m)$ with $2000^2\int_{\TT^2}\mathcal{E}_{\mathrm{full},k}\dd m \le 192.99$ and $2000^2\int_{\TT^2}\mathcal{E}_{\mathrm{cut},k}\dd m \le 105.1$, and for $m$-a.e.\ $u \in \TT^2$ and all $a \le b$:
+  \begin{align}
+    0.87(b - a) - 60 - \Sigma_{X_{\mathcal{E}_{\mathrm{full},k}}(u,\cdot)}(a, b) &\;\le\; \Sigma_{X_{\ell_k}(u,\cdot)}(a, b), \label{eq:full-interval-bound}\\
+    \Sigma_{w_{6,k}(u,\cdot)}(a, b) - \Sigma_{X_{\ell_k}(u,\cdot)}(a, b) &\;\le\; 0.032298(b - a) + 35.15 + \Sigma_{X_{\mathcal{E}_{\mathrm{cut},k}}(u,\cdot)}(a, b). \label{eq:cut-interval-bound}
+  \end{align}
+  \item Suppose $K_0 \le K \le 10000$ ($K \ge 1550$) and constants $C, D, t_{\mathrm{rec}} \ge 0$ satisfy
+  \begin{gather*}
+    1.383 \;\le\; C\Bigl(5.65\,\frac{K_0 + 4}{1554} - 0.2\Bigr), \qquad 1.383 \;\le\; D \cdot 5.65\,\frac{K_0 + 4}{1554}, \\
+    4.46 + (0.0242 + 2.008\,C)t_{\mathrm{rec}} \;\le\; t_{\mathrm{rec}}, \qquad 4.46(0.0242 + 2.008\,D)t_{\mathrm{rec}} \;\le\; d.
+  \end{gather*}
+  Then $\langle \mathrm{start}_{k,i}, \mathcal{T}_{D,W}\mathcal{R}_{i,e}\rangle_{\TT^2} \le d$ for both $(\mathfrak{p}_A, W_A)$ and $(\mathfrak{p}_B, W_B)$. In particular, across $3130 \le K \le 10000$, choosing $K_0 = 3130$, $C = 0.12355$, $D = 0.12138$, and $t_{\mathrm{rec}} = 6.1289$ yields the explicit return budget $d = 7.325$ and the sharp scaled mean bounds
+  \begin{equation}\label{eq:sharp-moderate-means}
+    2000^2 \int_{\TT^2} \mathcal{E}_{\mathrm{full},k}\dd m \;\le\; 167.07, \qquad 2000^2 \int_{\TT^2} \mathcal{E}_{\mathrm{cut},k}\dd m \;\le\; 90.7.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) Because $\log M > 7.3485$ for $K \ge 1550$, whenever $\lambda_k(u, t) > 0$ (which holds for all $t \in \ZZ$ on a full-measure set) one has $1 - X_{\ell_k}(u, t) = \log_M(1554/\lambda_k(u, t)) \le \log(1554/\lambda_k(u, t))/7.3485$; coupled with $e^{-0.13\gamma_1} \le 0.953358 = f_A$, this gives $\exp(\gamma_1(0.87 - X_{\ell_k}(u, t))) \le W_A(\lambda_k(u, t))$. Likewise, $(M/6)/|v_t(u)| = 259/\lambda_k(u, t)$ and $e^{-0.031245\gamma_2} \le 0.979548 = f_B$ give $\exp(\gamma_2(s_k(u, t) - 0.031245)) \le W_B(\lambda_k(u, t))$. Elementary rational bounds verify $1550\,e^{-30\gamma_1} \le 0.0255$ ($\rho_1 = 60$) and $1550\,e^{-17.575\gamma_2} \le 0.0152$ ($\rho_2 = 35.15$). Applying Theorem~\ref{thm:canonical-cut-daily} at $d = 22.88$ to $A_1(t) = 0.87 - X_{\ell_k}(u, t)$ yields~\eqref{eq:full-interval-bound} and mean bound $192.99$, while applying it to $A_2(t) = s_k(u, t) - 0.031245$ bounds $\Sigma_{s_k}(a, b) \le 0.031245(b - a) + 35.15 + \Sigma_{X_{\mathcal{E}_{\mathrm{cut},k}}}(a, b)$ with mean bound $105.1$. Finally, setting $x = \max(M/6, |v_i(u)|) \ge 259$ gives $w_{6,k}(u, i) \le \log_M(x + 2) \le \log_M x + \log(1 + 2/259)/7.3485 \le X_{\ell_k}(u, i) + s_k(u, i) + 0.001053$, proving~\eqref{eq:cut-interval-bound}.
+
+(ii) On $\lambda_k^{-1}(D)$, $A_k(x) \ge 5.65\,\eta_k \ge 5.65(K_0 + 4)/1554$, so for any $g \in \mathcal{S}_{k,s}(T)$ ($0 \le s \le 0.2$) Lemma~\ref{lem:denom-mono}(ii) gives $\mathcal{D}_{k,s,g}(x) \ge 5.65\,\eta_k - s$, bounding $W(\lambda_k(x))/\mathcal{D}_{k,s,g}(x)$ by $C$ at $s = 0.2$ (since $V \le 1.383$) and by $D$ at $s = 0$. Layer transport on $D$ and $4 \times 0.502 = 2.008$ inductively prove $\mathcal{R}_{i,e} \in \mathfrak{T}_{k,0.2}(t_{\mathrm{rec}}, 0.502\,t_{\mathrm{rec}})$ for all $e \in \NN$; integrating $\mathcal{T}_{D,W}\mathcal{R}_{i,e}$ along horizontal slices ($s = 0$, span $1$) bounds each fiber by $(0.0242 + 2.008\,D)t_{\mathrm{rec}}$, and multiplying by $4.46$ yields $\langle \mathrm{start}_{k,i}, \mathcal{T}_{D,W}\mathcal{R}_{i,e}\rangle_{\TT^2} \le d$. For $K_0 = 3130$, $5.65 \times 3134 / 1554 > 11.39388$, verifying $(C, D, t_{\mathrm{rec}}) = (0.12355, 0.12138, 6.1289)$ and $d = 7.325$. Substituting $d = 7.325$ into~\eqref{eq:gap-price}--\eqref{eq:daily-mean-formula} gives $\Gamma(102, 7.325) = 94.6336$ and
+\begin{align*}
+  2000^2\,\overline{\mathcal{D}}(102, 7.325, \gamma_1, 0.0255) &\;=\; 2000^2\,r(\gamma_1)\bigl(94.6336 + \tfrac{0.782 \cdot 0.0255 + 1.005 \cdot 0.0255^2}{0.0037}\bigr) \;<\; 167.07, \\
+  2000^2\,\overline{\mathcal{D}}(102, 7.325, \gamma_2, 0.0152) &\;=\; 2000^2\,r(\gamma_2)\bigl(94.6336 + \tfrac{0.782 \cdot 0.0152 + 1.005 \cdot 0.0152^2}{0.0037}\bigr) \;<\; 90.7,
+\end{align*}
+proving~\eqref{eq:sharp-moderate-means}.
+\end{proof}
+
+\subsection{Internal Bond Tracking, Reciprocal Kernel Averages, and Bridge Loss Bounds}\label{subsec:bridge}
+\correspondence{Implemented under \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/} in \leanmod{Bridge/\allowbreak Mean.lean}, \leanmod{Bridge/\allowbreak Tail.lean}, \leanmod{Bridge/\allowbreak Wave.lean}, and \leanmod{Bridge/\allowbreak Errors.lean}; key declarations include \leanid{Bridge.\allowbreak average}, \leanid{Bridge.\allowbreak bond\_mean}, \leanid{Bridge.\allowbreak tail\_mean}, \leanid{Bridge.\allowbreak diff\_cap}, \leanid{Bridge.\allowbreak upper}, \leanid{Bridge.\allowbreak charge\_le}, \leanid{Bridge.\allowbreak clear}, \leanid{Bridge.\allowbreak surplus}, \leanid{Bridge.\allowbreak window}, and \leanid{Bridge.\allowbreak simple\_window}.}
+
+To complement lower bounds on $d_k(u; a, b)$ by an upper bound sharper than $\Sigma_{\Delta_{d_k(u)}}(a, b)$, set $\delta_k(u, i) := d_k(u; i, i+1) - X_{\ell_k}(u, i) \ge 0$, define the internal two-row bond observable and one-row tail observable on $\TT^2$ by
+\[
+  \mathfrak{b}_k(u) \;:=\; \frac{1}{\log M}\,\log\Bigl(1 + \frac{1}{|v_0(u)\,v_{-1}(u)|}\Bigr), \qquad \mathfrak{t}_k(u) \;:=\; \frac{1}{\log M}\,\log\Bigl(1 + \frac{5^{-9}}{|v_0(u)|}\Bigr),
+\]
+and call $u \in \TT^2$ \emph{regular} if $|v_i(u)| > 0$ for all $i \in \ZZ$ (which holds $m$-a.e.\ when $K \ge 1550$).
+
+\begin{proposition}[Reciprocal-kernel averages and tracked cocycle upper bound]\label{prop:bridge-wave-mean}
+Assume $1550 \le K \le 10000$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Both $\mathfrak{b}_k$ and $\mathfrak{t}_k$ are nonnegative and integrable on $(\TT^2, m)$ with
+  \begin{equation}\label{eq:bond-tail-means}
+    2000^2 \int_{\TT^2} \mathfrak{b}_k\dd m \;\le\; 15.3, \qquad 2000^2 \int_{\TT^2} \mathfrak{t}_k\dd m \;\le\; 0.0034,
+  \end{equation}
+  and $\delta_k(u, i) \le 2 + X_{\mathfrak{t}_k}(u, i)$ for every $u \in \TT^2$ and $i \in \ZZ$.
+  \item For every regular orbit $u \in \TT^2$ and all integers $a < b$,
+  \begin{equation}\label{eq:bridge-upper}
+    d_k(u; a, b) \;\le\; \Sigma_{X_{\ell_k}(u,\cdot)}(a, b) + \delta_k(u, a) + \delta_k(u, b - 1) + \Sigma_{X_{\mathfrak{b}_k}(u,\cdot)}(a + 1, b).
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) For any $a_0 > 0$ and $x \in \RR$ ($0/0 = 0$), $\log(1 + a_0/|x|) \le \int_0^1 a_0(|x| + a_0 t)^{-1}\dd t$. Comparing against the weight $w(t) := t^{-0.12}$ on $(0, 1]$---for which $\int_0^1 w(t)\dd t = 25/22$ and $w(t) \ge 1 + 0.12(-\log t) + \frac{1}{2}(0.12\log t)^2$---lets Tonelli's theorem convert truncated reciprocal bounds on $\max(|x|, a_0 t)^{-1}$ into $L^1$ bounds on $\log(1 + a_0/|x|)$. For $v_0(u)v_{-1}(u)$ at $a_0 = 1$, quadratic majorization of the two-phase logarithmic kernel polynomial on $\log M \in [7.3485, 9.22]$ gives $1550 K\int_{\TT^2} (|v_0(u)v_{-1}(u)| + t)^{-1}\dd m(u) \le 59.4\,w(t)$, whence $\int_{\TT^2}\mathfrak{b}_k\dd m \le \frac{59.4 \times 25/22}{1550 K\log M}$ and $2000^2\int_{\TT^2}\mathfrak{b}_k\dd m \le 15.3$. For $v_0(u)$ at $a_0 = \varepsilon := 5^{-9}$ ($\log \varepsilon \ge -14.49$), circle reciprocal integration gives $K\int_{\TT^2} \varepsilon(|v_0(u)| + \varepsilon t)^{-1}\dd m(u) \le 0.0000084\,w(t)$ and $2000^2\int_{\TT^2}\mathfrak{t}_k\dd m \le 0.0034$. Pointwise, if $v_i(u) = 0$ then $\delta_k(u, i) \le 1 \le 2 + X_{\mathfrak{t}_k}(u, i)$, while if $|v_i(u)| > 0$ then $M^2\varepsilon \ge 1554^2 \cdot 5^{-9} > 1$ implies $\|A(v_i(u))\|_{\opnorm} \le |v_i(u)| + 1 \le |v_i(u)| M^2(1 + \varepsilon/|v_i(u)|)$, giving $\delta_k(u, i) \le 2 + X_{\mathfrak{t}_k}(u, i)$.
+
+(ii) Pick $X \in \CC$ with $\|X\| = 1$ and $\|T_k(u; a, b)X\| = E_k(u; a, b)$, set $w(j) := T_k(u; a, j)X$, and put $H(a, j) := M^{\Sigma_{X_{\ell_k}}(a, j) + \delta_k(u, a) + \Sigma_{X_{\mathfrak{b}_k}}(a+1, j)}$. Then $H(a, a+1) = E_k(u; a, a+1)$ and $H(a, j+1) = (|v_j(u)| + |v_{j-1}(u)|^{-1})H(a, j)$ for $j > a$. Induction on $j > a$ establishes $|\operatorname{Re} w(j)| \le H(a, j)$ and $|\operatorname{Im} w(j)|\,|v_{j-1}(u)| \le H(a, j)$: at $j = a + 1$, $|\operatorname{Im} w(a+1)|\,|v_a| = |\operatorname{Re} X|\,|v_a| \le |v_a| \le \|A(v_a)1\| \le E_k(u; a, a+1)$, and advancing via $w(j+1) = (v_j\operatorname{Re} w(j) - \operatorname{Im} w(j)) + \mathrm{i}\operatorname{Re} w(j)$ preserves both bounds. At $j = b$,
+\[
+  \|w(b)\|^2\,|v_{b-1}|^2 \;\le\; \bigl(v_{b-1}^2 + 1\bigr)H(a, b)^2 \;=\; \|A(v_{b-1})1\|^2\,H(a, b)^2 \;\le\; \|A(v_{b-1})\|_{\opnorm}^2\,H(a, b)^2;
+\]
+dividing by $|v_{b-1}|^2 > 0$, using $\|A(v_{b-1})\|_{\opnorm}/|v_{b-1}| = M^{\delta_k(u, b-1)}$, and taking $\log_M$ yields~\eqref{eq:bridge-upper}.
+\end{proof}
+
+Finally, let $p_{\mathrm{phys},k}(z) := (4.095\,\mathbf{1}_{R_3(k)}(z) + 7\,\mathbf{1}_{R_5(k)}(z) - 11.095\,\mathbf{1}_{\chi(k)}(z)) + 2\,\mathbf{1}_{\{v_0 = 0\}}(z) + \tau_{\mathrm{bond}}(v_{-1}(z), v_0(z)) \ge 0$ denote the physical bond-deletion row debit of Section~\ref{sec:determinants-bonds}, and set $\mathcal{C}_{\mathrm{br}}(k) := 2000^2\int_{\TT^2} p_{\mathrm{phys},k}\dd m$.
+
+\begin{theorem}[Bridge physical debit, determinant surplus, and even-window loss bound]\label{thm:bridge-errors}
+Assume $1550 \le K \le 10000$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Whenever $u \in \TT^2$ and $0 < b - a \le 580{,}000$ satisfy $\Sigma_{X_{\mathbf{1}_{\chi(k)}}(u,\cdot)}(a, b) < 1$, one has $\Sigma_{X_{\ell_k}(u,\cdot)}(a, b) - \Sigma_{X_{p_{\mathrm{phys},k}}(u,\cdot)}(a, b) \le \Psi_k(d_k(u; a, b))$. Moreover, if $u$ satisfies~\eqref{eq:full-interval-bound} and $b - a \ge 100$, then
+  \begin{equation}\label{eq:bridge-surplus}
+    \Psi_k\bigl(d_k(u; a, b)\bigr) \;\le\; d_k(u; a, b) + \frac{0.24}{2000^2} + 0.004\Bigl(\mathcal{E}_{d_k(u)}(a, b) + \Sigma_{X_{\mathcal{E}_{\mathrm{full},k}}(u,\cdot)}(a, b)\Bigr).
+  \end{equation}
+  \item For every even integer $100 \le n \le 580{,}000$,
+  \begin{equation}\label{eq:bridge-window}
+    0.996 \cdot 2000^2\,\beta_n(k) \;\le\; 449 + \mathcal{C}_{\mathrm{br}}(k) + \frac{n}{2}\cdot 2000^2\,m\bigl(\chi(k)\bigr).
+  \end{equation}
+  Across $3130 \le K \le 10000$, $\mathcal{C}_{\mathrm{br}}(k) + 11.095 \cdot 2000^2\,m(\chi(k)) \le 63.91$, and hence $2000^2\,\beta_n(k) \le 516 + 0.503\,n \cdot 2000^2\,m(\chi(k))$.
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+(i) The signed Schur-complement bond-deletion inequality of Section~\ref{sec:determinants-bonds} gives $\Sigma_{X_{\ell_k}}(0, n) - \Sigma_{X_{p_{\mathrm{phys},k}}}(0, n) - \sum_{j=0}^{n-1} w_{\mathrm{odd}}(n, j)\mathbf{1}_{\chi(k)}(S_k^j u) \le \Psi_k(d_k(u; 0, n))$ for $0 < n \le 580{,}000$; evaluating at $S_k^a(u)$ with $n = b - a$ when $\Sigma_{X_{\mathbf{1}_{\chi(k)}}}(a, b) < 1$ drops the penalty. For~\eqref{eq:bridge-surplus} with $b - a \ge 100$, put $d = d_k(u; a, b)$: if $d \ge 1$, Lemma~\ref{lem:shared-cleared-det}(ii) at $n = 2$ gives $\Psi_k(d) \le d + (1554^2 \times 7)^{-1} < d + 0.24 / 2000^2$; if $d < 1$, then $\Psi_k(d) \le d + 0.1$, whereas $\Sigma_{\Delta_{d_k(u)}}(a, b) \ge \Sigma_{X_{\ell_k}(u,\cdot)}(a, b) \ge 87 - 60 - \Sigma_{X_{\mathcal{E}_{\mathrm{full},k}}(u,\cdot)}(a, b)$ gives $\mathcal{E}_{d_k(u)}(a, b) + \Sigma_{X_{\mathcal{E}_{\mathrm{full},k}}(u,\cdot)}(a, b) > 26$ and $0.004 \times 26 = 0.104 > 0.1$.
+
+(ii) Integrating the length-$n$ bond inequality combined with~\eqref{eq:bridge-surplus} over $(\TT^2, m)$ for even $n \in [100, 580{,}000]$ (using $\sum_{j=0}^{n-1} w_{\mathrm{odd}}(n, j) = n^2/2$), dividing by $n$, and multiplying by $2000^2$ yields
+\begin{align*}
+  2000^2\,\beta_n(k) &\;\le\; 2000^2\Bigl(D_1(k) - \int_{\TT^2}\ell_k\dd m\Bigr) + \mathcal{C}_{\mathrm{br}}(k) + \frac{n}{2}\cdot 2000^2\,m\bigl(\chi(k)\bigr) \\
+  &\qquad + \frac{0.24}{n} + 0.004\cdot 2000^2\Bigl(\beta_n(k) + \int_{\TT^2}\mathcal{E}_{\mathrm{full},k}\dd m\Bigr).
+\end{align*}
+Using the refined single-step gap $2000^2(D_1(k) - \int_{\TT^2}\ell_k\dd m) \le \frac{2000^2 \cdot 1.2741}{1550 \cdot 7.3485} < 448$, $0.24/n \le 0.0024$, and $0.004 \times 192.99 < 0.772$ from Theorem~\ref{thm:moderate-return-means}(i), the constant terms sum to less than $449$, proving~\eqref{eq:bridge-window}. On $3130 \le K \le 10000$, summing the two-row bond-fee integral ($\le 27/(1550 K)$), the reciprocal-envelope $R_3(k)$ measure bound ($\le 5.7/(1550 K)$), and the subdivision $R_5(k)$ certificate ($\le 0.4491/(1550 K)$) gives $1550 K(\int_{\TT^2} p_{\mathrm{phys},k}\dd m + 11.095\,m(\chi(k))) \le 27 + 4.095 \times 5.7 + 7 \times 0.4491 = 53.4852$; multiplying by $2000^2 / (1550 \times 3130)$ yields $\mathcal{C}_{\mathrm{br}}(k) + 11.095 \cdot 2000^2\,m(\chi(k)) \le 63.91$, and dividing $449 + 63.91$ and $1/2$ by $0.996$ gives $516$ and $0.503$.
+\end{proof}

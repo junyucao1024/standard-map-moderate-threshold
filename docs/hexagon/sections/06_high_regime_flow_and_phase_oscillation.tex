@@ -1,0 +1,896 @@
+\section{High-Kick Flow Decomposition, Phase-Oscillation Exclusions, and Upper-Ray Closure}\label{sec:high-regime}
+
+\correspondence{This section corresponds to \leanmod{Comparison/\allowbreak High.lean} and the module hierarchies \leanmod{High/},
+\leanmod{Flow/}, \leanmod{Later/}, \leanmod{Pressure/}, \leanmod{Match/}, \leanmod{Expansion/}, \leanmod{Oscillation/}, \leanmod{Slow/}, and
+\leanmod{Comparable/} under \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/}, culminating in \lean{Comparable.\allowbreak
+uniform}, \lean{Expansion.\allowbreak loss}, and \lean{High.\allowbreak control}.}
+
+Throughout this section we work on the closed upper parameter ray
+\begin{equation}\label{eq:high-ray-domain}
+  K \;=\; 2\pi k \;\ge\; 10000, \qquad M \;=\; M(k) \;=\; K + 4 \;\ge\; 10004,
+\end{equation}
+without excising any resonant or near-resonant parameter $k$. On this ray the logarithmic base $\Lambda = \log M$ satisfies $\Lambda > 9.21$, and
+the starting even block length $n_0 = 300{,}000$ treated in Section~\ref{sec:determinants-bonds} satisfies $\beta_{300000}(k) < 3 \times
+10^{-3}$. Our objective is to prove the uniform strict finite-length loss bound
+\[
+  \beta_n(k) \;<\; \frac{1}{250} \;=\; 0.004 \;<\; \frac{11}{1250} \;=\; 0.0088
+  \qquad \text{for all } n \ge 1 \text{ and all } K \ge 10000,
+\]
+by ruling out any minimal first crossing $N \ge 300{,}000$ of the scaled threshold $10^8\,\beta_N(k) \ge 400{,}000$.
+
+The argument couples two analytic channels. First (Subsections~\ref{subsec:high-observables}--\ref{subsec:high-removal-and-coupling}), we
+transport weighted symbolic itineraries across sloped one-dimensional phase graphs to construct stationary integrable interval-debt processes on
+$\TT^2$, and combine them with downward return-segment removal and Chebyshev second-moment coupling of bidirectional failure frequencies. This
+bounds $0.1\,x_N(k)$ at any first crossing $N > 300{,}000$ by an affine function of a cap-independent window score charge $C_N(k)$ plus a
+quadratic function of $x_N(k)$. Second (Subsections~\ref{subsec:pressure-match-expansion}--\ref{subsec:high-closure}), we establish $C_N(k) \le
+6200$ by reducing paired excursion rarity via four-cutoff exponential pressure, Jacobi cone growth-debt matching, and complex Wronskian boundary
+reciprocals to a rescaled interval gap exclusion on patches of length $T_k = \sqrt{M}$, which we prove across all arm-speed ratios by polynomial
+root isolation in the slow-arm regime and signed proxy half-wave telescoping in the comparable-speed regime.
+
+\subsection{High-Ray Observables, Window Score Charge, and Bidirectional Double Failures}\label{subsec:high-observables}
+
+\correspondence{Implemented in \leanmod{Comparison/\allowbreak High.lean} (\lean{High.x}, \lean{High.\allowbreak Crossing},
+\lean{High.\allowbreak Estimates}, \lean{High.\allowbreak crossing\_impossible}), \leanmod{High/\allowbreak Weights.lean} (\lean{High.\allowbreak
+high\_rows}, \lean{High.\allowbreak clip}, \lean{High.\allowbreak weight\_le\_clip}), \leanmod{High/\allowbreak Dates.lean},
+\leanmod{High/\allowbreak Local.lean}, \leanmod{High/\allowbreak Physical.lean} (\lean{High.\allowbreak Debts}, \lean{High.\allowbreak Errors}),
+and \leanmod{High/\allowbreak Observer.lean} (\lean{High.\allowbreak price}, \lean{High.\allowbreak charge}, \lean{High.C},
+\lean{High.\allowbreak doubleFailure}, \lean{High.\allowbreak simultaneous}).}
+
+Let $m$ denote normalized Lebesgue area on $\TT^2 = (\RR/\ZZ)^2$, and let $S_k : \TT^2 \to \TT^2$ be the companion
+shift~\eqref{eq:companion-step}. For $z = (q_0, q_{-1}) \in \TT^2$ and $a, b \in \ZZ$, recall from~\eqref{eq:product-distance} that $d_k(z; a, b)
+= \Lambda^{-1}\log \|T_k(z; a, b)\|_{\opnorm} \ge 0$ is the base-$M$ cocycle distance, with single-step norm $\delta_k(z, i) = d_k(z; i, i+1) \in
+[0, 1]$ and expectation $D_n(k) = \int_{\TT^2} d_k(z; 0, n)\dd m(z)$. Along $S_k^i(z) = (q_i(z), q_{i-1}(z))$, the diagonal potential is $v_k(z,
+i) = V_k(q_i(z)) = 2 + K\cos(2\pi q_i(z))$, and the plain logarithmic potential observable is
+\begin{equation}\label{eq:plain-potential-obs}
+  \ell_k^{\mathrm{obs}}(z, i) \;=\; \ell_k(S_k^i z) \;=\; \frac{\log |v_k(z, i)|}{\Lambda}
+  \;\le\; \delta_k(z, i),
+\end{equation}
+with $\log 0 = 0$. For $\varphi : \ZZ \to \RR$ and $a, b \in \ZZ$, we write $S_\varphi(a, b) = \sum_{i \in [a, b) \cap \ZZ} \varphi(i)$ ($0$ if
+$b \le a$).
+
+\begin{definition}[Scaled loss, clipped row weights, and interval debts]\label{def:high-scaled-loss-and-weights}
+For $K = 2\pi k \ge 10000$ and $n \in \NN$, define the \emph{high-ray scaled per-step loss}
+\begin{equation}\label{eq:high-x-def}
+  x_n(k) \;=\; 10^8\,\beta_n(k),
+\end{equation}
+so $x_n(k) = 10^8\bigl(D_1(k) - D_n(k)/n\bigr)$ for $n \ge 1$. At clipping ratio $5$, define the \emph{clipped physical row weight} $w_k$ and
+\emph{clipping deficit} $\kappa_k$ on $\TT^2 \times \ZZ$ by
+\begin{equation}\label{eq:high-row-weight-and-clip}
+  w_k(z, i) \;=\; \frac{\log \max\bigl(M/5,\; |v_k(z, i)| + 2\bigr)}{\Lambda}, \qquad
+  \kappa_k(z, i) \;=\; \max\Bigl(0,\; \frac{\log(M/5)}{\Lambda} - \ell_k^{\mathrm{obs}}(z, i)\Bigr).
+\end{equation}
+An orbit $z \in \TT^2$ admits \emph{interval debts} $(y, \zeta)$ for $y, \zeta : \ZZ \to [0, \infty)$ if for every integer pair $a \le b$,
+\begin{align}
+  S_{\ell_k^{\mathrm{obs}}(z,\cdot)}(a, b) &\;\ge\; 0.89\,(b - a) - 36 - S_y(a, b), \label{eq:debt-lower}\\
+  S_{\kappa_k(z,\cdot)}(a, b) &\;\le\; 0.028\,(b - a) + 36 + S_\zeta(a, b). \label{eq:debt-upper}
+\end{align}
+\end{definition}
+
+\begin{lemma}[Row-weight floor and clipping comparison]\label{lem:high-row-weight-bounds}
+For every $k \in \RR$ with $K \ge 10000$, one has $9.21 < \Lambda$, $\log(10004) \le 9.22$, and $\Lambda^{-1}\log(M/5) \ge 0.825$. Consequently,
+for all $z \in \TT^2$ and $i \in \ZZ$,
+\begin{equation}\label{eq:row-weight-budget}
+  0.825 \;\le\; w_k(z, i) \;\le\; 1, \qquad
+  \delta_k(z, i) \;\le\; w_k(z, i) \;\le\; \ell_k^{\mathrm{obs}}(z, i) + \kappa_k(z, i) + 0.0002.
+\end{equation}
+Whenever $z$ admits interval debts $(y, \zeta)$, every integer interval $a \le b$ satisfies
+\begin{equation}\label{eq:row-weight-segment-debt}
+  S_{w_k(z,\cdot)}(a, b) \;\le\; S_{\ell_k^{\mathrm{obs}}(z,\cdot)}(a, b) + 0.0282\,(b - a) + 36 + S_\zeta(a, b).
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Applying $\log u \le u - 1$ to $u = (3^9/2)/10000$ and $u = 10004/(3^9/2)$ gives $\Lambda \ge \log 10000 > 9.21$ and $\log 10004 \le 9.22$. From
+$5^3 \le 2^7$ and $(2\cdot 5)^4 = 10000 \le M$, we deduce $3\log 5 \le 7\log 2$ and $4(\log 2 + \log 5) \le \Lambda$, hence $\log 5 \le
+0.175\,\Lambda$ and $\Lambda^{-1}\log(M/5) \ge 0.825$. Since $|v_k(z, i)| + 2 \le M$ and $\|A(v)\|_{\opnorm} \le |v| + 2$, we have $0.825 \le
+w_k(z, i) \le 1$ and $\delta_k(z, i) \le w_k(z, i)$. Setting $u = \max(M/5, |v_k(z, i)|) \ge 2000$ gives $\max(M/5, |v_k(z, i)| + 2) \le u + 2$
+and $\Lambda^{-1}\log((u + 2)/u) \le 0.001/9.21 < 0.0002$; since $\Lambda^{-1}\log u \le \ell_k^{\mathrm{obs}}(z, i) + \kappa_k(z, i)$ in both
+branches of the maximum,~\eqref{eq:row-weight-budget} holds, and summing with~\eqref{eq:debt-upper} yields~\eqref{eq:row-weight-segment-debt}.
+\end{proof}
+
+For half-window lengths $a, b \ge 1$ and $z \in \TT^2$, define the continuous window penalty
+\begin{equation}\label{eq:high-window-price}
+  \Pi_{k,a,b}(z) \;=\; \frac{1}{2}\Biggl(0.46 \sum_{\substack{j \in (-a, b) \\ j \ne 0}} w_k(z, j)
+  + 0.363 \sum_{\substack{j \in (-a, b) \\ j \ne 0}} \delta_k(z, j) + 0.017\,(a + b - 1)\Biggr).
+\end{equation}
+For any finite set $\mathcal{L} \subset \NN_{\ge1} \times \NN_{\ge1}$, let $\mathcal{S}_{k,\mathcal{L}}(z) \ge 0$ denote the best-field excursion score at $z$
+relative to $\{\Pi_{k,a,b}\}_{(a,b) \in \mathcal{L}}$ (Section~\ref{sec:peaks-charts}), namely the positive part of the supremum over $(a, b) \in
+\mathcal{L}$ and all $(a, b, 0)$-admissible fields $u$ at $z$ of $h_k(a, b; u) - \Pi_{k,a,b}(z)$, where $h_k(a, b; u) = -\log_M
+\mathcal{E}_{a,b}(u)$ with the four entries in \eqref{eq:end-size-height}.
+The empty family has score zero.
+
+\begin{definition}[Window score charge and bidirectional double-failure frequency]\label{def:charge-and-double-failure}
+For any finite $\mathcal{L} \subset \NN_{\ge1} \times \NN_{\ge1}$, define the \emph{scaled window score charge}
+\begin{equation}\label{eq:charge-def}
+  \mathcal{C}_k(\mathcal{L}) \;=\; 10^8 \int_{\TT^2} \mathcal{S}_{k,\mathcal{L}}(z)\dd m(z).
+\end{equation}
+Set $\mathcal{W}_3(N) = \{(a, b) \in \NN^2 : a, b \ge 3,\; a + b - 1 \le N\}$, $\mathcal{B}_3(A, B) = \{(a, b) \in \NN^2 : 3 \le a \le A,\; 3 \le
+b \le B\}$, and $C_N(k) = \mathcal{C}_k(\mathcal{W}_3(N))$. Writing $L_k(z; t, s) = \sum_{i = \min(t,s)}^{\max(t,s)-1} w_k(z, i)$, define for $t
+\in \ZZ$, $\varsigma \in \{+1, -1\}$, and $N \in \NN$ the \emph{short-prefix qualification set} and \emph{directional failure set}
+\begin{align}
+  \mathcal{Q}_k(t, \varsigma) &\;=\; \bigcap_{i=1}^{200}
+    \Bigl\{z \in \TT^2 : d_k(z; t, t + \varsigma i) \;\ge\; 0.77\,L_k(z; t, t + \varsigma i)\Bigr\},
+    \label{eq:qualified-def}\\
+  \mathcal{F}_{k,N}(t, \varsigma) &\;=\; \bigcup_{\substack{j \ge 200 \\ j < 8000 \text{ or } 0 \le t + \varsigma j \le N}}
+    \Bigl\{z \in \TT^2 : d_k(z; t, t + \varsigma j) \;\le\; 0.60\,L_k(z; t, t + \varsigma j)\Bigr\}.
+    \label{eq:fails-def}
+\end{align}
+The \emph{bidirectional double-failure event} at date $t$ is
+\begin{equation}\label{eq:double-failure-def}
+  \mathcal{D}_{k,N}(t) \;=\; \bigl(\mathcal{Q}_k(t, +1) \cap \mathcal{F}_{k,N}(t, +1)\bigr)
+  \;\cap\; \bigl(\mathcal{Q}_k(t, -1) \cap \mathcal{F}_{k,N}(t, -1)\bigr).
+\end{equation}
+For $N\ge1$ this gives the occupation count $\nu_{k,N}(z) = \sum_{t=0}^{N-1} \mathbf{1}_{\mathcal{D}_{k,N}(t)}(z)$ and \emph{scaled double-failure frequency}
+\begin{equation}\label{eq:simultaneous-P-def}
+  P_N(k) \;=\; \frac{10^8}{N} \sum_{t=0}^{N-1} m\bigl(\mathcal{D}_{k,N}(t)\bigr)
+  \;=\; \frac{10^8}{N} \int_{\TT^2} \nu_{k,N}(z)\dd m(z).
+\end{equation}
+\end{definition}
+
+In the terminology of Proposition~\ref{prop:first-crossing-reduction}, a \emph{high-ray first crossing} is a $(10^8, 300{,}000, 400{,}000)$-first
+crossing $N$, i.e.\ $N \ge 300{,}000$, $x_N(k) \ge 400{,}000$, and $x_j(k) < 400{,}000$ for all $300{,}000 \le j < N$.
+
+\begin{lemma}[Cap monotonicity and abstract first-crossing exclusion]\label{lem:abstract-high-crossing}
+Let $k \ge 0$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item The sequence $N \mapsto C_N(k)$ is monotone nondecreasing. If $\mathcal{C}_k(\mathcal{B}_3(A, B)) \le 6200$ for all $A, B \ge 3$, then
+  $C_N(k) \le 6200$ for all $N \in \NN$.
+  \item Suppose $x_{300000}(k) < 400{,}000$, $C_N(k) \le 6200$ for infinitely many $N$, and every high-ray first crossing $N$ satisfies
+  \begin{equation}\label{eq:abstract-crossing-hypotheses}
+    P_N(k) \;\le\; \frac{1.04}{10^8}\Bigl(\frac{x_N(k) + 10000}{0.32}\Bigr)^2
+    \qquad\text{and}\qquad
+    0.1\,x_N(k) \;\le\; 13800 + 1.4\,C_N(k) + P_N(k).
+  \end{equation}
+  Then no high-ray first crossing exists, and $\beta_n(k) < 1/250$ for every integer $n \ge 1$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) follows from $\mathcal{W}_3(N_1) \subseteq \mathcal{W}_3(N_2)$ ($N_1 \le N_2$) and $\mathcal{W}_3(N) \subseteq \mathcal{B}_3(\max(3, N),
+\max(3, N))$. For~(ii), monotonicity of $C_\bullet(k)$ gives $C_m(k) \le 6200$ for all $m \in \NN$. At any high-ray first crossing $N$,
+Proposition~\ref{prop:first-crossing-reduction}(ii) (with $Q = 10^8$, $n_0 = 300{,}000$, $b = 400{,}000$) gives $N > 300{,}000$ and $N(x_N(k) -
+400{,}000) \le 2 \times 10^8$, whence $x_N(k) < 400{,}000 + \frac{2000}{3} < 401{,}000$. Then~\eqref{eq:abstract-crossing-hypotheses} yields
+$P_N(k) < \frac{1.04 \times 411^2}{10.24} < 17{,}200$ and $40{,}000 \le 0.1\,x_N(k) < 13{,}800 + 1.4(6200) + 17{,}200 = 39{,}680$, a
+contradiction. Proposition~\ref{prop:first-crossing-reduction}(i) concludes $\beta_n(k) < 1/250$ for all $n \ge 1$.
+\end{proof}
+
+\subsection{Sloped-Graph Transport, Power-Boost Envelopes, and Two-Sided Itinerary Debts}\label{subsec:flow-debts}
+
+\correspondence{Implemented across \leanmod{Flow/\allowbreak Starter.lean}--\leanmod{Flow/\allowbreak Errors.lean}, with key declarations
+\lean{Flow.\allowbreak layers}, \lean{Flow.\allowbreak pull}, \lean{Flow.\allowbreak send\_le}, \lean{Flow.\allowbreak Row.\allowbreak
+Market.\allowbreak sum}, \lean{Flow.\allowbreak marketA}, \lean{Flow.\allowbreak marketB}, \lean{Flow.\allowbreak debts}, and
+\lean{Flow.\allowbreak errors}.}
+
+To establish~\eqref{eq:debt-lower}--\eqref{eq:debt-upper} almost surely on $\TT^2$, lift $S_k$ to $\RR^2$ via $(x, x_{-1}) \mapsto (\phi_k(x) -
+x_{-1}, x)$, where $\phi_k(x) = 2x + k\sin(2\pi x)$ satisfies $\phi_k'(x) = V_k(x)$ and $\phi_k''(x) = -2\pi K\sin(2\pi x)$. Define the high-kick
+potential scale and normalized radius
+\begin{equation}\label{eq:high-scale-and-rad}
+  \sigma_{\mathrm{hi}}(k) \;=\; \frac{M}{10000} \;\ge\; 1, \qquad
+  r_k(x) \;=\; \frac{|V_k(x)|}{\sigma_{\mathrm{hi}}(k)} \;\in\; [0,\, 10000].
+\end{equation}
+
+A \emph{window} $S \subset \RR$ is a bounded open interval $(\alpha, \beta)$ ($\alpha \le \beta$). For $s \ge 0$, $g : \RR \to \RR$ is an
+\emph{$s$-sloped graph on $S$} if $g$ is strictly differentiable on $S$ with $|g'(x)| \le s$ and $g(S)$ is bounded. A Borel map $F : X \to \RR$
+is a \emph{bounded payment} if $0 \le F \le B_F$ for some $B_F \ge 0$. We write $\mathrm{Bound}(t, F, C, R)$ for $F : \RR^2 \to \RR$ if $\int_S
+F(x, g(x))\dd x \le C\,\Leb(S) + R$ holds for every window $S$ and every $t$-sloped graph $g$ on $S$. Given an order-connected set $P \subset (0,
+\infty)$ with $\inf P \ge a > 0$, an antitone measurable profile $G$ with $0 \le G \le B$ on $P$, and scale $\sigma \ge 1$ with $r_{k,\sigma}(x)
+= |V_k(x)|/\sigma$, define the one-step transfer operator
+\begin{equation}\label{eq:flow-send-operator}
+  (\mathcal{T}_{k,\sigma,P,G} F)(x, y) \;=\;
+  \mathbf{1}_P\bigl(r_{k,\sigma}(x)\bigr)\,G\bigl(r_{k,\sigma}(x)\bigr)\,F\bigl(\phi_k(x) - y,\, x\bigr).
+\end{equation}
+
+\begin{lemma}[Sloped-graph pullback, layer integration, and reflected strip bounds]\label{lem:flow-send-le}
+Assume $K \ge 1550$ and $\sigma \ge 1$, and set $\delta_0 = 0.502$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Let $P \subset \RR$ be order-connected with $\inf P \ge a > s \ge 0$ and $0 \le G \le B$ antitone on $P$. If $F : \RR^2 \to \RR$ is a
+  bounded payment satisfying $\mathrm{Bound}(t, F, C, R)$ for some $t \ge (a - s)^{-1}$ and $C, R \ge 0$, then for every window $S \subset \RR$
+  and every $s$-sloped graph $g$ on $S$,
+  \begin{equation}\label{eq:flow-send-le}
+    \begin{aligned}
+      \int_S (\mathcal{T}_{k,\sigma,P,G} F)\bigl(x, g(x)\bigr)\dd x
+      &\;\le\; C \int_S \mathbf{1}_P\bigl(r_{k,\sigma}(x)\bigr)\,G\bigl(r_{k,\sigma}(x)\bigr)
+        \Bigl(1 + \frac{2s}{r_{k,\sigma}(x) - s}\Bigr)\dd x \\
+      &\qquad + \frac{4 B R}{a - s}\bigl(\Leb(S) + \delta_0\bigr),
+    \end{aligned}
+  \end{equation}
+  where $\delta_0$ may be replaced by $0$ when $S = (0, 1)$ and $g$ is constant.
+  \item If $D, J > 0$ satisfy $D\,|\phi_k''(x)|/\sigma \ge 4$ whenever $r_{k,\sigma}(x) \le J$, then for every $[a_0, b_0] \subseteq [0, J]$,
+  every nonnegative $g \in L^1((a_0, b_0])$, and every window $S \subset \RR$,
+  \begin{equation}\label{eq:density-band-estimate}
+    \int_S \mathbf{1}_{(a_0, b_0]}\bigl(r_{k,\sigma}(x)\bigr)\,g\bigl(r_{k,\sigma}(x)\bigr)\dd x
+    \;\le\; \Bigl(D \int_{a_0}^{b_0} g(u)\dd u\Bigr)\bigl(\Leb(S) + \delta_0\bigr),
+  \end{equation}
+  with $\delta_0 = 0$ when $S = (0, 1)$. Moreover, if $f : \RR \to [0, \infty)$ is a $1$-periodic bounded payment satisfying $\int_S f \le
+  C\,\Leb(S) + R$ for all windows $S$, then for all $0 \le L \le J$ and $c \in \RR$,
+  \begin{equation}\label{eq:reflected-strip-bound}
+    \int_0^1 \mathbf{1}_{\{u : r_{k,\sigma}(c - u) \le L\}}(y)\,f(y)\dd y \;\le\; C\,D\,L + 2R.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), let $T \subseteq S$ be a subwindow on which $|V_k|$ is monotone and $r_{k,\sigma}(T) \subseteq P$. Since $\sigma \ge 1$, $|V_k(x)| \ge
+r_{k,\sigma}(x) \ge a > s$ on $T$, so $\psi(x) = \phi_k(x) - g(x)$ satisfies $|\psi'(x)| = |V_k(x) - g'(x)| \ge |V_k(x)| - s \ge a - s > 0$. Thus
+$\psi$ maps any subwindow $U \subseteq T$ diffeomorphically onto a window $\psi(U)$ with $(a - s)^{-1}$-sloped inverse $\psi^{-1}$, and changing
+variables $z = \psi(x)$ gives $\int_U \bigl((|V_k(x)| - s) F(\psi(x), x) - (|V_k(x)| + s) C\bigr)\dd x \le \int_{\psi(U)} (F(z, \psi^{-1}(z)) -
+C)\dd z \le R$. On $T$, the weight $m(x) = G(r_{k,\sigma}(x))/(|V_k(x)| - s)$ is monotone with $0 \le m(x) \le B/(a - s)$, so each superlevel set
+$\{x \in T : m(x) > \lambda\}$ is order-connected with interior $U_\lambda$ of equal measure. Fubini's theorem integrates the $U_\lambda$ bound
+over $\lambda \in (0, B/(a - s))$ to yield $\le BR/(a - s)$, and $\frac{|V_k| + s}{|V_k| - s} \le 1 + \frac{2s}{r_{k,\sigma} - s}$ completes the
+single-branch estimate. Since $V_k$ vanishes at $z_* \in [0.25, 0.251]$, $|V_k|$ is monotone on each quarter-cell $[n, n + z_*]$, $[n + z_*, n +
+1/2]$, $[n + 1/2, n + 1 - z_*]$, $[n + 1 - z_*, n + 1]$, and any window $S$ meets at most $4(\Leb(S) + 0.502)$ quarter-cells (exactly $4$ when $S
+= (0, 1)$), giving~\eqref{eq:flow-send-le}.
+
+For~(ii), $|r_{k,\sigma}'(x)| \ge 4/D$ on each monotone subwindow mapped into $(a_0, b_0]$ bounds each quarter-cell integral by
+$\frac{D}{4}\int_{a_0}^{b_0} g(u)\dd u$, giving~\eqref{eq:density-band-estimate}. For~\eqref{eq:reflected-strip-bound}, substituting $x = c - y$
+via $1$-periodicity gives $\int_0^1 \mathbf{1}_{\{r_{k,\sigma} \le L\}}(x)\,f(c - x)\dd x$; since $V_k$ is monotone on $(0, 1/2)$ and on $(1/2,
+1)$, $\{r_{k,\sigma} \le L\}$ meets each half in one interval of reflected integral $\le C\int \mathbf{1}_{\{r_{k,\sigma} \le L\}} + R$,
+and~\eqref{eq:density-band-estimate} on $(0, 1)$ yields $C D L + 2R$.
+\end{proof}
+
+At $\sigma = \sigma_{\mathrm{hi}}(k)$ and $K \ge 10000$, elementary trigonometry verifies Lemma~\ref{lem:flow-send-le}(ii) with $(D, J) =
+(d_{\mathrm{fine}}, 400) = (0.000064, 400)$ and $(D, J) = (d_{\mathrm{wide}}, 2000) = (0.0000652, 2000)$. Fix $\tau = 0.075$, exponential tilt
+$\gamma = \tau\log 10000 \ge 0.69075$, and the power-boost profiles
+\begin{equation}\label{eq:GA-GB-def}
+  G_A(u) \;=\; 0.92683\,\max\Bigl(1,\, \frac{10000}{u}\Bigr)^{0.075}, \qquad
+  G_B(u) \;=\; 0.980845\,\max\Bigl(1,\, \frac{2000}{u}\Bigr)^{0.075}.
+\end{equation}
+
+\begin{table}[t]
+\centering
+\caption{Certified rational parameters for the three symbolic flow ledgers on $K \ge 10000$: the
+lower potential-debt ledger $A$, the upper clipping-debt ledger $B$, and the four-cutoff
+pressure-count ledger $\Pi$ (Lemma~\ref{lem:pressure-and-match}).}\label{tab:flow-rows}
+\small
+\begin{tabular}{@{}lrrrrrrrrrrr@{}}
+\toprule
+Ledger & $w$ & $j$ & $l$ & $s_H$ & $s_D$ & $s_W$ & $b_0$ & $B_{\max}$ & $q$ & $\omega$ & $e_0$ \\
+\midrule
+Row $A$ & $0.75$ & $9.0$ & $110$ & $0.0093$ & $0.113$ & $1.37$ & $0.926830$ & $1.29986$ & $0.98045$ & $0.05362$ & $1/350$ \\
+Row $B$ & $0.75$ & $9.0$ & $70$  & $0.0146$ & $0.113$ & $1.37$ & $0.980845$ & $1.26124$ & $0.99080$ & $0.00500$ & $1/550$ \\
+Row $\Pi$ & $0.56$ & $10.8$ & $90$ & $0.0170$ & $0.094$ & $1.85$ & $0.971000$ & $1.12839$ & $0.99671$ & $0.01291$ & $0$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{lemma}[Frozen power-boost averages and inductive word credit]\label{lem:flow-market-credit}
+Assume $K \ge 10000$. For Rows~$A$ and~$B$ of Table~\ref{tab:flow-rows}, partition $(w, \infty)$ into $H = (l, \infty)$, $D = (j, l]$, and $W =
+(w, j]$, and set $G_{\mathrm{fr}}(x) = G(\max(l, r_k(x)))$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item Every window $S \subset \RR$ satisfies $\int_S G_{\mathrm{fr}}(x)\dd x \le q\,\Leb(S) + \omega$.
+  \item Let $T : \RR^2 \to [0, \infty)$ be a $\ZZ^2$-periodic bounded payment satisfying $\int_S T(x, g(x))\dd x \le U e_0(\Leb(S) + \delta_0)$
+  for all windows $S$, continuous graphs $g$, and some $U \ge 0$. Define $S_n^{(H)}, S_n^{(D)} : \RR^2 \to [0, \infty)$ by $S_0^{(\sigma)} \equiv
+  0$ and
+  \begin{equation}\label{eq:word-series-recursion}
+    S_{n+1}^{(\sigma)} \;=\; T + \mathcal{T}_H S_n^{(H)} + \mathcal{T}_D S_n^{(D)}
+      + \mathbf{1}_{\{\sigma = H\}}\,\mathcal{T}_W \mathcal{T}_H S_n^{(H)},
+      \qquad \sigma \in \{H, D\},
+  \end{equation}
+  where $\mathcal{T}_P = \mathcal{T}_{k,\sigma_{\mathrm{hi}}(k),P,G}$. Then for all $n \in \NN$, $\sigma \in \{H, D\}$, windows $S$, and
+  $s_\sigma$-sloped graphs $g$ on $S$,
+  \begin{equation}\label{eq:inductive-credit-bound}
+    \int_S S_n^{(\sigma)}\bigl(x, g(x)\bigr)\dd x \;\le\;
+    U\Biggl(\int_S G_{\mathrm{fr}}(x)\dd x + \rho_\sigma\Biggr),
+  \end{equation}
+  with $(\rho_H, \rho_D) = (0.009, 0.0078)$ for Row~$A$ and $(0.0045, 0.0035)$ for Row~$B$. In particular, $\int_0^1 S_n^{(H)}(y, x)\dd y \le U(q
+  + \omega + \rho_H)$, while $L_n(y, x) = T(y, x) + (\mathcal{T}_D S_n^{(D)})(y, x) + \mathbf{1}_{\{r_k(\phi_k(x) - y) \le l\}}(\mathcal{T}_H
+  S_n^{(H)})(y, x)$ satisfies $\int_0^1 L_n(y, x)\dd y \le U\beta_{\mathrm{sec}}$ for a constant $\beta_{\mathrm{sec}}$ independent of $n$ and
+  $x$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i) in Row~$B$, $G_B(\max(70, u)) - b_0$ vanishes for $u \ge 2000$, so exact integration of $u^{-\tau}$ and~\eqref{eq:density-band-estimate}
+at $d_{\mathrm{wide}}$ give $\int_S G_{\mathrm{fr}} \le q_B\,\Leb(S) + \omega_B$. In Row~$A$, Proposition~\ref{prop:one-step-lower} gives
+$\int_0^1 (\log M - \log|V_k(x)|)\dd x \le \log(2M/K) \le 0.694$. Convexity of $v \mapsto e^{\tau v}$ on $[0, \log 5]$ bounds $G_A(u) \le b_0(1 +
+0.08\log(10000/u))$ on $[2000, 10000]$, while~\eqref{eq:density-band-estimate} controls the positive excess on $(0, 2000]$, yielding $\int_0^1
+G_{\mathrm{fr}} \le 0.98045 = q_A$ and $\omega_A = q_A - b_0$ by $1$-periodicity.
+
+For~(ii), induction on $n$ converts~\eqref{eq:inductive-credit-bound} via~(i) and $G_{\mathrm{fr}} \le B_{\max}$ into $\mathrm{Bound}(s_H,
+S_n^{(H)}, Uq, U(\omega + \rho_H))$ and $\mathrm{Bound}(s_\sigma, S_n^{(\sigma)}, U B_{\max}, U\rho_\sigma)$. Applying
+Lemma~\ref{lem:flow-send-le}(i)--(ii) to each operator in~\eqref{eq:word-series-recursion} (since $(l - s_\sigma)^{-1} \le s_H$, $(j -
+s_\sigma)^{-1} \le s_D$, $(w - s_H)^{-1} \le s_W$, $(l - s_W)^{-1} \le s_H$), the pointwise domination $q\mathbf{1}_H G + q G(l)(\mathbf{1}_D +
+\mathbf{1}_W) \le q G_{\mathrm{fr}}$ and slack $(1 - q)b_0\,\Leb(S) \le (1 - q)\int_S G_{\mathrm{fr}}$ absorb all distortion and edge terms,
+closing~\eqref{eq:inductive-credit-bound}. Evaluating on $S = (0, 1)$ and applying~\eqref{eq:reflected-strip-bound} at $c = \phi_k(x)$, $L = l$
+gives the period-one bounds for $S_n^{(H)}$ and $L_n$.
+\end{proof}
+
+\begin{proposition}[Two-sided alarm-itinerary decomposition and stationary interval debts]\label{prop:flow-interval-debts}
+For every $k \in \RR$ with $K \ge 10000$, there exist integrable functions $\bar{y}_k, \bar{\zeta}_k : \TT^2 \to [0, \infty)$ satisfying
+\begin{equation}\label{eq:flow-debt-expectations}
+  10^8 \int_{\TT^2} \bar{y}_k(z)\dd m(z) \;\le\; 450, \qquad
+  10^8 \int_{\TT^2} \bar{\zeta}_k(z)\dd m(z) \;\le\; 435,
+\end{equation}
+such that for $m$-almost every $z \in \TT^2$, the stationary processes $y_k(z, i) = \bar{y}_k(S_k^i z)$ and $\zeta_k(z, i) = \bar{\zeta}_k(S_k^i
+z)$ satisfy~\eqref{eq:debt-lower}--\eqref{eq:debt-upper} for all $a \le b$ in $\ZZ$.
+\end{proposition}
+
+\begin{proof}
+Set $r_k(z, i) = |v_k(z, i)|/\sigma_{\mathrm{hi}}(k)$, which is strictly positive for all $i \in \ZZ$ on an $S_k$-invariant full-measure set
+$\Omega_0 \subseteq \TT^2$. On $\Omega_0$, $\Lambda \ge \log 10000$, $e^{-0.11\gamma} \le 0.92683$, and $e^{-0.028\gamma} \le 0.980845$ yield
+\begin{equation}\label{eq:pointwise-exp-fit}
+  \exp\Bigl(\gamma\bigl(0.89 - \ell_k^{\mathrm{obs}}(z, i)\bigr)\Bigr) \;\le\; G_A\bigl(r_k(z, i)\bigr),
+  \qquad
+  \exp\Bigl(\gamma\bigl(\kappa_k(z, i) - 0.028\bigr)\Bigr) \;\le\; G_B\bigl(r_k(z, i)\bigr).
+\end{equation}
+
+For either ledger $(G, l)$ with $f(i) = 0.89 - \ell_k^{\mathrm{obs}}(z, i)$ or $\kappa_k(z, i) - 0.028$, call $i \in \ZZ$ a \emph{primary alarm}
+if $r_k(z, i) \le 0.75$ and a \emph{secondary alarm} if $r_k(z, i) \in (0.75, 9]$ with $\min(r_k(z, i-1), r_k(z, i+1)) \le l$. Every alarm-free
+interval decomposes into steps in $H$, steps in $D$, and isolated $W$-steps flanked by $H$-steps, so $\exp(\gamma S_f(a_1, b_1))$ is dominated by
+$S_n^{(\sigma)}$ for $n > b_1 - a_1$, while an initial alarm at $a_0$ pairs $\min(n, \sqrt{G(r_k(z, a_0))})$ on $x_{a_0}$ with $S_{n+1}^{(H)}$
+(primary) or $L_n$ (secondary, since $r_k(z, a_0+1) > l$ forces $r_k(z, a_0-1) \le l$). By Lemma~\ref{lem:flow-market-credit}(ii) and monotone
+convergence as $n \to \infty$, the supremum envelopes over all finite words are integrable on $\TT^2$ and finite on an $S_k$- and
+$\mathcal{R}_k$-invariant full-measure set $\Omega_1 \subseteq \Omega_0$, where $\mathcal{R}_k$ is the area-preserving time-reversal involution
+($r_k(\mathcal{R}_k z, i) = r_k(z, -i)$). Reading inter-alarm gaps forward (or via $\mathcal{R}_k$ when a primary alarm precedes a secondary
+alarm), applying $u \le \frac{1}{1.87} e^{\gamma u}$ ($\gamma e > 1.87$), and discounting unmarked ends by $\eta = 4 \times 10^{-6} \ge
+e^{-18\gamma}$ (paying $+18$ per unmarked end, hence $+36$ on alarm-free intervals) gives $S_f(a, b) \le 36 + \sum_{i=a}^{b-1} \mathcal{D}(S_k^i
+z)$ on $\Omega_1$. Integrating $\sqrt{G_A}$ and $\sqrt{G_B}$ on $(0, 0.75]$ and $(0.75, 9]$ via~\eqref{eq:density-band-estimate} at
+$d_{\mathrm{fine}}$ yields~\eqref{eq:flow-debt-expectations}.
+\end{proof}
+
+\subsection{Return-Segment Removal and Second-Moment Coupling of Simultaneous Failures}\label{subsec:high-removal-and-coupling}
+
+\correspondence{Formalized in \leanmod{High/\allowbreak Regular.lean}--\leanmod{High/\allowbreak Comparison.lean} and \leanmod{Motion/\allowbreak
+Coupling.lean}, notably \lean{High.\allowbreak Regular.\allowbreak tally}, \lean{High.\allowbreak Sample.\allowbreak simultaneous\_le},
+\lean{High.\allowbreak Debts.\allowbreak strings}, \lean{High.\allowbreak Span.\allowbreak remove}, \lean{High.\allowbreak Debts.\allowbreak
+remove\_prefix}, \lean{High.\allowbreak Errors.\allowbreak removal}, and \lean{Motion.\allowbreak coupling}.}
+
+Let $\chi(k) \subseteq R_5(k) \subset \TT^2$ be the compact peak sets of Section~\ref{sec:peaks-charts}, with $p_k(z, i) =
+\mathbf{1}_{\chi(k)}(S_k^i z)$, and let $e_k(z, i) = c_{\mathrm{red},k}(S_k^i z) \ge 0$ be the reduced fifth-power tridiagonal fee of
+Section~\ref{sec:determinants-bonds} (Remark~\ref{rem:reduced-fifth-power}). For $K \ge 10000$, Sections~\ref{sec:peaks-charts}
+and~\ref{sec:determinants-bonds} give
+\begin{equation}\label{eq:high-peak-and-reduced-mass}
+  10^8\,m\bigl(\chi(k)\bigr) \;\le\; 10^8\,m\bigl(R_5(k)\bigr) \;\le\; 0.751, \qquad
+  10^8 \int_{\TT^2} c_{\mathrm{red},k}(z)\dd m(z) \;\le\; 318.
+\end{equation}
+On any peak-free interval $a < b \le a + 7999$ ($S_{p_k(z,\cdot)}(a, b) < 1$), Lemma~\ref{lem:shared-cleared-det}(ii)
+and~\eqref{eq:row-weight-segment-debt} yield
+\begin{equation}\label{eq:regular-short-clear}
+  S_{w_k(z,\cdot)}(a, b) \;\le\; d_k(z; a, b) + 0.0282\,(b - a) + 36.1
+  + S_{\zeta_k(z,\cdot)}(a, b) + S_{e_k(z,\cdot)}(a, b).
+\end{equation}
+
+\begin{proposition}[Quadratic coupling bound on simultaneous double failures]\label{prop:high-quadratic-failures}
+For every $k \in \RR$ with $K \ge 10000$ and every integer $N > 300{,}000$,
+\begin{equation}\label{eq:high-simultaneous-bound}
+  P_N(k) \;\le\; \frac{1.04}{10^8}\Bigl(\frac{x_N(k) + 10000}{0.32}\Bigr)^2.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+For $l \ge 200$, set $c(l) = 32 + \lfloor l/1000 \rfloor$ ($c(l) \le 0.161\,l$ for $l \ge 200$ and $c(l) \le 0.005\,l$ for $l \ge 8000$). Call
+$[a, a + l)$ \emph{$0.61$-weak} for $(d, w)$ if $d(a, a + l) - d(a, a + c(l)) \le 0.61\,S_w(a + c(l), a + l)$, and let $\mathcal{A}(d, w; a, j)$
+mean that $[a, a + l)$ is $0.61$-weak for some $l \in [200, \max(7999, j)]$. Denote the monotone nondecreasing marginal frequencies at $a = 0$
+for $(d_k, w_k)$ and its time reversal $(d_k^{\mathrm{rev}}, w_k^{\mathrm{rev}})$ by $\mu_+(j)$ and $\mu_-(j)$. For $0 \le t < N$, shift
+invariance under $S_k^t$ and Theorem~\ref{thm:sec5-coupling} (whose planar Jacobian adjustment mean exceeds $0.974 > 1/1.04$) yield
+\begin{equation}\label{eq:date-coupling-le}
+  m\bigl(\mathcal{D}_{k,N}(t)\bigr) \;\le\; 1.04\,\mu_-(t)\,\mu_+(N - t).
+\end{equation}
+
+Fix an almost-sure orbit $z$ satisfying~\eqref{eq:debt-lower}--\eqref{eq:debt-upper} and write $\mathcal{E}_d(a, b) = S_{\Delta_d}(a, b) - d(a,
+b)$. If $[a, a + l)$ is $0.61$-weak with $l \ge 8000$, combining~\eqref{eq:debt-lower} and~\eqref{eq:row-weight-segment-debt} on $[a + c(l), a +
+l)$ with $c(l) \le 0.005\,l$ gives $0.32\,l \le \mathcal{E}_{d_k(z)}(a, a + l) + S_{y_k(z,\cdot) + 0.61\zeta_k(z,\cdot)}(a, a + l)$. If $200 \le
+l \le 7999$, either $S_{p_k(z,\cdot)}(a, a + l) \ge 1$ or~\eqref{eq:regular-short-clear} with $w_k \ge 0.825$ and $c(l) \le 0.161\,l$ gives $l
+\le S_{\Omega_k(z,\cdot)}(a, a + l)$, where $\Omega_k = 8000\,p_k + \frac{1}{0.06}(\zeta_k + e_k)$. Splitting $F(i) =
+\mathbf{1}_{\mathcal{A}(d_k(z), w_k(z); i, N-i)}$ ($0 \le i < N$) into witnesses with $l \ge 8000$ inside $[0, N)$ and remaining witnesses with
+$l \le 7999$ inside $[0, N + 8000)$, Proposition~\ref{prop:greedy-selection} gives $0.32 \sum_{i=0}^{N-1} F(i) \le \mathcal{E}_{d_k(z)}(0, N) +
+S_{y_k + 0.61\zeta_k}(0, N) + 0.32\,S_{\Omega_k}(0, N + 8000)$. Integrating over $\TT^2$ using $N + 8000 \le 1.027\,N$
+and~\eqref{eq:flow-debt-expectations}--\eqref{eq:high-peak-and-reduced-mass} bounds the scaled overhead rate by $< 6815 \le 10000$, giving $10^8
+\sum_{i=0}^{N-1} \mu_\pm(N - i) \le N(x_N(k) + 10000)/0.32$ in both orientations. By Chebyshev's sum inequality for the nondecreasing sequence
+$\mu_-(t)$ and nonincreasing sequence $\mu_+(N - t)$ together with $\sum_{t=0}^{N-1} \mu_-(t) \le \sum_{t=0}^{N-1} \mu_-(N - t)$,
+\[
+  N \sum_{t=0}^{N-1} m\bigl(\mathcal{D}_{k,N}(t)\bigr) \;\le\;
+  1.04 \Biggl(\sum_{t=0}^{N-1} \mu_-(N - t)\Biggr)\Biggl(\sum_{t=0}^{N-1} \mu_+(N - t)\Biggr),
+\]
+which multiplied by $10^8/N^2$ yields~\eqref{eq:high-simultaneous-bound}.
+\end{proof}
+
+Say that $z \in \TT^2$ suffers a \emph{forward shortfall at $t$} if $d_k(z; t, b) \le 0.60\,S_{w_k(z,\cdot)}(t, b)$ for some $b \ge t + 200$ with
+$b < t + 8000$ or $b \le N$, and a \emph{backward shortfall at $t$} if $d_k(z; a, t) \le 0.60\,S_{w_k(z,\cdot)}(a, t)$ for some $a \le t - 200$
+with $t < a + 8000$ or $0 \le a$. Recall also the return threshold $\Theta_\Lambda(R, j) = 4 + \Lambda^{-1}\log(j/R)$ ($\le 0.005\,j$ at $R =
+900$ for $j \ge 900$, and $\le 4.3 + j/150000$ at $R = 1500$ for $j \ge 1500$) and the arrival window fees $\mathcal{W}_{\Lambda, R}(z, i) =
+\overline{\rho}_{d_k(z)}(i + 1; R, R) + R e^{-4\Lambda}/\Lambda$ and $\mathcal{W}_{\Lambda, R}^{\mathrm{sh}}(z, i) = \varsigma_{d_k(z)}(R, i) +
+2R e^{-4\Lambda}/\Lambda$ of Proposition~\ref{prop:arrival-drift}(i) and Lemma~\ref{lem:shared-cleared-det}(i).
+
+\begin{lemma}[Short-prefix shortfall levy and long-return excursion removal]\label{lem:high-span-remove}
+Assume $K \ge 10000$ and let $z \in \TT^2$ admit interval debts $(y_k(z, \cdot), \zeta_k(z, \cdot))$. Set $q_k = \frac{1}{0.189}(\zeta_k + e_k) +
+200\,p_k$, $\mathcal{B}_k = 0.70\,\mathcal{W}_{\Lambda, 900}^{\mathrm{sh}} + 0.10\,\mathcal{W}_{\Lambda, 1500}$, and $\Gamma_{k,N}(z, i) =
+0.024\,y_k(z, i) + 0.322\,\zeta_k(z, i) + 1.4\,\mathcal{S}_{k,\mathcal{W}_3(N)}(S_k^i z) + 1750\,p_k(z, i)$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item For every $N \in \NN$, there exists $F_{k,N}(z, \cdot) : \ZZ \to [0, \infty)$ satisfying $S_{F_{k,N}(z,\cdot)}(0, N) \le \nu_{k,N}(z) +
+  2\,S_{q_k(z,\cdot)}(-201, N + 200)$ such that whenever $0 < a \le b \le N$, $\delta_{\mathrm{pad}} \ge 0$, and every $i \in [a, b)$ either
+  suffers simultaneous backward and forward shortfalls or has $\delta_{\mathrm{pad}}(i) \ge 1$,
+  \begin{equation}\label{eq:strings-pay}
+    0.70\,(b - a) - 450 \;\le\; S_{F_{k,N}(z,\cdot)}(a, b) + S_{\delta_{\mathrm{pad}}}(a, b).
+  \end{equation}
+  \item Whenever $0 \le a$ and $a + 1500 \le b \le N$ satisfy $d_k(z; a, b) \le D := \Theta_\Lambda(1500, b - a)$,
+  \begin{equation}\label{eq:span-remove-bound}
+    0.10\,\bigl(S_{\delta_k(z,\cdot)}(a, b) + D\bigr) \;\le\;
+    S_{F_{k,N}(z,\cdot)}(a, b) + S_{\mathcal{B}_k(z,\cdot)}(a, b) + S_{\Gamma_{k,N}(z,\cdot)}(a, b).
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), if $a_1 < b_1 \le a_1 + 200$ satisfies $d_k(z; a_1, b_1) < 0.77\,S_{w_k(z,\cdot)}(a_1, b_1)$, then either $S_{p_k(z,\cdot)}(a_1, b_1)
+\ge 1$, or Lemma~\ref{lem:shared-cleared-det}(ii) and Lemma~\ref{lem:high-row-weight-bounds} give $0.189(b_1 - a_1) \le S_{\kappa_k(z,\cdot) +
+e_k(z,\cdot)}(a_1, b_1)$. Thus Proposition~\ref{prop:greedy-selection} and~\eqref{eq:debt-upper} bound the indicator $u_+(i)$ of failed forward
+$0.77$-qualification by $S_{u_+}(a, b) \le 0.15(b - a) + 225 + S_{q_k(z,\cdot)}(a, b + 200)$. Applying Proposition~\ref{prop:delay-surplus} in
+both orientations yields daily duties $p_\pm(i) \ge 0$ with $S_{u_+ + u_-}(a, b) \le 0.30(b - a) + 450 + S_{p_+ + p_-}(a, b)$ and $S_{p_+ +
+p_-}(0, N) \le 2\,S_{q_k(z,\cdot)}(-201, N + 200)$; setting $F_{k,N}(z, i) = \mathbf{1}_{\mathcal{D}_{k,N}(i)}(z) + p_+(i) + p_-(i)$ proves~(i).
+
+For~(ii), set $l = b - a \ge 1500$, $T = 200 + \lfloor l/30000 \rfloor \ge 200$ (so $2D + 4 \le 0.4125\,T$), and choose $e \in [a, b]$ maximizing
+$d_k(z; a, i)$. If $d_k(z; a, e) \le D + 16$, then every $t \in [a + T, b - T]$ satisfies $d_k(z; a, t) \le D + 16$ and $d_k(z; t, b) \le 2D + 16
+< 0.60\,S_{w_k(z,\cdot)}(t, b)$, so~\eqref{eq:strings-pay} on $[a + T, b - T]$ with $\delta_{\mathrm{pad}} \equiv 0$ directly bounds
+$0.10(S_{\delta_k(z,\cdot)}(a, b) + D) \le S_{F_{k,N}(z,\cdot)}(a, b)$. If instead $d_k(z; a, e) > D + 16$, then $a < e < b$, and
+Proposition~\ref{prop:arrival-drift}(ii) ($\rho = 0.60$, $\kappa = 0.50$) forces backward shortfalls on $[e + T, b]$ and forward shortfalls on
+$[a, e - T]$. Padding $F_{k,N}$ by $\delta_{\mathrm{pad}} = \mathbf{1}_{[e-T+1, e+T)}$ (mass $\le 2T - 1$), consecutive non-shortfall dates $v <
+t$ on $[a + 900, e]$ either satisfy $t - v \ge 1350$ (paid by~\eqref{eq:strings-pay} against $0.50(t - v) + 3$ drift) or $t - v < 1350$ (forcing
+$900$-return clearance on $(v, t]$ and payment by $\mathcal{W}_{\Lambda, 900}$ via~\eqref{eq:path-average}). Summing both arms across $e$
+via~\eqref{eq:sharing-bound} gives $0.70(\mathcal{E}_{d_k(z)}(a, e) + \mathcal{E}_{d_k(z)}(e, b)) \le S_{F_{k,N} +
+0.70\mathcal{W}_{\Lambda,900}^{\mathrm{sh}}}(a, b) + 1314 + 1.40\,D + 2T$. Meanwhile, Theorem~\ref{thm:wave-excursion} produces $i_* \in [a, b)$
+with $p_k(z, i_*) = 1$ and an admissible field of window $(p, q) \in \mathcal{W}_3(N)$ yielding $2 d_k(z; a, e) \le 2D + 0.2 +
+2\,S_{\mathcal{S}_{k,\mathcal{W}_3(N)} \circ S_k^\bullet}(a, b) + 0.46\,S_{w_k}(a, b) + 0.363\,S_{\delta_k}(a, b) + 0.017\,l$. Eliminating
+$d_k(z; a, e)$, $d_k(z; e, b) \le d_k(z; a, e) + D$, and $S_{w_k}(a, b)$ against~\eqref{eq:debt-lower} and~\eqref{eq:row-weight-segment-debt}
+yields~\eqref{eq:span-remove-bound}.
+\end{proof}
+
+\begin{proposition}[Return-segment removal and linear loss comparison]\label{prop:high-removal-comparison}
+For every $k \in \RR$ with $K \ge 10000$ and every integer $N > 300{,}000$,
+\begin{equation}\label{eq:high-linear-removal}
+  0.1\,x_N(k) \;\le\; 13800 + 1.4\,C_N(k) + P_N(k).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+At any $t \in [3000, N]$, either $t$ is $(1500, t)$-return-clear---so~\eqref{eq:path-average} bounds $0.10(\mathcal{E}_{d_k(z)}(0, t) -
+\mathcal{E}_{d_k(z)}(0, t-1)) \le 0.10\,\mathcal{W}_{\Lambda, 1500}(z, t-1) \le \mathcal{B}_k(z, t-1)$---or some $a = t - j \in [0, t - 1500]$
+satisfies $d_k(z; a, t) \le \Theta_\Lambda(1500, j)$, where Lemma~\ref{lem:high-span-remove}(ii) bounds $0.10(\mathcal{E}_{d_k(z)}(0, t) -
+\mathcal{E}_{d_k(z)}(0, a))$. Downward induction from $N$ to $3000$ yields $0.10\,\mathcal{E}_{d_k(z)}(0, N) \le 0.10\,\mathcal{E}_{d_k(z)}(0,
+3000) + S_{F_{k,N} + \mathcal{B}_k + \Gamma_{k,N}}(0, N)$ almost surely. On single even blocks $n \in \{1800, 3000\}$, tridiagonal determinant
+averaging with $\Psi_k(d_k(z; 0, n)) \le d_k(z; 0, n) + n/10^8 + 0.00007(\mathcal{E}_{d_k(z)}(0, n) + S_{y_k}(0, n))$ and $10^8(D_1(k) - \int
+\ell_k\dd m) \le 1385$ gives $(1 - 0.00007)x_n(k) \le 1705 + 0.751(n/2)$, so $x_{1800}(k) \le 2390$ and $x_{3000}(k) \le 2840$. Consequently
+$10^8 \EE_m[\mathcal{B}_k] \le 3915$, $10^8 \EE_m[0.024 y_k + 0.322\zeta_k + 1750 p_k] \le 1467$, and $10^8 \EE_m[q_k] \le 4136$. Integrating
+over $\TT^2$ with Lemma~\ref{lem:high-span-remove}(i) and dividing by $N > 300{,}000$ bounds the constant term by $0.10(3000 \times 2840)/300000
++ 2(1 + 401/300000)(4136) + 3915 + 1467 < 13800$, proving~\eqref{eq:high-linear-removal}.
+\end{proof}
+
+\subsection{Pressure-Trade Exclusions, Growth-Debt Matching, and Reciprocal Boundary Reduction}\label{subsec:pressure-match-expansion}
+
+\correspondence{Formalized across \leanmod{Decay/\allowbreak Integral.lean}, \leanmod{Later/}, \leanmod{Pressure/}, \leanmod{Match/}, and
+\leanmod{Expansion/}, with key declarations \lean{Decay.\allowbreak scalar}, \lean{Later.\allowbreak Rare.\allowbreak tests},
+\lean{Pressure.\allowbreak Exclusions.\allowbreak rare}, \lean{Match.\allowbreak Local.\allowbreak exclusions}, \lean{Expansion.\allowbreak
+Arm.\allowbreak summand}, \lean{Expansion.\allowbreak Arm.\allowbreak signed\_approx}, and \lean{Expansion.\allowbreak Exclusion.\allowbreak
+local\_test}.}
+
+By Theorem~\ref{thm:sec5-scalar-bound} and Proposition~\ref{prop:sec5-tail-packages}(ii), proving $\mathcal{C}_k(\mathcal{B}_3(A, B)) \le 6200$
+for all $A, B \ge 3$ reduces to verifying the local two-arm test on each horizontal subcell $[a, b) \subset \RR$ at fixed summit phase $x_* \in
+\RR$, scale index $i \in \NN$ (mesh $\mu_i = M^{-\lambda_i - 1523}$), and $0.563$-record offsets $j, l \ge 1$ satisfying $(b - a)\max(v_j^*,
+v_l^*) \in [0.00074, 0.00075]$, namely constructing an integrable $Y : [a, b) \to [0, 1]$ with $\int_a^b Y \le 0.375(b - a)$ controlling matched
+pairs across $|y - z| \le 2\mu_i$. For $y \in \RR$, write $c_y(m) = V_k(q_m(x_*, y))$ and $c_y^*(m) = V_k(q_m(x_*, \phi_k(x_*) - y))$. Call $y
+\in [a, b)$ a \emph{successful witness} if both $(c_y, j)$ and $(c_y^*, l)$ satisfy the 1512-step smooth-run gates
+\begin{equation}\label{eq:wide-run-conditions}
+  \begin{aligned}
+    &r_k(c, j + m) > g_m \;\; (0 \le m < 11), \qquad r_k(c, j + 11) > 90.0001, \\
+    &r_k(c, j + 1511) > 12, \qquad r_k(c, j + 12 + m) > 0.561 \;\; (0 \le m < 1500), \\
+    &\min\bigl(r_k(c, j+12+m),\, r_k(c, j+13+m)\bigr) \le 12 \\
+    &\qquad\Longrightarrow\; \max\bigl(r_k(c, j+12+m),\, r_k(c, j+13+m)\bigr) > 90.0001,
+  \end{aligned}
+\end{equation}
+($g_m = 6$ for $m < 4$, $g_m = 16$ for $4 \le m < 11$, with the first $9$ post-bridge steps above the shadow cutoffs), and there exist boundary
+values $r_-, r_+ \in \RR$ with $r_- + r_+ = V_k(x_*)$ such that the backward Dirichlet continuants satisfy the tip cone bounds $|L_j(c_y, r_-)|
+\le 2|L_{j-1}(c_y, r_-)|$ and $|L_l(c_y^*, r_+)| \le 2|L_{l-1}(c_y^*, r_+)|$.
+
+\begin{lemma}[Fault separation, four-cutoff pressure trade, and growth-debt pairing]\label{lem:pressure-and-match}
+Let $K \ge 10000$ and $\Lambda = \log M$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Fault separation:} By independence of adjacent normalized depths $(r_k(z, m), r_k(z, m+1))$ on $\TT^2$ and
+  Theorem~\ref{thm:sec5-shadow-carry}, the sum $F$ of two-arm early-gate, 1499-step pair-fault, and step-1500 logarithmic-toll penalties
+  integrates on $[a, b)$ to $\int_a^b F \le 0.281(b - a)$. Since $0.281 + 0.094 = 0.375$, constructing a bounded payment $J$ with $\int_a^b J \le
+  0.094(b - a)$ such that $J(z) \ge 1$ whenever $|y - z| \le 2\mu_i$ for a successful witness $y \in [a, b)$ discharges
+  Proposition~\ref{prop:sec5-tail-packages}\textup{(ii)} via $Y = \min(1, F + J)$.
+  \item \emph{Pressure-shield trade:} Let $\nu_{\mathrm{cut}}(u)$ equal $4, 3, 2, 1, 0$ on $(-\infty, 4]$, $(4, 28]$, $(28, 630]$, $(630, 4450]$,
+  $(4450, \infty)$, and set $\Sigma(c, j) = \sum_{m=0}^{1499} \nu_{\mathrm{cut}}(r_k(c, j+12+m) + 10^{-5})$. Under Row~$\Pi$ of
+  Table~\ref{tab:flow-rows}, exact 1500-step word propagation yields a payment $\mathcal{P}_{\mathrm{tot}}$ with $\int_a^b
+  \mathcal{P}_{\mathrm{tot}} \le 2.114(b - a)$ dominating $\exp(0.075\,\Sigma(c_y, j) - 44.25) + \exp(0.075\,\Sigma(c_y^*, l) - 44.25)$ whenever
+  $|y - z| \le 3\mu_i$. If every successful witness $y \in [a, b)$ admits scales $\{V_n\}$ with $V_0 \le 10^{-3}(b - a)$, $V_n \ge m_{\min} > 0$,
+  and $1.0001\,V_{n+1} \le d_{\mathrm{sp}}\,V_n$ whenever $3(n+1) + \Sigma(c_y, j) + \Sigma(c_y^*, l) < 1468$, each shielding the
+  $3\mu_i$-enlarged success set $E$ on length-$V_n$ intervals to density $\le 0.968 - d_{\mathrm{sp}}$, then $\Leb(E \cap [a, b)) \le 0.094(b -
+  a)$.
+  \item \emph{Jacobi cones and matched speed heights:} Along any successful witness $y \in [a, b)$, $s_m(y) = \partial q_m(x_*, y)/\partial y$
+  satisfies $|s_{m-1}(y)| \le 2|s_m(y)|$ for $j \le m \le j + 1512$ and $|L_{m+1}(c_y, r_-)| \le 2|L_m(c_y, r_-)|$ for $j + 12 \le m \le j +
+  1512$ (and likewise for $c_y^*$). Setting $S_y(h) = \Lambda^{-1}\log|s_{j+h}(y)|$, $\tau_{\mathrm{hi}} = 1 - \Lambda^{-1}\log 2.25 \in [0.91,
+  1]$, and $\tau_{\mathrm{lo}} = 1 - \Lambda^{-1}\log 16 > 0.56$, there exist $f_n, g_n \in \{0, \dots, 1497\}$ defined whenever $3n +
+  \Sigma(c_y, j) + \Sigma(c_y^*, l) < 1468$ such that at $m_u = j + 12 + f_n$ and $m_v = l + 12 + g_n$ (with accumulated potential row sum
+  $\mathcal{W}_y(m_u, r)$):
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item $M|s_{m_u}(y)| \le 2.25\,|s_{m_u+1}(y)|$ and $|s_r(y)| \le \frac{16}{M} M^{-0.56\,\mathcal{W}_y(m_u, r)} |s_{m_u}(y)|$ for all $r <
+    m_u$ (and identically for $c_y^*$ at $m_v$);
+    \item $|S_y(13 + f_n) - S_y^*(13 + g_n)| \le 0.5$, and $C_n = \max(S_y(13+f_n), S_y^*(13+g_n)) \in [\lambda_i + 8, \lambda_i + 1511.002]$
+    satisfies $C_{n+1} - C_n \ge 3\tau_{\mathrm{hi}} - 0.5$, so $V_n = M^{0.5 - C_n}$ obeys $1.0001\,V_{n+1} \le d_{\mathrm{sp}}\,V_n$ with
+    $d_{\mathrm{sp}} = 11.5\,M^{-2.5}$.
+  \end{enumerate}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) sums the shadow-transported fault indicators ($1499 \times 1.03 \times 0.0000448$) and terminal toll (mean $\le 0.01604$ from
+$\int_0^{1801} \mathrm{toll}_k \le 246$) with the $11$ early gates to get $0.1405(b - a)$ per arm. In~(ii), the step majorant $\varrho(u)$ taking
+values $1.31128, 1.2164, 1.12839, 1.04674, 0.971$ dominates $\exp(0.075\,\nu_{\mathrm{cut}}(u) - 0.0295)$ and has window mean $\le
+0.99671\,\Leb(S) + 0.01291$ (since $\{r_k \le 4450\}$ has measure $\le 0.1475$ per half-period and $\{r_k \le 630\}$ has density $\le 0.0411$).
+Lemma~\ref{lem:flow-send-le} bounds each 1500-step word integral by $1.057(b - a)$. On $f_{\mathrm{aud}} = \mathbf{1}_E \max(0, 14 -
+0.144\,\mathcal{P}_{\mathrm{tot}})$, tangent linearization $e^v \ge 11(v - 1.4)$ shows that $3n + \Sigma_- + \Sigma_+ \ge 1468$ forces $e^{0.0324
+n} + 0.144\,\mathcal{P}_{\mathrm{tot}}(z) \ge 14$ and $0.968^n f_{\mathrm{aud}}(z) \le (0.968\,e^{0.0324})^n \le 1$;
+Theorem~\ref{thm:sec5-ordered-cover} then yields $\int_a^b f_{\mathrm{aud}} \le 1.001(b - a)$ and $14\,\Leb(E \cap [a, b)) \le (1.001 + 0.144
+\times 2.114)(b - a) < 14 \times 0.094(b - a)$.
+
+For~(iii), $s_{m+1} = c_y(m) s_m - s_{m-1}$ and the pair separation in~\eqref{eq:wide-run-conditions} propagate $|s_{m-1}| \le 2|s_m|$ forward
+(tightening to $0.012$ after any step $> 90$) and $|L_{m+1}| \le 2|L_m|$ backward. Define $\mu_0 = S_y(0) + \Lambda^{-1}\log 30$, $\mu_{m+1} =
+\max(S_y(m+1), \mu_m + 0.56)$, and call $h \in \{0, \dots, 1497\}$ \emph{useful} ($h \in \mathcal{U}(S_y)$) if $S_y(13+h) - S_y(12+h) \ge
+\tau_{\mathrm{hi}}$ and $w_h^{\mathrm{lag}} := \mu_{11+h} + \tau_{\mathrm{lo}} - S_y(12+h) \le 0$. Each $h \notin \mathcal{U}(S_y)$ either drops
+$\lceil w_h^{\mathrm{lag}}/(\tau_{\mathrm{hi}} - 0.56) \rceil_+$ by $\ge 1$ or is paid by $\nu_{\mathrm{cut}}$ across the four cutoffs spaced by
+$\tau_{\mathrm{hi}} - 0.56 \ge 0.35$; from $w_0^{\mathrm{lag}} \le 4.2 \le 12 \times 0.35$, summing gives $\#\mathcal{U}(S_y) + \Sigma(c_y, j)
+\ge 1486$. Pairing useful aim levels $S_y(13+h) - 0.5$ across crossings of the monotone target sequence of $S_y^*$ loses at most $6$ initial
+steps and $1498 - \#\mathcal{U}(S_y^*) \le 12 + \Sigma(c_y^*, l)$ middle steps, leaving $\ge 1468 - (\Sigma_- + \Sigma_+)$ pairs within height
+$0.5$; striding by $3$ yields (a)--(b).
+\end{proof}
+
+Rescale around a reference witness $y_0$ by $B = M^{C_n}$ and set $T_k = \sqrt{M} \ge 100$. An \emph{arm} $u$ at scale $B$ consists of summit
+phase $x_*$, base point $y_u \in \{y_0, \phi_k(x_*) - y_0\}$, index $m_u$, sign $\varsigma_u \in \{\pm 1\}$, base speed $V_u = |s_{m_u+1}(y_u)|
+\in [T_k^{-1} B, B]$ satisfying Lemma~\ref{lem:pressure-and-match}(iii)(a), and normalized speed $\rho_u = V_u/B \in [T_k^{-1}, 1]$. Putting
+$\eta_u = \sgn(s_{m_u+1}(y_u))$, $\varepsilon_u = \varsigma_u\eta_u$, and $y_u(t) = y_u + \varsigma_u t/B$, define
+\begin{equation}\label{eq:arm-phase-rate-wave}
+  \theta_u(t) \;=\; \varepsilon_u\,q_{m_u+1}\bigl(x_*, y_u(t)\bigr), \qquad
+  \omega_u(t) \;=\; \theta_u'(t) \;=\; \frac{\eta_u\,s_{m_u+1}(y_u(t))}{B}, \qquad
+  W_u(t) \;=\; \cos\bigl(2\pi \theta_u(t)\bigr),
+\end{equation}
+$\theta_u^{\mathrm{prev}}(t) = \varepsilon_u q_{m_u}(x_*, y_u(t))$, and $V_u^{\mathrm{fut}}(t) = V_k(\phi_k(\theta_u(t)) -
+\theta_u^{\mathrm{prev}}(t))$. With Dirichlet root $\mathfrak{r}_m(y) = -L_m(c_y, 0)/s_m(y)$ and scaled boundary $\mathcal{B}_u(t) = K B^2
+\mathfrak{r}_{m_u+1}(y_u(t))$, define for two arms $(u, v)$ and $a \in \RR$:
+\begin{align}
+  \mathcal{R}_{u,v,a}(t) &\;=\; K B^2 a - \mathcal{B}_u(t) - \mathcal{B}_v(t), &
+  \mathcal{S}_{u,v}(t) &\;=\; \frac{8/K}{\omega_u(t)\,\omega_v(t)}, \label{eq:residual-and-shift}\\
+  \mathcal{T}_u(t, d) &\;=\; \omega_u(t)^2 \Bigl(W_u(t) + \frac{2 + d}{K}\Bigr). && \label{eq:terminal-term}
+\end{align}
+Write $\mathcal{P}_k(x_0) = [x_0 - T_k/2, x_0 + T_k/2]$, and call $x_0$ \emph{centered} if $|x_0| \le 0.501\,T_k$ (so $|t| \le 1.001\,T_k$ on
+$\mathcal{P}_k(x_0)$).
+
+\begin{proposition}[Complex Wronskian reciprocal formula, Chebyshev approximation, and gap pullback]\label{prop:expansion-reciprocal-and-chebyshev}
+Let $K \ge 10000$, $B > 0$, and let $(u, v)$ be two arms at scale $B$ with $\max(\rho_u, \rho_v) = 1$ and $|x_0| \le 0.501\,T_k$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Kinematics and reciprocal matching:} For all $s, t \in [-1.001\,T_k, 1.001\,T_k]$, $\omega_u(0) = \rho_u$, $|\omega_u(t) - \rho_u|
+  \le 34.2\,\rho_u^2 |t|/M \le 0.343\,\rho_u^2$, $\omega_u(t) \in [0.65\,\rho_u, 1.35\,\rho_u]$, $|\omega_u(t) - \omega_u(s)| \le 34\,\rho_u^2 |t
+  - s|/M$, and $|(\theta_u^{\mathrm{prev}})'(t)| \le 0.001\,\omega_u(t)$. At every $s = B(z - y_0) \in [-1.001\,T_k, 1.001\,T_k]$ coming from a
+  successful witness $z$ with $a = V_k(x_*)$, there exist $d_u, d_v \in \RR$ with $\mathcal{T}_u(s, d_u) \ne 0$, $\mathcal{T}_v(s, d_v) \ne 0$,
+  and
+  \begin{equation}\label{eq:reciprocal-hit-identity}
+    \mathcal{R}_{u,v,a}(s) \;=\; \frac{1}{\mathcal{T}_u(s, d_u)} + \frac{1}{\mathcal{T}_v(s, d_v)},
+  \end{equation}
+  where $|d_u| \le 2.001$, and $|d_u| \le 0.001 + \alpha^{-1}$ whenever $|V_u^{\mathrm{fut}}(s)| \ge 2 + \alpha$ ($\alpha > 0$), and likewise for
+  $(v, d_v)$. Any $s$ admitting such $(d_u, d_v)$ is called a \emph{matched hit} for $(u, v, a)$.
+  \item \emph{Dimension-free polynomial approximations:} Independent of $m_u, m_v$, there exist $P_\omega, P_{\mathrm{res}}, P_{\mathrm{sgn}} \in
+  \RR[X]$ of degrees $\le 5$, $\le 17$, $\le 17$ such that for every $t \in \mathcal{P}_k(x_0)$,
+  \begin{gather}
+    \bigl|P_\omega(t) - \omega_u(t)\bigr| \;\le\; \frac{0.003\,\rho_u}{M\,T_k}, \label{eq:rate-poly-approx}\\
+    \bigl|P_{\mathrm{res}}(t) - \mathcal{R}_{u,v,a}(t)\bigr| \;\le\; \frac{0.006246}{M}, \qquad
+    \Bigl|P_{\mathrm{sgn}}(t) - \bigl(\mathcal{R}_{u,v,a}(t) + \mathcal{S}_{u,v}(t)\bigr)\Bigr|
+      \;\le\; \frac{0.006486}{M}. \label{eq:residual-poly-approx}
+  \end{gather}
+  \item \emph{Gap-to-charge pullback:} If for every pair of arms $(u, v)$ at scale $B$ with $\rho_u = 1$, every $a \in \RR$, and every centered
+  $x_0$, there exists a Borel set $G \subseteq \mathcal{P}_k(x_0)$ satisfying
+  \begin{equation}\label{eq:rescaled-gap-condition}
+    \Leb(G) \;\ge\; 0.0321\,T_k \qquad \text{and} \qquad |t - s| \;>\; \frac{12}{M^2}
+  \end{equation}
+  for all $t \in G$ and all matched hits $s \in \mathcal{P}_k(x_0)$, then $\mathcal{C}_k(\mathcal{B}_3(A, B)) \le 6200$ for all $A, B \ge 3$, and
+  $C_N(k) \le 6200$ for all $N \in \NN$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Extend the orbit and Jacobi recurrence holomorphically to $z \in \CC$ via $y_u(z) = y_u + \varsigma_u z/B$. With $\Pi_r =
+M^{\mathcal{W}_{y_u}(m_u, r)}$ and radius factors $R_r = M^{0.12\,\mathcal{W}_{y_u}(m_u, r)} \ge 1$, Lemma~\ref{lem:pressure-and-match}(iii)(a)
+propagates complex Jacobi errors across the disks $|s_{m_u}(y_u)|\,|z|/B \le \frac{M}{14000} R_r$, giving $|s_{m_u}(z) - s_{m_u}(0)| \le 0.3072
+|s_{m_u}(y_u)|^2 |z|/B$ on $|s_{m_u}(y_u)|\,|z|/B \le 0.68$. One further step yields $|\omega_u(z) - \rho_u| \le 34.2\,\rho_u^2 |z|/M$ on
+$\rho_u|z| \le 0.01001\,M$, $|s_{m_u}(z)| \ge 0.982|s_{m_u}(y_u)|$ and $|\omega_u(z)| \ge 0.08\,\rho_u$ on $\rho_u|z| \le 0.025\,M$, and
+$|\omega_u(z)| \le 3600\,\rho_u$ on $\rho_u|z| \le 0.30\,M$, implying the kinematic bounds in~(i). At a real hit $s = B(z - y_0)$, the Wronskian
+$s_n L_{n-1}(r_u) - s_{n-1} L_n(r_u) = 1$ at $n = m_u + 1$ with $L_{n-1} = c(n)L_n - L_{n+1}$ and $L_n(r_u) = (r_u - \mathfrak{r}_n)s_n$ gives
+$(c(n) + d_u) s_n^2 (r_u - \mathfrak{r}_n) = 1$, where $d_u = -L_{n+1}(r_u)/L_n(r_u) - s_{n-1}/s_n$. Multiplying by $K B^2$ and summing over $u,
+v$ with $r_u + r_v = a$ proves~\eqref{eq:reciprocal-hit-identity}, while $|L_{n+1}/L_n| \le 2$ (tightened to $\alpha^{-1}$ when $|c(n+1)| \ge 2 +
+\alpha$) bounds $|d_u|$.
+
+For~(ii), if $F$ is holomorphic with $|F| \le M_F$ on $|z - x_0| \le R$ ($R > w := T_k/2$), reducing Taylor powers via the Chebyshev recurrence
+$2\xi T_i = T_{|i-1|} + T_{i+1}$ produces for any $A \ge 1$ with $\frac{w}{R}(A + A^{-1}) \le 2$ and $d \ge 1$ a degree-$\le (d - 1)$ real
+polynomial within $\frac{M_F}{1 - w/R}\frac{2.01}{A^d}$ of $\operatorname{Re} F$ on $\mathcal{P}_k(x_0)$. Taking $(d, R, A) = (6,
+0.294\,M/\rho_u, 1.17\,T_k/\rho_u)$ on $\omega_u$ gives~\eqref{eq:rate-poly-approx}. Next, the Wronskian step $\mathfrak{r}_{m_u+1} =
+\mathfrak{r}_{m_u} + (s_{m_u+1} s_{m_u})^{-1}$ splits $\mathcal{B}_u(t)$ into $K B^2 \mathfrak{r}_{m_u}(y_u(t))$ plus $\operatorname{Re}\frac{K
+B^2}{s_{m_u+1} s_{m_u}}(y_u(t))$ (approximated to $0.00312/M$ at degree $17$ via $R = 0.0199\,M/\rho_u$, $A = 0.078\,T_k/\rho_u$). Splicing the
+potential tape one index $r < m_u$ at a time telescopes $\mathfrak{r}_{m_u}(y) - \mathfrak{r}_{m_u}(y_u) = \sum_{r=0}^{m_u-1} \Delta_r(y)$; since
+$\Delta_r$ is bounded by $0.014\,M(\Pi_r/|s_{m_u}(y_u)|)^2$ on radius $\frac{M R_r}{14000 |s_{m_u}(y_u)|}$ with $\Pi_r^2 \le R_r^{17}$ and
+$\sum_{r=0}^{m_u-1} R_r^{-1} \le 1.7$, summing degree-$17$ Taylor truncations of $\Delta_r$ approximates $K B^2 \mathfrak{r}_{m_u}$ within $3
+\times 10^{-6}/M$. Combining both arms and the degree-$17$ approximant of $\mathcal{S}_{u,v}$ (error $0.00024/M$)
+gives~\eqref{eq:residual-poly-approx}.
+
+For~(iii), on $[s_0, s_0 + V_n)$ with $y_0 \in [s_0 - 3\mu_i, s_0 + V_n + 3\mu_i]$, $x_0 = B(s_0 - y_0) + T_k/2$ satisfies $|x_0| \le 0.501\,T_k$
+because $B V_n = T_k$ and $B(3\mu_i) \le 0.5/M^2$, while $B(d_{\mathrm{sp}} V_n + 3\mu_i) \le (11.5 + 0.5)/M^2 = 12/M^2$. Adjoining the two
+width-$12/M^2$ endpoint collars of $\mathcal{P}_k(x_0)$ to $\mathcal{P}_k(x_0) \setminus G$ gives a set $S$ of measure $\le 0.96791\,T_k \le
+(0.968 - d_{\mathrm{sp}})T_k$ whose pullback $\mathbf{1}_S(B(t - y_0))$ discharges Lemma~\ref{lem:pressure-and-match},
+Theorem~\ref{thm:sec5-scalar-bound}, and Lemma~\ref{lem:abstract-high-crossing}(i).
+\end{proof}
+
+\subsection{Phase-Oscillation Curve Calculus and Slow-Arm Root Isolation}\label{subsec:oscillation-and-slow}
+
+\correspondence{Formalized in \leanmod{Oscillation/\allowbreak Basic.lean}--\leanmod{Oscillation/\allowbreak Average.lean} and
+\leanmod{Slow/\allowbreak Polynomial.lean}--\leanmod{Slow/\allowbreak Gap.lean}, notably \lean{Oscillation.\allowbreak Curve},
+\lean{Oscillation.\allowbreak exceptional\_cost}, \lean{Oscillation.\allowbreak fast\_average}, \lean{Slow.\allowbreak detector}, and
+\lean{Slow.\allowbreak exclusion}.}
+
+To prove~\eqref{eq:rescaled-gap-condition}, define the separation margin $\delta_{\mathrm{mar}}(k) = 12.01/M^2 > 12/M^2$ and the closed hit-free
+set
+\begin{equation}\label{eq:margin-and-free-set}
+  \mathcal{F}_{u,v,a,x_0} \;=\;
+  \Bigl\{t \in \RR : |t - y| \ge \delta_{\mathrm{mar}}(k)
+    \text{ for every matched hit } y \in \mathcal{P}_k(x_0)\Bigr\}.
+\end{equation}
+Writing $\Leb_{s,t}(S) = \Leb((s, t) \cap S)$, it suffices to find $(s, t) \subseteq \mathcal{P}_k(x_0)$ with
+$\Leb_{s,t}(\mathcal{F}_{u,v,a,x_0}) \ge 0.0321\,T_k$. For an arm $w$, $r > 0$, and $b \ge 0$, define the narrow wave band and two-step
+exceptional set
+\begin{equation}\label{eq:narrow-and-exceptional-sets}
+  \mathcal{N}_w(r) \;=\; \bigl\{z \in \RR : |W_w(z)| \le r\bigr\}, \qquad
+  \mathcal{E}_w(b) \;=\; \Bigl\{z \in \RR : \bigl|V_k(\theta_w(z))\bigr| \ge 100
+    \;\text{ and }\; \bigl|V_w^{\mathrm{fut}}(z)\bigr| \le b\Bigr\}.
+\end{equation}
+
+\begin{lemma}[Phase-curve pullbacks, two-step graph transport, and midpoint reflection]\label{lem:oscillation-calculus}
+Let $K \ge 10000$, let $w$ be an arm at scale $B$, and let $|x_0| \le 0.501\,T_k$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Enlargement stability:} For $z, y \in \mathcal{P}_k(x_0)$ with $|z - y| \le \delta_{\mathrm{mar}}(k)$, $|W_w(z) - W_w(y)| \le
+  8.5\,\rho_w\,\delta_{\mathrm{mar}}(k) \le 2 \times 10^{-6}$ and $|V_w^{\mathrm{fut}}(z) - V_w^{\mathrm{fut}}(y)| \le 102\,\rho_w$.
+  \item \emph{Monotone phase-curve pullbacks:} Let $[s, t] \subseteq \mathcal{P}_k(x_0)$ satisfy $0 < \alpha \le \omega_w(z) \le A$ on $(s, t)$.
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item If $c\cos(2\pi\theta_w(z)) > 0$ for all $z \in (s, t) \setminus S$, then $\frac{1}{2}(\theta_w(t) - \theta_w(s)) \le A\,\Leb_{s,t}(S) +
+    0.25$.
+    \item For $0 < r \le 0.18$, $\alpha\,\Leb_{s,t}(\mathcal{N}_w(r)) \le (\theta_w(t) - \theta_w(s) + 0.5)\,(0.648\,r)$.
+    \item For $0 \le b \le 400$, $\alpha\,\Leb_{s,t}(\mathcal{E}_w(b)) \le 0.000064\,b\,\bigl(1.022(\theta_w(t) - \theta_w(s)) + 0.011\bigr)$.
+  \end{enumerate}
+  \item \emph{Midpoint-reflection mean speed:} Across $[s_0, t_0] = [x_0 - T_k/2, x_0 + T_k/2]$, $\Delta\theta_w = \theta_w(t_0) - \theta_w(s_0)$
+  satisfies
+  \begin{equation}\label{eq:midpoint-avg-rate}
+    (1 - 0.172\,\rho_w)\,\rho_w T_k \;\le\; \Delta\theta_w \;\le\; (1 + 0.172\,\rho_w)\,\rho_w T_k.
+  \end{equation}
+  In particular, if $\rho_w = 1$, either $\sup_{(s_0, t_0)} \omega_w \le 1.25$ with $\Delta\theta_w \ge 0.828\,T_k$, or $\sup_{(s_0, t_0)}
+  \omega_w \le 1.35$ with $\Delta\theta_w \ge 0.91\,T_k$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(i) follows from $\omega_w \le 1.35\,\rho_w$, $|(\phi_k(\theta_w) - \theta_w^{\mathrm{prev}})'| \le 1.35\,M\rho_w$, and $|V_k'| \le 2\pi M$.
+For~(ii), $\theta_w$ maps $(s, t)$ diffeomorphically onto $I_\theta = (\theta_w(s), \theta_w(t))$ with Jacobian $\omega_w$. In~(a) and~(b),
+pulling back $\{\theta : c\cos(2\pi\theta) > 0\}$ (at most one half-unit arc per period, measure $\le \frac{1}{2}|I_\theta| + 0.25$) and
+$\{\theta : |\cos(2\pi\theta)| \le r\}$ (measure $\le 0.324 r$ on each of $\le 2|I_\theta| + 1$ half-periods since $\sin(1.01 r) > r$) gives the
+claims. In~(c), $g = \theta_w^{\mathrm{prev}} \circ \theta_w^{-1}$ is a $0.001$-sloped graph on $I_\theta$ by
+Proposition~\ref{prop:expansion-reciprocal-and-chebyshev}(i), so changing variables $\theta = \theta_w(z)$ bounds
+$\alpha\,\Leb_{s,t}(\mathcal{E}_w(b))$ by $\int_{I_\theta} (\mathcal{T}_{k,1,[100,\infty),1} \mathbf{1}_{\{r_k \le b\}})(\theta,
+g(\theta))\dd\theta$, which Lemma~\ref{lem:flow-send-le}(i)--(ii) at $d_{\mathrm{fine}} = 0.000064$ bounds by $0.000064\,b\,(1.022|I_\theta| +
+0.011)$. For~(iii), reflecting $z$ to $2x_0 - z \in \mathcal{P}_k(x_0)$ gives $|z| + |2x_0 - z| \le 1.002\,T_k \le 0.01002\,M$, hence
+$|\omega_w(z) + \omega_w(2x_0 - z) - 2\rho_w| \le 0.343\,\rho_w^2$, integrating to~\eqref{eq:midpoint-avg-rate}; when $\rho_w = 1$ and $\sup
+\omega_w > 1.25$, $\operatorname{osc}\omega_w \le 34\,T_k/M \le 0.34$ forces $\omega_w > 0.91$ everywhere.
+\end{proof}
+
+\begin{proposition}[Slow-arm polynomial root isolation and gap exclusion]\label{prop:slow-arm-exclusion}
+Let $K \ge 10000$, let $(u, v)$ be two arms at scale $B$ with $\rho_u = 1$ and $\rho_v \le 1/8$, let $a \in \RR$, and let $|x_0| \le 0.501\,T_k$.
+Then on $[s_0, t_0] = [x_0 - T_k/2, x_0 + T_k/2]$,
+\begin{equation}\label{eq:slow-gap-result}
+  \Leb_{s_0, t_0}\bigl(\mathcal{F}_{u,v,a,x_0}\bigr) \;\ge\; 0.0321\,T_k.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Let $J_v = \rho_v T_k \in [1, 0.125\,T_k]$. On $|z - x_0| \le 0.92\,T_k$, $\rho_v \le 0.125$ gives $|\omega_v(z)| \le 1.061\,\rho_v$ and
+$|\operatorname{Im}\theta_v(z)| \le 1.061\,\rho_v(0.92\,T_k)$, so $\mathcal{M}_v(t) = (\omega_v(t)/\rho_v)^2(W_v(t) + 2/K)$ extends
+holomorphically to $|z - x_0| \le 0.92\,T_k$ with modulus $\le 1.13\exp(6.14\,J_v)$. Chebyshev approximation with ellipse parameter $A = 3.375$
+($\log A \ge 1.21$) and $d = \lceil 5.1\,J_v + 15 + 0.02(T_k - 100) \rceil_+$ yields $Q_v \in \RR[X]$ of degree $D_v \le d - 1$ satisfying
+$|Q_v(t) - \mathcal{M}_v(t)| \le 0.001/M$ on $\mathcal{P}_k(x_0)$.
+
+Set $P_{\mathrm{det}} = P_{\mathrm{res}}\,Q_v - \rho_v^{-2}$ of degree $N_{\mathrm{det}} \le 17 + D_v \le 5.1\,J_v + 30 + 0.02\,T_k \le T_k$, and
+remove $\mathcal{X}_{\mathrm{slow}} = \mathcal{N}_u(0.001) \cup \mathcal{N}_v(0.18/J_v) \cup \mathcal{E}_v(155)$. For $t \in \mathcal{P}_k(x_0)
+\setminus (\mathcal{F}_{u,v,a,x_0} \cup \mathcal{X}_{\mathrm{slow}})$, choose a matched hit $y \in \mathcal{P}_k(x_0)$ with $|t - y| \le
+\delta_{\mathrm{mar}}(k)$. From $|W_v(t)| \ge 0.18/J_v$ and $t \notin \mathcal{E}_v(155)$ we get $|V_v^{\mathrm{fut}}(t)| > 155$, so
+$|V_v^{\mathrm{fut}}(y)| > 2 + 138$ and $|d_v| < 0.0083$; then $|1/\mathcal{T}_v(y, d_v) - \rho_v^{-2}/Q_v(y)| \le \frac{0.0102\,M}{0.0256\,K}
+\le 0.41$ with $Q_v(y)\,W_v(t) > 0$. Meanwhile $|W_u(t)| \ge 0.001$ forces $|1/\mathcal{T}_u(y, d_u)| \ge 0.54$ with $\mathcal{T}_u(y,
+d_u)\,W_u(t) > 0$. Since $0.54 > 0.41 + 0.001$, subtracting $\rho_v^{-2}/Q_v(y)$ from $P_{\mathrm{res}}(y)$ preserves the sign of $W_u(t)$,
+giving $P_{\mathrm{det}}(y)\,W_u(t)\,W_v(t) > 0$, and outside the width-$\delta_{\mathrm{mar}}(k)$ collar $\mathcal{K}_{\mathrm{det}}$ around the
+real roots of $P_{\mathrm{det}}$ we obtain $(P_{\mathrm{det}}(t)\,W_v(t))\,W_u(t) > 0$.
+
+Cutting $(s_0, t_0)$ at the real roots of $P_{\mathrm{det}}$ and zeros of $W_v$ (at most $N_{\mathrm{det}} + 2\Delta\theta_v + 1$ points, with
+$\Delta\theta_v \le 1.022\,J_v$) and summing Lemma~\ref{lem:oscillation-calculus}(ii)(a) over components with $S = \mathcal{F}_{u,v,a,x_0} \cup
+\mathcal{X}_{\mathrm{slow}} \cup \mathcal{K}_{\mathrm{det}}$ gives $\frac{1}{2}\Delta\theta_u \le A\,\Leb_{s_0,t_0}(S) + 0.25(N_{\mathrm{det}} +
+2\Delta\theta_v + 2)$. Lemma~\ref{lem:oscillation-calculus}(ii)(b)--(c) bounds $\Leb_{s_0,t_0}(\mathcal{X}_{\mathrm{slow}} \cup
+\mathcal{K}_{\mathrm{det}}) \le 0.014\,T_k + 0.19\,T_k/J_v$, and linearizing $T_k/J_v \le T_k - 8 J_v + 8$ on $1 \le J_v \le T_k/8$ across both
+branches of Lemma~\ref{lem:oscillation-calculus}(iii) for $T_k \ge 100$ yields~\eqref{eq:slow-gap-result}.
+\end{proof}
+
+\subsection{Comparable-Speed Proxy Balance and Half-Wave Telescoping}\label{subsec:comparable}
+
+\correspondence{Formalized in \leanmod{Comparable/\allowbreak Roots.lean}--\leanmod{Comparable/\allowbreak Gap.lean}
+(\lean{Comparable.\allowbreak Balance}, \lean{Comparable.\allowbreak normalized}, \lean{Comparable.\allowbreak Tested.\allowbreak alternative},
+\lean{Comparable.\allowbreak Bill.\allowbreak total}, \lean{Compar\allowbreak able.\allowbreak exclusion}, and \lean{Comparable.\allowbreak uniform}).}
+
+When $\min(\rho_u, \rho_v) \ge 1/8$, relabel $(u, v)$ by symmetry so that $\rho_v = 1$ and $1/8 \le \rho_u \le 1$. Let $\widetilde{\omega}_u,
+\widetilde{\omega}_v \in \RR[X]$ be degree-$\le 5$ approximants to $\omega_u, \omega_v$ satisfying~\eqref{eq:rate-poly-approx} on
+$\mathcal{P}_k(x_0)$, with integrated proxy phases $\widetilde{\theta}_w(t) = \theta_w(x_0) + \int_{x_0}^t \widetilde{\omega}_w(z)\dd z$. Put
+$\varepsilon_k = 2/K \le 0.0002$; then $|\widetilde{\theta}_w(t) - \theta_w(t)| \le 0.00075\,\varepsilon_k$, $\widetilde{\omega}_w(t) \in
+[0.655\,\rho_w, 1.345\,\rho_w]$, and $|\widetilde{\omega}_w(t) - \widetilde{\omega}_w(s)| \le 0.0034\,\rho_w^2 |t - s| + 6 \times 10^{-9}\rho_w$
+on $\mathcal{P}_k(x_0)$. Let $P = P_{\mathrm{sgn}} \in \RR[X]$ ($\deg P \le 17$) satisfy~\eqref{eq:residual-poly-approx}.
+
+\begin{lemma}[Shifted two-wave balance at a wrong-sign hit]\label{lem:comparable-balance}
+Let $t, y \in \mathcal{P}_k(x_0)$ satisfy $|t - y| \le \delta_{\mathrm{mar}}(k)$ with $\widetilde{\omega}_u(t) \le \widetilde{\omega}_v(t)$, and
+set $r = \widetilde{\omega}_u(t)/\widetilde{\omega}_v(t) \in (0, 1]$. Suppose $y$ is a matched hit for $(u, v, a)$ with $c\,P(y) \le 0$ for some
+$c \in \{+1, -1\}$, and set $p = c\cos(2\pi\widetilde{\theta}_u(t))$ and $q = -c\cos(2\pi\widetilde{\theta}_v(t))$. If $p \ge 0.03$, then:
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item \emph{Coarse cosine band:} $-0.0005 \le q \le r^2 p + 0.0019$.
+  \item \emph{Strict sensitivity:} If $t \notin \mathcal{E}_u(113) \cup \mathcal{E}_v(113)$, and either \textup{(}$c = +1$ and $p \ge
+  0.742$\textup{)} or \textup{(}$c = -1$ and $p \le 0.667$\textup{)}, then $q < p$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Setting $S = c\,\mathcal{T}_u(y, d_u)/\widetilde{\omega}_u(t)^2$, $T = -c\,\mathcal{T}_v(y, d_v)/\widetilde{\omega}_v(t)^2$, and $W = (P(y) -
+\mathcal{R}_{u,v,a}(y))\widetilde{\omega}_u(t)^2$, substituting~\eqref{eq:reciprocal-hit-identity} into $c\,P(y)\widetilde{\omega}_u(t)^2 \le 0$
+gives $\frac{1}{S} - \frac{r^2}{T} + cW \le 0$. From~\eqref{eq:residual-poly-approx} and $\mathcal{S}_{u,v}(y)\widetilde{\omega}_u(t)^2 \approx
+4\varepsilon_k r$, we have $|W - 4\varepsilon_k r| \le 0.008\,\varepsilon_k$, while $\mathcal{T}_w(y, d_w)/\widetilde{\omega}_w(t)^2 -
+\cos(2\pi\widetilde{\theta}_w(t)) = \varepsilon_k + \xi_w$ with $|\xi_w| \le 0.011\varepsilon_k + \frac{1}{2}|d_w|\varepsilon_k$. Using $|d_w|
+\le 2.001$ gives $|S - p|, |T - q| \le 2.02\,\varepsilon_k$; since $p \ge 0.03$, $S > 0$ and $|cWS| < 0.001$ force $T > 0$ and $T(1 + cWS) \le
+r^2 S$, proving~(i).
+
+In~(ii), suppose $q \ge p \ge 0.03$ and $t \notin \mathcal{E}_u(113) \cup \mathcal{E}_v(113)$. Then $|W_w(t)| \ge 0.029$ and $|V_k(\theta_w(t))|
+\ge 100$ force $|V_w^{\mathrm{fut}}(t)| > 113$, hence $|V_w^{\mathrm{fut}}(y)| > 2 + 8$ and $|d_w| \le 0.126$, sharpening $\varepsilon_k + \xi_w
+\in [0.92\,\varepsilon_k, 1.08\,\varepsilon_k]$. For $c = -1$ and $p \le 0.667$, $S \le p - 0.92\varepsilon_k$ and $T \ge p + 0.92\varepsilon_k$
+give $T(1 + cWS) \ge (p + 0.92\varepsilon_k)(1 - 2.674\varepsilon_k) > r^2 S$; for $c = +1$ and $p \ge 0.742$, $TS \ge 0.549$ and $W \ge (4r -
+0.008)\varepsilon_k$ give $T + TWS \ge p - 1.08\varepsilon_k + (2.196 r - 0.009)\varepsilon_k > r(p + 1.08\varepsilon_k) \ge r^2 S$,
+contradicting $T(1 + cWS) \le r^2 S$ in both cases.
+\end{proof}
+
+A subinterval $[s, t] \subseteq \mathcal{P}_k(x_0)$ is a \emph{tested half-period} at index $j \in \ZZ$ if $\widetilde{\theta}_u(s) = j/2 -
+0.25$, $\widetilde{\theta}_u(t) = j/2 + 0.25$, $\widetilde{\omega}_u \le \widetilde{\omega}_v$ on $[s, t]$, and $(-1)^j P \le 0$ on $(s, t)$.
+Every $z \in [s, t]$ satisfies $0.498 \le (t - s)\widetilde{\omega}_u(z) \le 0.502$, and every point $z \in \mathcal{K}_j := \{z \in [s, t]
+\setminus \mathcal{F}_{u,v,a,x_0} : |Y_j(z)| \le 0.245\}$ (where $Y_j(z) = \widetilde{\theta}_u(z) - j/2$) lies within $\delta_{\mathrm{mar}}(k)$
+of a matched hit $y \in (s, t)$ and satisfies Lemma~\ref{lem:comparable-balance} with $p = \cos(2\pi Y_j(z)) \ge 0.03$ and $q = \cos(2\pi
+X_{j,l}(z))$, where $X_{j,l}(z) = \widetilde{\theta}_v(z) - j/2 + 0.5 - l$ ($l \in \ZZ$).
+
+\begin{lemma}[Half-period dichotomy and paired half-wave root telescoping]\label{lem:half-period-and-telescoping}
+Let $(u, v)$ satisfy $\max(\rho_u, \rho_v) = 1$.
+\begin{enumerate}[label=\textup{(\roman*)}]
+  \item On any tested half-period $[s, t] \subseteq \mathcal{P}_k(x_0)$ at index $j \in \ZZ$:
+  \begin{enumerate}[label=\textup{(\alph*)}]
+    \item If $\widetilde{\omega}_u \le 0.52\,\widetilde{\omega}_v$ on $[s, t]$, then $\Leb_{s,t}(\mathcal{F}_{u,v,a,x_0}) \ge 0.48\,(t - s)$.
+    \item If $\widetilde{\omega}_u \le 0.96\,\widetilde{\omega}_v$ on $[s, t]$, then $\Leb_{s,t}(\mathcal{F}_{u,v,a,x_0}) \ge 0.17\,(t - s)$.
+    \item In general, either $\Leb_{s,t}(\mathcal{F}_{u,v,a,x_0}) \ge 0.17\,(t - s)$, or else $\widetilde{\omega}_u \ge
+    0.95\,\widetilde{\omega}_v$ on $[s, t]$ and $\Phi(z) = \widetilde{\theta}_v(z) - \widetilde{\theta}_u(z) + 0.5$ crosses an integer $l \in
+    \ZZ$ at some $z_* \in (s, t)$, in which case every $y \in \mathcal{P}_k(x_0)$ with $y \ge t$ and $\Phi(y) \ge l + 1$ satisfies $0.13(y - z_*)
+    \ge 2(t - s)$.
+  \end{enumerate}
+  \item Let $[s_1, t_1] \subseteq \mathcal{P}_k(x_0)$ satisfy $\widetilde{\omega}_u \le \widetilde{\omega}_v$ and $d\,\widetilde{\omega}_u \ge
+  0.5$ on $[s_1, t_1]$ ($d > 0$). If $w \ge 0$ and $R : \RR \to \RR$ is monotone nondecreasing with $2(q - p) \le
+  w\,\Leb_{p,q}(\mathcal{F}_{u,v,a,x_0}) + R(q) - R(p)$ on every tested half-period $[p, q] \subseteq [s_1, t_1]$, then
+  \begin{equation}\label{eq:piece-telescoping-bound}
+    0.99\,(t_1 - s_1) - w\,\Leb_{s_1, t_1}\bigl(\mathcal{F}_{u,v,a,x_0}\bigr) - \bigl(R(t_1) - R(s_1)\bigr)
+    \;\le\; 3d + d\,\bigl(N_P(t_1) - N_P(s_1)\bigr),
+  \end{equation}
+  where $N_P(z)$ counts the distinct real roots $\xi\le z$ of $P$ when
+  $P\ne0$. We set $N_0(z)=0$ since the zero polynomial has no strict
+  sign alternations. Thus $0\le N_P(t_1)-N_P(s_1)\le17$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(i), $\widetilde{\omega}_u \le 0.502/(t - s)$ implies $(q_1 - p_1)(t - s) \le 0.502(\Leb_{s,t}(\mathcal{F}) + \Leb_{s,t}(S))$ whenever $\{z
+\in \mathcal{K}_j : Y_j(z) \in [p_1, q_1]\} \subseteq S$; in particular $\Leb_{s,t}(\mathcal{F}) + \Leb_{s,t}(\mathcal{K}_j) \ge 0.97(t - s)$.
+Under $\widetilde{\omega}_u \le r_0\,\widetilde{\omega}_v$, Lemma~\ref{lem:comparable-balance}(i) maps $\mathcal{K}_j$ under $X_{j,0}$ into
+$\{\cos(2\pi\theta) \in [-0.0005, r_0^2 + 0.0019]\}$, whose unit-period measure is $\le 0.10$ at $r_0 = 0.52$ and $\le 0.38$ at $r_0 = 0.96$;
+pulling back via $\widetilde{\omega}_v \ge \max(0.655, 0.498/(t - s))$ proves~(a) and~(b). When $\widetilde{\omega}_u \le
+0.96\,\widetilde{\omega}_v$ fails, $t - s \le 0.8$, $\widetilde{\omega}_u \ge 0.95\,\widetilde{\omega}_v$, $\operatorname{osc}_{[s,t]} \Phi \le
+0.027$, and $\Leb_{s,t}(\mathcal{E}_u(113) \cup \mathcal{E}_v(113)) \le 0.017(t - s)$. If $\Phi$ crosses no integer on $(s, t)$ and
+$\Leb_{s,t}(\mathcal{F}) < 0.17(t - s)$, setting $l = \lfloor \Phi(s) \rfloor$ gives $X_{j,l} - Y_j = \Phi - l \in [0, 1]$ and
+$X_{j,l}(\mathcal{K}_j) \cap (0.251, 0.749) = \emptyset$. Any point $y \in \mathcal{K}_j$ with $X_{j,l}(y) \le 0$ forces $\Phi - l \le 0.038$
+across $[s, t]$, making $|X_{j,l}| \le |Y_j|$ on the parity sensitivity band $-Y_j \in [0.020, 0.115]$ ($j$ even) or $[0.135, 0.245]$ ($j$ odd),
+which contradicts Lemma~\ref{lem:comparable-balance}(ii) outside defects; symmetrically $X_{j,l} < 1$ on $\mathcal{K}_j$. Since neither $[0,
+0.251]$ nor $[0.749, 1]$ alone can cover $X_{j,l}(\mathcal{K}_j)$, $\mathcal{K}_j$ hits both, forcing $\{z \in \mathcal{K}_j : |Y_j(z)| \le 0.1\}
+= \emptyset$ by $\operatorname{osc}\Phi \le 0.027$ and yielding $\Leb_{s,t}(\mathcal{F}) \ge \frac{0.2}{0.502}(t - s) > 0.17(t - s)$. Thus $\Phi$
+crosses an integer $l$ at $z_* \in (s, t)$, and integrating $\Phi'(w) \le 0.053\,\widetilde{\omega}_u(z_*) + 10^{-6} + 0.0068(w - z_*)$ to any $y
+\ge t$ with $\Phi(y) \ge l + 1$ gives $0.13(y - z_*) \ge 2(t - s)$.
+
+For~(ii), put $D(p, q) = 0.99(q - p) - w\,\Leb_{p,q}(\mathcal{F}) - (R(q) - R(p)) \le 0.99(q - p)$ and partition $[s_1, t_1]$ into consecutive
+complete half-periods $I_m = [a_m, a_{m+1}]$ of indices $j_m = i_0 + m$ and durations $\le d$, plus at most two boundary pieces of duration $\le
+d$. Because $0.99\,|I_{m+1}| \le 1.01\,|I_m|$ and $0.99\,|I_m| \le 1.01\,|I_{m+1}|$, if either $I_m$ or $I_{m+1}$ is a tested half-period ($D(I)
+\le -1.01\,|I|$), then $D(I_m) + D(I_{m+1}) \le 0$; otherwise there exist $z_m \in I_m$ and $z_{m+1} \in I_{m+1}$ with $(-1)^{j_m} P(z_m) > 0$
+and $(-1)^{j_m+1} P(z_{m+1}) > 0$, forcing a root of $P$ in $(z_m, z_{m+1})$ so $D(I_m) + D(I_{m+1}) \le 2d\,(N_P(z_{m+1}) - N_P(z_m))$.
+Telescoping across $[s_1, t_1]$ gives~\eqref{eq:piece-telescoping-bound}.
+\end{proof}
+
+\begin{theorem}[Uniform rescaled gap exclusion]\label{thm:uniform-gap-exclusion}
+For every $k \in \RR$ with $K \ge 10000$, every $B > 0$, every pair of arms $(u, v)$ at scale $B$ with $\rho_u = 1$, every $a \in \RR$, and every
+centered midpoint $x_0$ \textup{(}$|x_0| \le 0.501\,T_k$\textup{)}, there exists a Borel set $G \subseteq \mathcal{P}_k(x_0)$ with $\Leb(G) \ge
+0.0321\,T_k$ separated by $> 12/M^2$ from every matched hit $s \in \mathcal{P}_k(x_0)$.
+\end{theorem}
+
+\begin{proof}
+If $\rho_v \le 1/8$, apply Proposition~\ref{prop:slow-arm-exclusion}. Otherwise swap $(u, v)$ so $\rho_v = 1$ and $1/8 \le \rho_u \le 1$, and
+recall $T_k \ge 100$ with $[s_0, t_0] = [x_0 - T_k/2, x_0 + T_k/2]$:
+
+\emph{Regime 1 ($\rho_u \in [1/8, 1/2]$):} On $[s_0, t_0]$, if $\rho_u \in [1/8, 1/5]$ then $\widetilde{\omega}_u \le 0.52\,\widetilde{\omega}_v$
+and $4.25\,\widetilde{\omega}_u \ge 0.5$, so Lemma~\ref{lem:half-period-and-telescoping} with $(w, R, d) = (4.2, 0, 4.25)$ gives $0.99\,T_k -
+4.2\,\Leb_{s_0,t_0}(\mathcal{F}) \le 85 \le 0.85\,T_k$ and $\Leb_{s_0,t_0}(\mathcal{F}) > 0.0333\,T_k$. If $\rho_u \in [1/5, 1/2]$, then
+$\widetilde{\omega}_u \le 0.96\,\widetilde{\omega}_v$ and $2.7\,\widetilde{\omega}_u \ge 0.5$, so $(w, R, d) = (12, 0, 2.7)$ gives $0.99\,T_k -
+12\,\Leb_{s_0,t_0}(\mathcal{F}) \le 54 \le 0.54\,T_k$ and $\Leb_{s_0,t_0}(\mathcal{F}) \ge 0.0375\,T_k$.
+
+\emph{Regime 2 ($\rho_u\in[1/2,3/5]$).} For $x_0\ge0$ choose
+$[s_1,t_1]=[x_0-0.5T_k,x_0+0.199T_k]$. For $x_0<0$ choose
+$[x_0-0.199T_k,x_0+0.5T_k]$. In either case $|x_0|\le0.501T_k$
+puts the interval inside $\mathcal P_k(x_0)\cap[-0.7T_k,0.7T_k]$
+and its length is $0.699T_k$. On this interval the tighter drift
+keeps $\widetilde{\omega}_u\le0.96\,\widetilde{\omega}_v$ and
+$1.23\,\widetilde{\omega}_u \ge 0.5$; $(w, R, d) = (12, 0, 1.23)$ gives $0.99(0.699\,T_k) - 12\,\Leb_{s_1,t_1}(\mathcal{F}) \le 24.6 \le
+0.246\,T_k$ and $\Leb_{s_1,t_1}(\mathcal{F}) > 0.0371\,T_k$.
+
+\emph{Regime 3 ($\rho_u\in[3/5,1]$).} If the speed polynomials
+coincide, use one interval. Otherwise their difference has degree at most
+five, so its roots divide $[s_0,t_0]$ into at most six intervals.
+In either case the $K_0\le6$ intervals $[p_r,q_r]$ have fixed speed
+order with $1.06\min(\widetilde{\omega}_u,\widetilde{\omega}_v)\ge0.5$.
+On each $[p_r,q_r]$
+(swapping $u, v$ if $\widetilde{\omega}_v \le \widetilde{\omega}_u$), setting $R_r(z) = \inf\bigl(\{0.13\,q_r + 1.6\} \cup \{0.13\,y : y \in [z,
+q_r],\; \Phi(y) \in \ZZ\}\bigr)$ absorbs Lemma~\ref{lem:half-period-and-telescoping}(i)(c) at $w = 12$ with $R_r(q_r) - R_r(p_r) \le 0.13(q_r -
+p_r) + 1.6$. Summing~\eqref{eq:piece-telescoping-bound} at $d = 1.06$ across the $K_0 \le 6$ pieces telescopes $N_P$ to give
+\[
+  0.86\,T_k - 12\,\Leb_{s_0, t_0}\bigl(\mathcal{F}_{u,v,a,x_0}\bigr) \;\le\;
+  6\,(3 \times 1.06 + 1.6) + 1.06 \times 17 \;=\; 46.7 \;\le\; 0.467\,T_k,
+\]
+whence $\Leb_{s_0, t_0}(\mathcal{F}_{u,v,a,x_0}) \ge \frac{0.393}{12}\,T_k = 0.03275\,T_k > 0.0321\,T_k$.
+\end{proof}
+
+\subsection{First-Crossing Contradiction and Closure of the Upper Parameter Ray}\label{subsec:high-closure}
+
+\correspondence{Implemented in \leanmod{Comparison/\allowbreak Ray.lean} (\lean{High.\allowbreak ray\_start}), \leanmod{High/\allowbreak
+Terminal.lean}, \leanmod{Comparison/\allowbreak High.lean} (\lean{High.\allowbreak charge\_le}, \lean{High.\allowbreak crossing\_impossible},
+\lean{High.\allowbreak loss\_lt}, \lean{High.\allowbreak control}), and \leanmod{Expansion/\allowbreak Reduction.lean}
+(\lean{Expansion.\allowbreak loss}).}
+
+\begin{theorem}[Uniform finite-length loss control on the upper ray]\label{thm:high-ray-loss-control}
+For every real parameter $k \in \RR$ satisfying $K = 2\pi k \ge 10000$ and every positive integer block length $n \ge 1$,
+\begin{equation}\label{eq:high-ray-final-beta}
+  \beta_n(k) \;<\; \frac{1}{250} \;<\; \frac{11}{1250}.
+\end{equation}
+In particular, uniform loss control \textup{(}Definition~\ref{def:loss-control}\textup{)} holds across the entire closed ray $k \ge 5000/\pi$.
+\end{theorem}
+
+\begin{proof}
+Fix $k \in \RR$ with $K = 2\pi k \ge 10000$. At the starting even length $n_0 = 300{,}000$, the symmetric triangular-weight tridiagonal
+continuant bound of Section~\ref{sec:determinants-bonds}, Proposition~\ref{prop:row-error}, and $10^8\,m(\chi(k)) \le 0.751$
+from~\eqref{eq:high-peak-and-reduced-mass} yield, as in \eqref{eq:high-start-300000},
+\[
+  x_{300000}(k) \;=\; 10^8\,\beta_{300000}(k) \;\le\;
+  \frac{4 \times 10^8}{7K}+730+150{,}000\cdot0.751+\frac{10^8}{3{,}000{,}000} \;<\; 300{,}000 \;<\; 400{,}000.
+\]
+By Theorem~\ref{thm:uniform-gap-exclusion} and Proposition~\ref{prop:expansion-reciprocal-and-chebyshev}(iii), $C_N(k) \le 6200$ for all $N \in
+\NN$. Suppose for contradiction that a high-ray first crossing $N \ge 300{,}000$ of $x_N(k) \ge 400{,}000$ exists. Then $N > 300{,}000$, and
+overshoot control $N(x_N(k) - 400{,}000) \le 2 \times 10^8$ forces $x_N(k) < 401{,}000$. Proposition~\ref{prop:high-quadratic-failures} then
+yields
+\[
+  P_N(k) \;\le\; \frac{1.04}{10^8}\Bigl(\frac{x_N(k) + 10000}{0.32}\Bigr)^2
+  \;<\; \frac{1.04}{10^8}\Bigl(\frac{411{,}000}{0.32}\Bigr)^2 \;=\; 17{,}156.0390625 \;<\; 17{,}200,
+\]
+and inserting $x_N(k) \ge 400{,}000$, $C_N(k) \le 6200$, and $P_N(k) < 17{,}200$ into Proposition~\ref{prop:high-removal-comparison} gives
+\[
+  40{,}000 \;\le\; 0.1\,x_N(k) \;\le\; 13{,}800 + 1.4\,C_N(k) + P_N(k)
+  \;<\; 13{,}800 + 8680 + 17{,}200 \;=\; 39{,}680,
+\]
+a contradiction. Lemma~\ref{lem:abstract-high-crossing}(ii) therefore yields $\beta_n(k) < 1/250 < 11/1250$ for all $n \ge 1$.
+\end{proof}
+
+\begin{remark}[Parameter uniformity on the upper ray]\label{rem:high-ray-margin}
+Neither the flow-debt bounds~\eqref{eq:flow-debt-expectations} nor the phase-oscillation exclusion of Theorem~\ref{thm:uniform-gap-exclusion}
+excises any resonant parameter $K \approx j\pi$: adjacent critical-line visits are absorbed globally by $10^8\,m(R_5(k)) \le 0.751$ and locally
+along phase curves by the two-step graph transport estimate of Lemma~\ref{lem:oscillation-calculus}(ii)(c).
+Theorem~\ref{thm:high-ray-loss-control} thus closes $[5000/\pi, \infty)$ unconditionally, reducing Theorem~\ref{thm:main-entropy} to the compact
+moderate interval $3130 \le K \le 10000$ analyzed in Sections~\ref{sec:moderate-saddle-steer} and~\ref{sec:moderate-beams-closure}.
+\end{remark}

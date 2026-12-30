@@ -1,0 +1,532 @@
+\section{Introduction, Main Results, and Global Reductions}\label{sec:intro}
+
+\correspondence{The definitions and theorem statements of this section correspond to the independent specification \leanmod{Challenge.lean}, the verified entry module \leanmod{Solution.lean}, the root split \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold.lean}, the cocycle and complex-analytic modules \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/\allowbreak Entropy/*}, the crossing reduction \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/\allowbreak Comparison/\allowbreak Crossing.lean}, and the adapted Pesin-entropy library \leanmod{OAI/\allowbreak Dynamics/\allowbreak StandardMap/*}.}
+
+\subsection{Dynamical Background and the Moderate-Threshold Problem}
+
+The standard map~\cite{Chirikov1979} on the two-dimensional torus $\TT^2 = (\RR/\ZZ)^2$ is the one-parameter family of area-preserving real-analytic diffeomorphisms $f_k : \TT^2 \to \TT^2$ defined for $k \in \RR$ by
+\begin{equation}\label{eq:intro-standard-map}
+  f_k(x, y) \;=\; \bigl(x + y',\; y'\bigr) \pmod 1, \qquad y' \;=\; y + k\sin(2\pi x).
+\end{equation}
+In angular coordinates $(X, Y) = (2\pi x, 2\pi y) \in (\RR/2\pi\ZZ)^2$, the map takes the classical kicked-rotor form $(X, Y) \mapsto (X + Y + K\sin X,\, Y + K\sin X) \pmod{2\pi}$ with dimensionless angular coupling
+\[
+  K \;=\; 2\pi k.
+\]
+Let $m$ denote the normalized Haar--Lebesgue probability measure on $\TT^2$. Because $\det Df_k(x,y) = 1$ identically, $f_k$ preserves $m$. A central question in smooth ergodic theory, originating in the work of Chirikov and formulated rigorously as Sinai's positive-entropy problem, asks whether the Kolmogorov--Sinai metric entropy~\cite{Kolmogorov1958,Sinai1959} $h_m(f_k)$ is strictly positive. By Pesin's entropy formula~\cite{Pesin1977} for $C^2$ surface diffeomorphisms,
+\[
+  h_m(f_k) \;=\; \int_{\TT^2} \chi_k(z)\dd m(z), \qquad
+  \chi_k(z) \;=\; \lim_{n \to \infty} \frac{1}{n}\log \|Df_k^n(z)\|_{\opnorm},
+\]
+where the limit exists for $m$-almost every $z$. In particular,
+$h_m(f_k)>0$ implies that the upper Lyapunov exponent is positive
+on a set of positive area. This conclusion concerns infinitesimal
+expansion and does not assert ergodicity.
+
+OpenAI~\cite{OpenAILargeParam2026} proved positivity for all sufficiently
+large $k$. We use the companion cocycle and the entropy identity from
+that Lean~4 development. At the other end of the parameter range,
+the transfer theorem in~\cite{CaoSmallParam2026} implies positivity
+throughout some interval $(0,\delta)$ if $h_m(f_k)>0$ for almost every
+$k$ in a measurable subset of $(0,\infty)$ of positive measure.
+The proof below uses no small-parameter transfer result.
+
+Between these asymptotic regimes lies the quantitative problem addressed in the present work: \emph{establishing an explicit, moderate threshold $b > 0$ together with a concrete logarithmic lower bound on $h_m(f_k)$ valid for every $k \in [b, \infty)$, including the endpoint $k = b$ and all resonant values of $k$.} Two structural obstacles separate such an explicit ray bound from asymptotic $k \to \infty$ proofs:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Uniform estimates at finite parameters.} An asymptotic
+  estimate as $k\to\infty$ need not specify where it becomes effective.
+  We track the constants in the estimates at every positive block length
+  and separate the initial lengths from the first-crossing argument.
+  \item \emph{Critical-phase resonances along the closed ray.} The transfer potential
+  $2+K\cos(2\pi x)$ vanishes near $x=\pm1/4$. The next phase also depends
+  on the incoming momentum, so two consecutive phases can be prescribed
+  for any kick. The resonance condition arises when we constrain a third
+  phase. Indeed, the companion recurrence gives
+  \[
+    q_{i-1}+q_{i+1}\equiv 2q_i+k\sin(2\pi q_i)\pmod1.
+  \]
+  At the model centers $q_{i-1},q_i,q_{i+1}\in\{\pm1/4\}$ the left
+  side is $0$ or $1/2$ modulo one and the right side is $1/2\pm k$
+  modulo one. Thus $2k$ is an integer, or $K=j\pi$.
+  The estimates below treat both the near-resonant range
+  $K(K-j\pi)/2\in[-6,9]$ and its complement under a common loss budget.
+\end{enumerate}
+
+We present the proof of the explicit positive logarithmic lower bound for
+$h_m(f_k)$ on $k\ge1565/\pi$ ($K\ge3130$) from the Lean~4
+formalization~\cite{CaoRepo2026}. We give the main
+reductions and numerical comparisons here and refer to the source modules
+for auxiliary estimates and finite certificates.
+
+\subsection{Measure-Theoretic Definitions and Main Theorems}\label{subsec:main-results}
+
+\correspondence{Implemented in \leanmod{Challenge.lean} (independent specification), \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/\allowbreak Statement.lean} (internal definitions), and \leanmod{Solution.lean} (proved declarations \leanid{StandardMap\allowbreak Moderate\allowbreak Threshold.\allowbreak entropy\_lower\_bound} and \leanid{StandardMap\allowbreak Moderate\allowbreak Threshold.\allowbreak threshold\_bound}).}
+
+Throughout this paper, $\TT = \RR/\ZZ$ denotes the unit circle of period $1$ equipped with its normalized Haar probability measure $\Haar_{\TT}$, and $\TT^2 = \TT \times \TT$ is endowed with the product probability measure $m = \Haar_{\TT} \otimes \Haar_{\TT}$. Since $x \mapsto \sin(2\pi x)$ has period $1$ on $\RR$, it descends uniquely to a smooth function $\TT \to \RR$, which defines the map $f_k : \TT^2 \to \TT^2$ of~\eqref{eq:intro-standard-map}. All logarithms in this work are natural logarithms ($\log = \ln$), so entropy is expressed in nats.
+
+\begin{definition}[Kolmogorov--Sinai metric entropy]\label{def:ks-entropy}
+Let $(X, \mathcal{B}, \mu)$ be a probability space (here $(X, \mu) = (\TT^2, m)$) and let $f : X \to X$ be a measurable transformation.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For $r \in \NN$, an \emph{$(r+1)$-element measurable partition} of $X$ is a measurable labelling $p : X \to \{0, 1, \dots, r\}$, whose fibres $P_a = p^{-1}(\{a\})$ ($0 \le a \le r$) partition $X$ into $r + 1$ possibly empty measurable cells. Denote the collection of all such measurable labellings by $\mathcal{P}_r(X)$.
+  \item Given $p \in \mathcal{P}_r(X)$, a block length $n \in \NN$, and a word $w \in \{0, \dots, r\}^n$ (viewed as a map $w : \{0, \dots, n-1\} \to \{0, \dots, r\}$), the associated \emph{dynamical block atom} is
+  \begin{equation}\label{eq:block-atom}
+    A_{f,p,n}(w) \;=\; \bigl\{ z \in X \;\big|\; p\bigl(f^i(z)\bigr) = w(i) \text{ for all } 0 \le i < n \bigr\}.
+  \end{equation}
+  \item The \emph{length-$n$ block Shannon entropy} is the real number
+  \begin{equation}\label{eq:block-entropy}
+    H_n(\mu, f, p) \;=\; -\sum_{w \in \{0,\dots,r\}^n} \mu\bigl(A_{f,p,n}(w)\bigr)\,\log \mu\bigl(A_{f,p,n}(w)\bigr),
+  \end{equation}
+  under the convention $0 \log 0 = 0$.
+  \item The \emph{partition entropy rate} $h_\mu(f, p) \in [0, \infty]$ and the \emph{Kolmogorov--Sinai metric entropy} $h_\mu(f) \in [0, \infty]$ are defined by
+  \begin{equation}\label{eq:ks-entropy-def}
+    h_\mu(f, p) \;=\; \inf_{n \ge 1} \max\!\left(0,\; \frac{H_n(\mu, f, p)}{n}\right), \qquad
+    h_\mu(f) \;=\; \sup_{r \in \NN}\; \sup_{p \in \mathcal{P}_r(X)} h_\mu(f, p).
+  \end{equation}
+  For the standard map $f_k$ on $(\TT^2, m)$, we abbreviate $H(k) := h_m(f_k) \in [0, \infty]$.
+\end{enumerate}
+\end{definition}
+
+When $\mu$ is $f$-invariant, the sequence $n \mapsto H_n(\mu, f, p) \ge 0$ is subadditive, so Fekete's lemma identifies the infimum over $n \ge 1$ in~\eqref{eq:ks-entropy-def} with the limit $\lim_{n \to \infty} H_n(\mu, f, p)/n$.
+
+\begin{remark}[Real projection of extended nonnegative entropy]\label{rem:ennreal-projection}
+In the formal specification, $H(k)$ takes values in the extended nonnegative half-line $[0, \infty]$, whose canonical truncation to $\RR$ maps $+\infty$ to $0$. Stating a strictly positive real lower bound $0 < L(k) \le H_{\RR}(k)$ for the real projection $H_{\RR}(k)$ therefore carries two mathematical conclusions simultaneously: $H(k) < \infty$ (since $H(k) = \infty$ would force $H_{\RR}(k) = 0$, contradicting $0 < L(k)$) and $H(k) \ge L(k) > 0$.
+\end{remark}
+
+Our main quantitative theorem establishes a concrete logarithmic lower bound across $[1565/\pi, \infty)$.
+
+\begin{theorem}[Quantitative metric entropy lower bound]\label{thm:main-entropy}
+For every real parameter $k \ge 1565/\pi$ (equivalently, every angular coupling $K = 2\pi k \ge 3130$), the metric entropy $h_m(f_k)$ of the standard map on $(\TT^2, m)$ is finite and satisfies
+\begin{equation}\label{eq:main-entropy-bound}
+  0 \;<\; \log(\pi k) - \frac{11}{1250}\log(2\pi k + 4) \;\le\; h_m(f_k) \;<\; \infty.
+\end{equation}
+\end{theorem}
+
+At the threshold endpoint $k = 1565/\pi \approx 498.15497$ ($K = 3130$), the lower bound in~\eqref{eq:main-entropy-bound} evaluates numerically to
+\[
+  \log(1565) - \frac{11}{1250}\log(3134) \;\approx\; 7.35564 - 0.07084 \;=\; 7.28480 \text{ nats},
+\]
+so already at $K = 3130$ the map recovers more than $99\%$ of the heuristic leading-order expansion rate $\log(\pi k) = \log(K/2)$. As $k \to \infty$,~\eqref{eq:main-entropy-bound} gives $h_m(f_k) \ge \frac{1239}{1250}\log(\pi k) - O(1)$.
+
+\begin{definition}[Positive-entropy ray threshold]\label{def:ray-threshold}
+Let $\mathcal{R} \subseteq \RR$ be the set of positive starting points of closed positive-entropy parameter rays:
+\begin{equation}\label{eq:ray-set}
+  \mathcal{R} \;=\; \bigl\{ b \in \RR \;\big|\; b > 0 \text{ and } h_m(f_k) > 0 \text{ for every } k \ge b \bigr\},
+  \qquad
+  k_0 \;:=\; \inf \mathcal{R}.
+\end{equation}
+\end{definition}
+
+\begin{corollary}[Threshold upper bound]\label{cor:threshold-bound}
+The positive-entropy ray threshold $k_0$ satisfies
+\begin{equation}\label{eq:threshold-upper}
+  k_0 \;\le\; \frac{1565}{\pi}.
+\end{equation}
+\end{corollary}
+
+\begin{proof}[Proof of Corollary~\ref{cor:threshold-bound} assuming Theorem~\ref{thm:main-entropy}]
+Every element $b \in \mathcal{R}$ satisfies $b > 0$ by definition, so $\mathcal{R}$ is bounded below by $0$. Theorem~\ref{thm:main-entropy} shows that $h_m(f_k) > 0$ for all $k \ge 1565/\pi$; since $1565/\pi > 0$, it follows that $1565/\pi \in \mathcal{R}$ (in particular $\mathcal{R} \ne \emptyset$). Therefore $k_0 = \inf \mathcal{R} \le 1565/\pi$.
+\end{proof}
+
+\begin{remark}[Scope of the threshold corollary]
+Corollary~\ref{cor:threshold-bound} asserts an upper bound on the infimum $k_0$ of $\mathcal{R}$; it makes no assertion that $1565/\pi$ is sharp, nor that the infimum $k_0$ belongs to $\mathcal{R}$ (for instance, if $k_0 = 0$, positivity at $k = 0$ fails since $f_0(x,y) = (x+y, y) \bmod 1$ is a parabolic shear of zero metric entropy).
+\end{remark}
+
+\subsection{Companion Cocycle, Pesin Representation, and Expansion Loss}\label{subsec:companion-cocycle}
+
+\correspondence{Implemented in \leanmod{StandardMapModerateThreshold/Entropy/Transfer.lean} and the adapted upstream cocycle and coding modules \leanmod{OAI/Dynamics/StandardMap/TorusDynamics.lean}, \leanmod{ProductDistances.lean}, and \leanmod{Entropy/FiniteBinCoding.lean} (notably \leanid{H\_real}, \leanid{tendsto\_beta}, and \leanid{OAI.StandardMapEntropy.metricEntropy\_eq\_integral\_standardLyapunov}).}
+
+To analyze products of differentials $Df_k^n$, it is advantageous to pass from physical coordinates $(x, y) \in \TT^2$ to \emph{companion coordinates} $(q_0, q_{-1}) \in \TT^2$, defined by the linear toral involution
+\begin{equation}\label{eq:companion-coords}
+  \Psi : \TT^2 \longrightarrow \TT^2, \qquad \Psi(x, y) \;=\; (x,\; x - y) \pmod 1.
+\end{equation}
+Clearly $\Psi(\Psi(x,y)) = (x, x - (x - y)) = (x, y) \pmod 1$, so $\Psi = \Psi^{-1}$. For each fixed $x \in \TT$, the fiber map $y \mapsto x - y \pmod 1$ preserves $\Haar_{\TT}$; by Fubini's theorem for skew products, $\Psi_* m = m$.
+
+Conjugating $f_k$ by $\Psi$ yields the \emph{companion shift} $S_k = \Psi \circ f_k \circ \Psi : \TT^2 \to \TT^2$. Indeed, for $(q_0, q_{-1}) = \Psi(x, y)$ we have $x = q_0$ and $y = q_0 - q_{-1}$, whence $y' = q_0 - q_{-1} + k\sin(2\pi q_0)$ and $x' = x + y' = 2q_0 - q_{-1} + k\sin(2\pi q_0)$, so $\Psi(x', y') = (x', x' - y') = (x', q_0)$. Thus
+\begin{equation}\label{eq:companion-step}
+  S_k(q_0, q_{-1}) \;=\; \bigl(2q_0 + k\sin(2\pi q_0) - q_{-1},\; q_0\bigr) \pmod 1,
+\end{equation}
+which is a measure-preserving real-analytic diffeomorphism of $(\TT^2, m)$ with explicit inverse
+\[
+  S_k^{-1}(q_1, q_0) \;=\; \bigl(q_0,\; 2q_0 + k\sin(2\pi q_0) - q_1\bigr) \pmod 1.
+\]
+Along the two-sided orbit $S_k^i(z) = (q_i(z), q_{i-1}(z))$ ($i \in \ZZ$) of a point $z = (q_0, q_{-1}) \in \TT^2$, the phase sequence $(q_i(z))_{i \in \ZZ}$ obeys the second-order conservative difference equation
+\begin{equation}\label{eq:second-order-recurrence}
+  q_{i+1}(z) \;=\; 2q_i(z) + k\sin\bigl(2\pi q_i(z)\bigr) - q_{i-1}(z) \pmod 1 \qquad (i \in \ZZ).
+\end{equation}
+
+Differentiating~\eqref{eq:companion-step} introduces the real potential and unimodular transfer step:
+\begin{equation}\label{eq:potential-and-step}
+  v_i(z) \;:=\; V_k\bigl(q_i(z)\bigr), \qquad
+  V_k(x) \;:=\; 2 + K\cos(2\pi x), \qquad
+  A(v) \;:=\; \begin{pmatrix} v & -1 \\ 1 & 0 \end{pmatrix} \in \mathrm{SL}(2, \RR).
+\end{equation}
+Note that $|V_k(x)| + 1 \le K + 3 < K + 4$ for $k \ge 0$, which motivates fixing the logarithmic \emph{growth base}
+\begin{equation}\label{eq:growth-base}
+  M \;=\; M(k) \;:=\; K + 4 \;=\; 2\pi k + 4 \;\ge\; 4 \qquad (k \ge 0).
+\end{equation}
+For every $v \in \RR$ with $|v| \le K + 2$, the Euclidean operator norm $\|A(v)\|_{\opnorm} = \sup_{\|u\|_2 = 1} \|A(v)u\|_2$ satisfies $1 \le \|A(v)\|_{\opnorm} \le \sqrt{v^2 + 2} < K + 4 = M$. More generally, define the two-sided $\mathrm{SL}(2,\RR)$ transfer cocycle $T_k(z; i, j)$ for $i, j \in \ZZ$ by
+\begin{equation}\label{eq:two-sided-cocycle}
+  T_k(z; i, j) \;=\;
+  \begin{cases}
+    A\bigl(v_{j-1}(z)\bigr) A\bigl(v_{j-2}(z)\bigr) \cdots A\bigl(v_i(z)\bigr) & \text{if } i < j, \\
+    I_2 & \text{if } i = j, \\
+    T_k(z; j, i)^{-1} & \text{if } i > j.
+  \end{cases}
+\end{equation}
+Because every $B \in \mathrm{SL}(2,\RR)$ has singular values $\sigma_1 \ge 1 \ge \sigma_2 = \sigma_1^{-1}$, its Euclidean operator norm satisfies $\|B^{-1}\|_{\opnorm} = \|B\|_{\opnorm} \ge 1$. Consequently $T_k(z; i, l) = T_k(z; j, l)\,T_k(z; i, j)$ for all $i, j, l \in \ZZ$, and the base-$M$ logarithmic segment distance
+\begin{equation}\label{eq:product-distance}
+  d_k(z; i, j) \;:=\; \frac{\log \|T_k(z; i, j)\|_{\opnorm}}{\log M} \qquad (k \ge 0,\; i, j \in \ZZ)
+\end{equation}
+satisfies the metric-cocycle properties:
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{Symmetry and bounds:} $d_k(z; i, j) = d_k(z; j, i)$, $d_k(z; i, i) = 0$, and $0 \le d_k(z; i, j) \le |j - i|$.
+  \item \emph{Subadditivity (triangle inequality):} $d_k(z; i, l) \le d_k(z; i, j) + d_k(z; j, l)$ for all $i, j, l \in \ZZ$.
+  \item \emph{Shift covariance:} $d_k(S_k^a z; i, j) = d_k(z; i + a, j + a)$ for all $i, j, a \in \ZZ$.
+\end{enumerate}
+
+\begin{definition}[Integrated segment distance and mean expansion loss]\label{def:distance-and-beta}
+For $k \ge 0$ and $n \in \NN$, define the integrated base-$M$ distance $D_n(k)$ across $[0, n)$, the pointwise expansion loss $\mathcal{L}_{k,n}(z)$, and the per-step mean expansion loss $\beta_n(k)$ by
+\begin{align}
+  D_n(k) &\;:=\; \int_{\TT^2} d_k(z; 0, n)\dd m(z), \label{eq:Dn-def}\\
+  \mathcal{L}_{k,n}(z) &\;:=\; \sum_{i=0}^{n-1} d_k(z; i, i+1) - d_k(z; 0, n), \label{eq:pointwise-loss}\\
+  \beta_n(k) &\;:=\;
+  \begin{cases}
+    \displaystyle\frac{1}{n}\int_{\TT^2} \mathcal{L}_{k,n}(z)\dd m(z) & \text{if } n \ge 1, \\[8pt]
+    0 & \text{if } n = 0.
+  \end{cases} \label{eq:beta-def}
+\end{align}
+\end{definition}
+
+\begin{lemma}[Fundamental properties of $D_n(k)$ and $\beta_n(k)$]\label{lem:beta-basic}
+Let $k \ge 0$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item For every $n \in \NN$, $0 \le D_n(k) \le n$, $\mathcal{L}_{k,n}(z) \ge 0$ for all $z \in \TT^2$, and $0 \le \beta_n(k) \le D_1(k) \le 1$.
+  \item For every integer $n \ge 1$,
+  \begin{equation}\label{eq:beta-D1-Dn}
+    \beta_n(k) \;=\; D_1(k) - \frac{D_n(k)}{n}, \qquad n\,\beta_n(k) \;=\; n\,D_1(k) - D_n(k).
+  \end{equation}
+  \item The sequence $(D_n(k))_{n \in \NN}$ is subadditive: $D_{m+n}(k) \le D_m(k) + D_n(k)$ for all $m, n \in \NN$. Consequently, the limit
+  \begin{equation}\label{eq:rate-limit}
+    r(k) \;:=\; \lim_{n \to \infty} \frac{D_n(k)}{n} \;=\; \inf_{n \ge 1} \frac{D_n(k)}{n} \;\in\; [0, D_1(k)]
+  \end{equation}
+  exists, and $\lim_{n \to \infty} \beta_n(k) = D_1(k) - r(k)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Iterating the cocycle triangle inequality gives $d_k(z; 0, n) \le \sum_{i=0}^{n-1} d_k(z; i, i+1)$, so $\mathcal{L}_{k,n}(z) \ge 0$, while $0 \le d_k(z; 0, n) \le n$ integrates to $0 \le D_n(k) \le n$. By $S_k$-invariance of $m$ and shift covariance, $\int_{\TT^2} d_k(z; i, i+1)\dd m(z) = \int_{\TT^2} d_k(S_k^i z; 0, 1)\dd m(z) = D_1(k)$ for every $i$, whence integrating~\eqref{eq:pointwise-loss} yields $\int_{\TT^2} \mathcal{L}_{k,n}\dd m = n D_1(k) - D_n(k)$, proving~\eqref{eq:beta-D1-Dn} and $0 \le \beta_n(k) \le D_1(k)$. Similarly, integrating $d_k(z; 0, m+n) \le d_k(z; 0, m) + d_k(S_k^m z; 0, n)$ gives $D_{m+n}(k) \le D_m(k) + D_n(k)$, and Fekete's subadditive lemma gives~\eqref{eq:rate-limit}.
+\end{proof}
+
+The connection between the cocycle growth rate $r(k)$ and the partition-defined metric entropy $h_m(f_k)$ of Definition~\ref{def:ks-entropy} is provided by the Pesin-type identity proved in the adapted upstream library.
+
+\begin{proposition}[Pesin--Kingman entropy identity for the standard map]\label{prop:pesin-bridge}
+For every $k \ge 0$, the metric entropy $h_m(f_k)$ is finite and satisfies
+\begin{equation}\label{eq:pesin-identity}
+  h_m(f_k) \;=\; (\log M)\, r(k) \;=\; (\log M)\Bigl(D_1(k) - \lim_{n \to \infty} \beta_n(k)\Bigr).
+\end{equation}
+\end{proposition}
+
+\begin{proof}[Outline of the formalized proof]
+By Kingman's subadditive ergodic theorem~\cite{Kingman1968} applied to the continuous subadditive cocycle with $0\le d_k(z;0,n)\le n$ $n \mapsto d_k(z; 0, n)$ under the measure-preserving map $S_k$, the pointwise base-$M$ lower rate $\underline{r}_k(z) := \liminf_{n \to \infty} d_k(z; 0, n)/n$ exists, is $S_k$-invariant and bounded in $[0, 1]$, and satisfies $\lim_{n \to \infty} d_k(z; 0, n)/n = \underline{r}_k(z)$ for $m$-a.e.\ $z \in \TT^2$, with $\int_{\TT^2} \underline{r}_k\dd m = r(k)$ by dominated convergence. Since $\Psi$ is a constant linear coordinate change on $\TT^2$ with invertible Jacobian of bounded condition number, the physical Lyapunov exponent $\chi_k(w) = \lim_{n\to\infty} \frac{1}{n}\log\|Df_k^n(w)\|_{\opnorm}$ satisfies $\chi_k(w) = (\log M)\,\underline{r}_k(\Psi(w))$ for $m$-a.e.\ $w \in \TT^2$, and $\Psi$-invariance of $m$ gives $\int_{\TT^2} \chi_k \dd m = (\log M)\,r(k)$.
+
+The identification $h_m(f_k)=\int_{\TT^2}\chi_k\dd m$ follows by
+combining the upper and lower entropy estimates in the adapted module
+\leanmod{OAI/\allowbreak Dynamics/\allowbreak StandardMap/\allowbreak Entropy/\allowbreak FiniteBinCoding.lean}.
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Upper bound ($h_m(f_k) \le \int_{\TT^2} \chi_k \dd m$, Kushnirenko--Margulis--Ruelle):} Fix any finite partition $p \in \mathcal{P}_r(\TT^2)$ and block step $n \ge 1$. Approximating $p^{(n)}$ in conditional entropy by fine uniform $Q \times Q$ toral grid partitions as $Q \to \infty$ and counting how many grid squares of side $1/Q$ intersect the image under $f_k^n$ of a single grid square via the local Lipschitz bound controlled by $\|Df_k^n(w)\|_{\opnorm}$ yields $h_m(f_k, p) = \frac{1}{n} h_m(f_k^n, p^{(n)}) \le \frac{1}{n}\bigl(\log 1000 + \int_{\TT^2} \log\|Df_k^n\|\dd m\bigr)$. Letting $n \to \infty$ gives $h_m(f_k, p) \le \int_{\TT^2} \chi_k \dd m$, and taking the supremum over all $r, p$ yields $h_m(f_k) \le \int_{\TT^2} \chi_k \dd m$.
+  \item \emph{Lower bound.} For $\eta>0$ choose a finite invariant
+  labelling $u$ and rates $a_j\ge0$ so that
+  $a_{u(z)}\le\chi_k(z)\le a_{u(z)}+\eta$ almost everywhere.
+  On each bin with $a_j>0$ an intermediate rate lies strictly between
+  $a_j$ and the invariant lower-rate representative on that bin.
+  The lemma \lean{exists\_spectral\_rate\_code} supplies a measurable
+  countable code with a bounded number of successors per symbol.
+  For each length $N$ and almost every point in the bin, its code
+  fiber has measure at most $\exp(-Na_j+b_j)$.
+  On a zero-rate bin the constant code suffices. Tagging by the bin and
+  passing through finite alphabet truncations gives
+  $\int a_{u(z)}\dd m(z)\le h_m(f_k)$ by
+  \lean{entropy\_lower\_finite\_spectral\_bins}.
+  Letting $\eta$ decrease to zero proves the lower bound.
+\end{enumerate}
+Combining both inequalities with Lemma~\ref{lem:beta-basic}(iii) gives~\eqref{eq:pesin-identity}.
+\end{proof}
+
+\subsection{Holomorphic One-Step Jensen Bounds and Zero-Free Majorants}\label{subsec:one-step-jensen}
+
+\correspondence{This subsection corresponds to \leanmod{Standard\allowbreak Map\allowbreak Moderate\allowbreak Threshold/\allowbreak Entropy/\allowbreak SingleStep.lean} (\leanid{jensen\_unit}, \leanid{single\_step\_lower}), \leanmod{Entropy/\allowbreak RowLog.lean} (\leanid{log\_M\_gt}, \leanid{ell\_average}), \leanmod{Entropy/\allowbreak Majorant.lean} (\leanid{transferStep\_frobenius}, \leanid{Majorant.\allowbreak zero\_free}, \leanid{Majorant.\allowbreak dominates}, \leanid{single\_step\_upper}, \leanid{row\_error}), and \leanmod{Entropy/\allowbreak Bounds.lean} (\leanid{lowerBound\_pos}, \leanid{bound\_of\_lossControl}).}
+
+By Proposition~\ref{prop:pesin-bridge}, bounding $h_m(f_k)$ from below requires two one-step inputs: a lower bound on $(\log M) D_1(k)$ to supply the leading term $\log(\pi k)$, and an upper bound comparing $D_1(k)$ against the average logarithmic diagonal potential
+\begin{equation}\label{eq:ell-def}
+  \ell_k(z) \;:=\; \frac{\log |V_k(q_0)|}{\log M} \;=\; \frac{\log |2 + K\cos(2\pi q_0)|}{\log M} \qquad (z = (q_0, q_{-1}) \in \TT^2),
+\end{equation}
+which serves as the baseline of the tridiagonal determinant expansion in Section~\ref{sec:determinants-bonds}. Directly integrating $\log|2 + K\cos(2\pi x)|$ or $\log\|A(2 + K\cos(2\pi x))\|_{\opnorm}$ on $[0, 1]$ encounters movable logarithmic singularities and elliptic integrals. Both difficulties disappear when the circle $x \in \TT$ is embedded as the unit circle $\partial\DD = \{z \in \CC : |z| = 1\}$ via $z = e^{2\pi i x}$ and evaluated at the origin $z = 0$ via Jensen's formula.
+
+\begin{lemma}[Unit-disk Jensen inequality]\label{lem:jensen-unit}
+Let $g : \CC \to \CC$ be holomorphic on an open neighborhood of the closed unit disk $\overline{\DD} = \{z \in \CC : |z| \le 1\}$ with $g(0) \ne 0$. Then
+\begin{equation}\label{eq:jensen-unit}
+  \log |g(0)| \;\le\; \int_0^1 \log \bigl|g(e^{2\pi i \theta})\bigr|\dd\theta,
+\end{equation}
+with equality whenever $g$ has no zeros in $\overline{\DD}$.
+\end{lemma}
+
+\begin{proof}
+By Jensen's formula on the closed disk of radius $1$ centered at $0$,
+\[
+  \int_0^1 \log \bigl|g(e^{2\pi i \theta})\bigr|\dd\theta \;=\; \log |g(0)| + \sum_{w \in \overline{\DD}\setminus\{0\}} \operatorname{ord}_w(g)\,\log\frac{1}{|w|},
+\]
+where the sum is finite because $g$ is holomorphic on a neighborhood of $\overline{\DD}$ and not identically zero. For every zero $w \in \overline{\DD} \setminus \{0\}$, one has $\operatorname{ord}_w(g) \ge 1$ and $0 < |w| \le 1$, so $\log(1/|w|) \ge 0$ (vanishing on $|w| = 1$). Hence every summand is nonnegative, yielding~\eqref{eq:jensen-unit}, and the sum vanishes identically when $g$ is zero-free on $\overline{\DD}$.
+\end{proof}
+
+\begin{proposition}[One-step operator-norm and diagonal lower bounds]\label{prop:one-step-lower}
+For every $k > 0$,
+\begin{equation}\label{eq:one-step-lower-both}
+  \log(\pi k) \;\le\; (\log M)\, D_1(k)
+  \qquad\text{and}\qquad
+  \frac{\log(\pi k)}{\log M} \;\le\; \int_{\TT^2} \ell_k(z)\dd m(z).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+Consider the quadratic polynomial $P_k : \CC \to \CC$ defined by
+\[
+  P_k(z) \;=\; \pi k\,(z^2 + 1) + (2 + i)z.
+\]
+Clearly $P_k$ is entire and $P_k(0) = \pi k > 0$. For any $z \in \partial\DD$, we have $|z| = 1$ and hence $z\overline{z} = 1$, so $z^2 + 1 = z(z + \overline{z}) = 2z\operatorname{Re} z$. Using $2\pi k = K$, we obtain for $|z| = 1$:
+\begin{equation}\label{eq:column-poly-circle}
+  P_k(z) \;=\; z\,\bigl(2 + K\operatorname{Re} z + i\bigr), \qquad
+  |P_k(z)| \;=\; \bigl|2 + K\operatorname{Re} z + i\bigr| \;=\; \sqrt{(2 + K\operatorname{Re} z)^2 + 1}.
+\end{equation}
+On the other hand, applying the matrix $A(v) = \bigl(\begin{smallmatrix} v & -1 \\ 1 & 0 \end{smallmatrix}\bigr)$ to the unit basis vector $e_1 = (1, 0)^{\mathsf{T}} \in \RR^2$ gives $A(v)e_1 = (v, 1)^{\mathsf{T}}$, which has Euclidean norm $\sqrt{v^2 + 1} \ge 1 > 0$. By definition of the operator norm, $\sqrt{v^2 + 1} = \|A(v)e_1\|_2 \le \|A(v)\|_{\opnorm}$. Setting $z = e^{2\pi i x}$ (so $\operatorname{Re} z = \cos(2\pi x)$ and $v = V_k(x)$) and applying Lemma~\ref{lem:jensen-unit} to $P_k$ yields
+\[
+  \log(\pi k) \;=\; \log|P_k(0)|
+  \;\le\; \int_0^1 \log\bigl|P_k(e^{2\pi i x})\bigr|\dd x
+  \;\le\; \int_0^1 \log \|A(V_k(x))\|_{\opnorm}\dd x.
+\]
+Since $d_k(z; 0, 1) = \log\|A(V_k(q_0))\|_{\opnorm} / \log M$ depends only on the first coordinate $q_0 \in \TT$ of $z = (q_0, q_{-1})$, Fubini's theorem gives $\int_0^1 \log\|A(V_k(x))\|_{\opnorm}\dd x = (\log M) D_1(k)$, proving the first inequality in~\eqref{eq:one-step-lower-both}.
+
+For the second inequality, replace $P_k$ by the real-coefficient quadratic polynomial
+\[
+  Q_k(z) \;=\; \pi k\,(z^2 + 1) + 2z.
+\]
+Again $Q_k(0) = \pi k > 0$, and on $|z| = 1$ the same factorization gives $Q_k(z) = z(2 + K\operatorname{Re} z)$, so $|Q_k(e^{2\pi i x})| = |2 + K\cos(2\pi x)| = |V_k(x)|$. Notice that although $|V_k(x)|$ vanishes at two points on the circle when $K > 2$, $\log|Q_k(e^{2\pi i x})|$ remains integrable on $[0, 1]$ as the boundary restriction of a nonzero polynomial, and Lemma~\ref{lem:jensen-unit} gives
+\[
+  \log(\pi k) \;=\; \log|Q_k(0)| \;\le\; \int_0^1 \log|V_k(x)|\dd x \;=\; (\log M)\int_{\TT^2} \ell_k(z)\dd m(z).
+\]
+Dividing by $\log M > 0$ completes the proof.
+\end{proof}
+
+To bound $D_1(k)$ from above without evaluating an elliptic integral, we construct an explicit zero-free quadratic polynomial on $\overline{\DD}$ that dominates the Frobenius norm of $A(V_k(x))$ on $\partial\DD$.
+
+\begin{proposition}[Zero-free majorant and one-step diagonal discrepancy]\label{prop:row-error}
+Suppose $k \in \RR$ satisfies $K = 2\pi k \ge 1550$. Then $\log M > 7$,
+\begin{equation}\label{eq:one-step-upper}
+  (\log M)\, D_1(k) \;\le\; \log(\pi k) + \frac{4}{K},
+\end{equation}
+and consequently
+\begin{equation}\label{eq:row-error-bound}
+  D_1(k) - \int_{\TT^2} \ell_k(z)\dd m(z) \;\le\; \frac{4}{7K}.
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+First, since $e < 2.72$, direct arithmetic gives $e^7 < (2.72)^7 = 1101.494488\ldots < 1554 \le K + 4 = M$, whence $\log M > 7$.
+
+Second, for any $w \in \RR$ and $u = (u_1, u_2)^{\mathsf{T}} \in \RR^2$, Cauchy--Schwarz (or expanding $(w^2 + 2)(u_1^2 + u_2^2) - ((w u_1 - u_2)^2 + u_1^2) = (u_1 + w u_2)^2 + u_2^2 \ge 0$) shows $\|A(w)u\|_2 \le \sqrt{w^2 + 2}\,\|u\|_2$, so
+\begin{equation}\label{eq:frobenius-step}
+  \|A(w)\|_{\opnorm} \;\le\; \sqrt{w^2 + 2} \qquad (w \in \RR).
+\end{equation}
+
+Now set $\varepsilon = 2/K > 0$ and define the quadratic polynomial
+\begin{equation}\label{eq:majorant-poly}
+  p_K(z) \;=\; \frac{K + \varepsilon + 3}{2} + 2z + \frac{K + \varepsilon - 3}{2}\,z^2 \qquad (z \in \CC).
+\end{equation}
+Since $K \ge 1550$, both $\frac{K + \varepsilon + 3}{2}$ and $\frac{K + \varepsilon - 3}{2}$ are positive, and for every $z \in \overline{\DD}$ ($|z| \le 1$),
+\[
+  \left|2z + \frac{K + \varepsilon - 3}{2}\,z^2\right|
+  \;\le\; 2 + \frac{K + \varepsilon - 3}{2}
+  \;=\; \frac{K + \varepsilon + 1}{2}
+  \;<\; \frac{K + \varepsilon + 3}{2} \;=\; |p_K(0)|.
+\]
+Hence $p_K(z) \ne 0$ for all $z \in \overline{\DD}$. Next, let $z = u + i s \in \partial\DD$ with $u, s \in \RR$ and $u^2 + s^2 = 1$. Since $\overline{z} = z^{-1}$, dividing~\eqref{eq:majorant-poly} by $z$ gives
+\[
+  \frac{p_K(z)}{z}
+  \;=\; \frac{K + \varepsilon + 3}{2}(u - i s) + 2 + \frac{K + \varepsilon - 3}{2}(u + i s)
+  \;=\; \bigl(2 + (K + \varepsilon)u\bigr) - 3 i s.
+\]
+Because $|z| = 1$, we have $|p_K(z)|^2 = (2 + (K + 2/K)u)^2 + 9s^2$. Using $K(2/K) = 2$, $u^2 + s^2 = 1$, $u \ge -1$, and $2/K \le 2/1550 < 1/4$, we compare $|p_K(z)|^2$ with $(2 + Ku)^2 + 2$:
+\begin{align*}
+  |p_K(z)|^2 - \bigl((2 + Ku)^2 + 2\bigr)
+  &\;=\; \frac{8u}{K} + 4u^2 + \frac{4u^2}{K^2} + 9s^2 - 2 \\
+  &\;=\; 4(u^2 + s^2) - 2 + 5s^2 + \frac{8u}{K} + \frac{4u^2}{K^2} \\
+  &\;=\; 2 + \frac{8u}{K} + 5s^2 + \frac{4u^2}{K^2} \;\ge\; 2 - \frac{8}{K} \;>\; 0.
+\end{align*}
+Combining this with~\eqref{eq:frobenius-step} at $w = 2 + Ku$ yields $\|A(2 + K\operatorname{Re} z)\|_{\opnorm} \le |p_K(z)|$ for every $z \in \partial\DD$. Because $p_K$ has no zeros in $\overline{\DD}$, equality holds in Lemma~\ref{lem:jensen-unit} for $p_K$:
+\[
+  (\log M)\, D_1(k)
+  \;=\; \int_0^1 \log\bigl\|A\bigl(2 + K\cos(2\pi x)\bigr)\bigr\|_{\opnorm}\dd x
+  \;\le\; \int_0^1 \log\bigl|p_K(e^{2\pi i x})\bigr|\dd x
+  \;=\; \log p_K(0).
+\]
+Finally, since $K/2 = \pi k$, $\varepsilon = 2/K \le 1$ for $K \ge 1550$, and $\log(1 + t) \le t$ for $t > -1$,
+\[
+  \log p_K(0) - \log(\pi k)
+  \;=\; \log\frac{K + 2/K + 3}{K}
+  \;=\; \log\!\left(1 + \frac{3 + 2/K}{K}\right)
+  \;\le\; \frac{3 + 2/K}{K}
+  \;\le\; \frac{4}{K},
+\]
+which establishes~\eqref{eq:one-step-upper}. Dividing~\eqref{eq:one-step-upper} by $\log M$, subtracting the second inequality in~\eqref{eq:one-step-lower-both}, and using $\log M > 7$ yields
+\[
+  D_1(k) - \int_{\TT^2} \ell_k(z)\dd m(z) \;\le\; \frac{4}{K\log M} \;\le\; \frac{4}{7K}. \qedhere
+\]
+\end{proof}
+
+We can now state the finite-length loss predicate to which the entire proof reduces.
+
+\begin{definition}[Uniform finite-length loss control]\label{def:loss-control}
+For $k \in \RR$, we say that \emph{uniform loss control} holds at $k$ if
+\begin{equation}\label{eq:loss-control-def}
+  2000^2\,\beta_n(k) \;<\; 35{,}200 \qquad \text{for every integer } n \ge 1.
+\end{equation}
+Notice that $\frac{35{,}200}{2000^2} = \frac{35{,}200}{4{,}000{,}000} = \frac{11}{1250} = 0.0088$, so~\eqref{eq:loss-control-def} is equivalent to $\beta_n(k) < \frac{11}{1250}$ for every $n \ge 1$.
+\end{definition}
+
+\begin{proposition}[Deduction of Theorem~\ref{thm:main-entropy} from uniform loss control]\label{prop:entropy-from-loss}
+Suppose $k \ge 1565/\pi$ (so $K = 2\pi k \ge 3130$) and uniform loss control~\eqref{eq:loss-control-def} holds at $k$. Then
+\[
+  0 \;<\; \log(\pi k) - \frac{11}{1250}\log(2\pi k + 4) \;\le\; h_m(f_k) \;<\; \infty.
+\]
+\end{proposition}
+
+\begin{proof}
+Since $K = 2\pi k \ge 3130 > 0$, we have $k > 0$ and $M = 2\pi k + 4 > 1$, so $\log M > 0$. By~\eqref{eq:loss-control-def}, $\beta_n(k) \le \frac{11}{1250}$ for every $n \ge 1$; passing to the limit as $n \to \infty$ gives $\lim_{n\to\infty} \beta_n(k) \le \frac{11}{1250}$. Substituting this upper bound and the one-step lower bound $\log(\pi k) \le (\log M) D_1(k)$ of Proposition~\ref{prop:one-step-lower} into Proposition~\ref{prop:pesin-bridge} yields
+\[
+  h_m(f_k) \;=\; (\log M) D_1(k) - (\log M)\lim_{n\to\infty} \beta_n(k)
+  \;\ge\; \log(\pi k) - \frac{11}{1250}\log(2\pi k + 4),
+\]
+with $h_m(f_k) < \infty$ already ensured by Proposition~\ref{prop:pesin-bridge}.
+
+To verify strict positivity of the lower bound, put $u = \pi k \ge 1565$. Then $\log u > 0$, $2u + 4 > 0$, and the elementary identity
+\[
+  u^2 - (2u + 4) \;=\; (u - 2)^2 + 2u - 8
+\]
+shows $0 < 2u + 4 < u^2$ since $(u - 2)^2 \ge 0$ and $2u - 8 \ge 3122 > 0$. Taking logarithms gives $\log(2\pi k + 4) < \log(u^2) = 2\log(\pi k)$, and therefore
+\[
+  \log(\pi k) - \frac{11}{1250}\log(2\pi k + 4)
+  \;>\; \left(1 - \frac{22}{1250}\right)\log(\pi k)
+  \;=\; \frac{614}{625}\log(\pi k) \;>\; 0. \qedhere
+\]
+\end{proof}
+
+\subsection{Non-Monotone First-Crossing Reduction and Two-Regime Split}\label{subsec:crossing-reduction}
+
+\correspondence{Implemented in \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold/\allowbreak Comparison/\allowbreak Crossing.lean} (\leanid{beta\_mul}, \leanid{distanceMean\_backstep}, \leanid{beta\_increment}, \leanid{first\_crossing\_exists}, \leanid{first\_overshoot}, \leanid{control\_of\_low\_comparison}) and \leanmod{StandardMap\allowbreak Moderate\allowbreak Threshold.lean} (\leanid{loss\_control}).}
+
+Because $n \mapsto \beta_n(k)$ need not be monotone, one cannot pass monotonically from a single finite length $n_0$ to all $n \ge 1$. Instead, subadditivity controls integer multiples $a n$ while a reverse triangle inequality controls the one-step jump from $N - 1$ to $N$. Together, these reduce all $n \ge 1$ to excluding a \emph{minimal first crossing} $N > n_0$.
+
+\begin{lemma}[Dilation monotonicity and single-step total-loss increment]\label{lem:beta-mul-increment}
+Let $k \ge 0$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{(Dilation monotonicity)} For all integers $n \ge 1$ and $a \ge 1$,
+  \begin{equation}\label{eq:beta-mul}
+    \beta_n(k) \;\le\; \beta_{a n}(k).
+  \end{equation}
+  \item \emph{(Reverse-triangle backstep)} For every $n \in \NN$, $D_n(k) \le D_{n+1}(k) + D_1(k)$, and hence
+  \begin{equation}\label{eq:beta-increment}
+    (n + 1)\,\beta_{n+1}(k) \;\le\; n\,\beta_n(k) + 2.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+(i) Iterating subadditivity $D_{m+n}(k) \le D_m(k) + D_n(k)$ from $D_0(k) = 0$ gives $D_{a n}(k) \le a\, D_n(k)$. Dividing by $a n > 0$ yields $\frac{D_{a n}(k)}{a n} \le \frac{D_n(k)}{n}$, so $\beta_n(k) = D_1(k) - \frac{D_n(k)}{n} \le D_1(k) - \frac{D_{a n}(k)}{a n} = \beta_{a n}(k)$.
+
+(ii) By cocycle composition and symmetry, for every $z \in \TT^2$,
+\[
+  d_k(z; 0, n) \;\le\; d_k(z; 0, n+1) + d_k(z; n+1, n) \;=\; d_k(z; 0, n+1) + d_k(z; n, n+1).
+\]
+Integrating over $(\TT^2, m)$ and using $\int_{\TT^2} d_k(z; n, n+1)\dd m(z) = D_1(k)$ gives $D_n(k) \le D_{n+1}(k) + D_1(k)$. Substituting~\eqref{eq:beta-D1-Dn} and $D_1(k) \le 1$ (which also holds trivially when $n = 0$ since $D_0(k) = 0$ and $\beta_0(k) = 0$),
+\begin{align*}
+  (n + 1)\beta_{n+1}(k) - n\beta_n(k)
+  &\;=\; \bigl((n+1)D_1(k) - D_{n+1}(k)\bigr) - \bigl(n D_1(k) - D_n(k)\bigr) \\
+  &\;=\; D_1(k) + D_n(k) - D_{n+1}(k)
+  \;\le\; 2 D_1(k) \;\le\; 2. \qedhere
+\end{align*}
+\end{proof}
+
+\begin{proposition}[First-crossing reduction and overshoot control]\label{prop:first-crossing-reduction}
+Fix $k \ge 0$, a scale factor $Q \ge 0$, a threshold level $b \ge 0$, and an initial block length $n_0 \ge 1$. For an integer $N \in \NN$, we say that $N$ is a \emph{$(Q, n_0, b)$-first crossing} at $k$ if
+\begin{equation}\label{eq:first-crossing-def}
+  N \ge n_0, \qquad Q\beta_N(k) \ge b, \qquad\text{and}\qquad Q\beta_j(k) < b \text{ for all } n_0 \le j < N.
+\end{equation}
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item If there exists an integer $n \ge 1$ such that $Q\beta_n(k) \ge b$, then there exists an integer $N \in \NN$ that is a $(Q, n_0, b)$-first crossing at $k$.
+  \item Suppose $Q\beta_{n_0}(k) < b$. Then every $(Q, n_0, b)$-first crossing $N$ satisfies $N > n_0$ and the overshoot bound
+  \begin{equation}\label{eq:first-overshoot}
+    N\bigl(Q\beta_N(k) - b\bigr) \;\le\; 2Q.
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+(i) Suppose $Q\beta_n(k) \ge b$ with $n \ge 1$. Applying Lemma~\ref{lem:beta-mul-increment}(i) with dilation factor $a = n_0 \ge 1$, the index $j_* = n_0 n$ satisfies $j_* \ge n_0$ (since $n \ge 1$) and $Q\beta_{j_*}(k) \ge Q\beta_n(k) \ge b$. Thus the subset $\{j \in \NN \mid j \ge n_0 \text{ and } Q\beta_j(k) \ge b\}$ is nonempty; its minimum element $N$ satisfies~\eqref{eq:first-crossing-def}.
+
+(ii) Since $Q\beta_{n_0}(k) < b \le Q\beta_N(k)$ and $N \ge n_0$, we must have $N > n_0$. Write $N = m + 1$ with $m \ge n_0$; by minimality in~\eqref{eq:first-crossing-def}, $Q\beta_m(k) < b$. Multiplying~\eqref{eq:beta-increment} at $n = m$ by $Q \ge 0$ gives
+\[
+  (m + 1)Q\beta_{m+1}(k) \;\le\; m Q\beta_m(k) + 2Q \;\le\; m b + 2Q.
+\]
+Subtracting $(m + 1)b$ from both sides yields $(m + 1)(Q\beta_{m+1}(k) - b) \le 2Q - b \le 2Q$, which is~\eqref{eq:first-overshoot}.
+\end{proof}
+
+Proposition~\ref{prop:first-crossing-reduction} explains how the global proof splits the closed ray $K = 2\pi k \ge 3130$ at $K = 10000$ into two overlapping closed regimes:
+\begin{itemize}[leftmargin=2.2em]
+  \item \textbf{Moderate regime ($3130 \le K \le 10000$):} Set $Q = 2000^2 = 4 \times 10^6$, $n_0 = 60{,}000$, and $b = 35{,}200$. We prove $2000^2\beta_{60000}(k) < 35{,}200$ directly (Section~\ref{sec:determinants-bonds}) and derive a contradiction from any $(2000^2, 60{,}000, 35{,}200)$-first crossing $N > 60{,}000$ (Sections~\ref{sec:long-returns}, \ref{sec:moderate-saddle-steer}, and~\ref{sec:moderate-beams-closure}). By Proposition~\ref{prop:first-crossing-reduction}(i), this implies $2000^2\beta_n(k) < 35{,}200$ for all $n \ge 1$.
+  \item \textbf{High regime ($K \ge 10000$):} Set $Q = 10^8$, $n_0 = 300{,}000$, and $b = 400{,}000$. We prove $10^8\beta_{300000}(k) < 300{,}000 < 400{,}000$ directly (Section~\ref{sec:determinants-bonds}) and derive a contradiction from any $(10^8, 300{,}000, 400{,}000)$-first crossing $N > 300{,}000$ (Section~\ref{sec:high-regime}). By Proposition~\ref{prop:first-crossing-reduction}(i), this implies $\beta_n(k) < \frac{400{,}000}{10^8} = \frac{1}{250} = 0.0040 < \frac{11}{1250} = 0.0088$ for all $n \ge 1$, establishing uniform loss control~\eqref{eq:loss-control-def} with room to spare.
+\end{itemize}
+
+The remainder of the paper is organized as follows:
+\begin{itemize}[leftmargin=2.2em]
+  \item \textbf{Section~\ref{sec:peaks-charts}} introduces normalized two-sided orbit fields, proves compactness and Borel measurability of the peak sets $R_3(k)$, $R_5(k)$, and $\chi(k) \subseteq R_5(k)$, develops the half-period monotone arc calculus with adaptive scale $\sigma(k)$, and establishes the two-scale near-resonant and non-resonant measure bounds on $R_5(k)$ and $\chi(k)$ via a sound fixed-point interval subdivision framework.
+  \item \textbf{Section~\ref{sec:determinants-bonds}} connects transfer products to tridiagonal continuant minors, proves the initial-length bounds at $n_0 = 60{,}000$ and $n_0 = 300{,}000$ by averaging against odd triangular weights and factoring consecutive companion phases, develops signed complex Schur-complement pivot deletion on variable principal minors, and proves the analytic reciprocal-envelope measure bound $\sigma(k)K\,m(R_3(k)) \le 5.7$.
+  \item \textbf{Section~\ref{sec:long-returns}} develops wave extraction and greedy disjoint excursion allocation on arbitrarily long blocks, together with arc-step denominators, iterative ledger policies, tilted daily walk rates, and the moderate-regime return budgets bounding full and cut return means.
+  \item \textbf{Section~\ref{sec:motion-decay}} studies linearized difference equations, discrete Green's kernels, distortion and second-derivative remainders along one-dimensional phase slices, pivot shadowing and Jacobian area transport, early-window zoom shields, and the multi-scale lattice record cascade converting uniform interval gap exclusions into exponential tail decay of capped peak scores.
+  \item \textbf{Section~\ref{sec:high-regime}} completes the proof on the upper ray $K \ge 10000$, coupling bidirectional failure frequencies at a crossing, reducing the score integral bound $C_N(k) \le 6200$ to rescaled patch gap exclusions, and proving those exclusions across all arm-speed ratios via polynomial root isolation and paired half-wave telescoping.
+  \item \textbf{Section~\ref{sec:moderate-saddle-steer}} develops the moderate-regime ($3130 \le K \le 10000$) balance cones, fixed-point joint survey contraction, summit relocation to maximal field entries, multi-step cell relay and stopping-time meter bounds, and radius-$12$ cell persistence for peak pricing.
+  \item \textbf{Section~\ref{sec:moderate-beams-closure}} establishes paired beam exclusions across unequal and comparable expansion rates on $3130 \le K \le 10000$, verifies the discrete risk and affine linear-programming comparison in the scaled peak mass $p = 2000^2 m(\chi(k)) \in [0, 0.294]$ ruling out any moderate-regime crossing, and synthesizes both regimes to complete Theorem~\ref{thm:main-entropy} and Corollary~\ref{cor:threshold-bound}.
+  \item \textbf{Appendix~\ref{sec:appendix-concordance}} provides a complete subsystem-by-subsystem concordance between the sections of this paper and all 424 source files of the Lean~4 formalization, together with the mechanical verification dossier.
+\end{itemize}
+
+\subsection{Formalization Provenance, Authorship Credit, and Mechanical Verification}\label{sec:provenance}
+
+\correspondence{The repository documents the Lean formalization and its verification in \leanmod{formalization.yaml}, \leanmod{README.md}, \leanmod{NOTICE}, \leanmod{comparator.json}, \leanmod{lean-\allowbreak toolchain}, \leanmod{lake-\allowbreak manifest.json}, and the scripts \leanmod{scripts/\allowbreak check-results.py}, \leanmod{scripts/\allowbreak check-lean-sources.py}, and \leanmod{scripts/\allowbreak validate-formalization.rb}.}
+
+Gemini Carbon High, run through \texttt{agy}, generated the first
+draft of this manuscript from the Lean~4 source repository
+\lean{StandardMap\allowbreak Moderate\allowbreak Threshold}~\cite{CaoRepo2026}.
+GPT-6.3 Astra, run through Codex with reasoning effort set to
+\texttt{xhigh}, revised the draft against the same source code.
+The revisions corrected discrepancies in definitions, hypotheses
+and numerical estimates and clarified how the proofs in the text
+correspond to Lean declarations.
+
+Formal verification covers the Lean declarations. The mathematical
+exposition has not itself been formally verified.
+The proofs here use their own notation, combine several lemmas and
+sometimes leave quantitative estimates to the named modules.
+Table~\ref{tab:proof-route} gives a reading path from the two exported
+statements to the main intermediate estimates. No independent human
+review of the exposition is claimed.
+
+Credit for the underlying mathematical results, formalization, and upstream libraries is recorded in the repository's Apache-2.0 metadata (\leanmod{formalization.yaml} and \leanmod{NOTICE}) as follows:
+\begin{enumerate}[label=(\arabic*),leftmargin=2.2em]
+  \item \emph{Original mathematical results and Lean~4 formalization.} The quantitative entropy lower bound (Theorem~\ref{thm:main-entropy}), the threshold corollary (Corollary~\ref{cor:threshold-bound}), and their core mathematical arguments are original work by Junyu Cao~\cite{CaoRepo2026}, who maintains the \lean{StandardMapModerateThreshold} formalization (\lean{junyucao1024/\allowbreak standard-map-moderate-threshold}, commit \lean{823d02b6\allowbreak e7db33dd\allowbreak 52534884\allowbreak 7de462f0\allowbreak 5e02aa0b}). As disclosed in \leanmod{formalization.yaml}, Cao developed the mathematical arguments in an unpublished private research note with the assistance of \lean{astra 6.3} in persistent mode, while \lean{OpenAI Codex} (\lean{GPT-6}) adapted the arguments for Lean~4, refined the analytic radius-three integration and coarse radius-five partition bounds, generated the packed integer interval witnesses, and executed local kernel checks.
+  \item \emph{Upstream dependencies and licensing.} The formalization is distributed under the Apache License, Version~2.0. Its 48-file subtree \leanmod{OAI/Dynamics/StandardMap} (9,019 lines) adapts the transfer-cocycle and Pesin-entropy portion of OpenAI's Apache-2.0 Lean~4 development~\cite{OpenAILargeParam2026} (commit \lean{d8a83e95\allowbreak f2784780\allowbreak 115951f4\allowbreak e26343f0\allowbreak de305676}), using the Lean~4.37.1 module port prepared in~\cite{CaoSmallParam2026} (commit \lean{60deead9\allowbreak 49182045\allowbreak 14163a86\allowbreak 26c50208\allowbreak c52f875c}); the present proof uses no small-parameter transfer theorem from~\cite{CaoSmallParam2026}. Repository layout and metadata validation follow \lean{PalomarTemplate}~\cite{PalomarTemplate2026}.
+  \item \emph{Verification.} The repository pins Lean~4.37.1~\cite{MouraUllrich2021}
+  and Mathlib~4.37.1~\cite{Mathlib2026}. Its local verification report
+  lists only \lean{propext}, \lean{Classical.choice} and \lean{Quot.sound}
+  for the two proofs. Separately, GitHub Actions run
+  \lean{52573796793} in the Palomar submission repository completed
+  successfully~\cite{PalomarRun2026}. As of this revision, the
+  formalization has yet to be registered with Palomar.
+  Appendix~\ref{sec:appendix-concordance} gives the scope of the checks.
+\end{enumerate}

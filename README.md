@@ -1,9 +1,14 @@
 # A moderate threshold for positive metric entropy of the standard map
 
-We prove that the sine standard map on the unit two-torus has positive
+We prove that the standard map on the unit two-torus has positive
 metric entropy for every real $`k \geq 1565/\pi`$. In the angular
 normalization $`K = 2\pi k`$, this covers the entire range $`K \geq 3130`$,
 including the endpoint and all resonant parameters.
+
+The accompanying preprint was submitted to Hexagon and is available as
+[hexagon:2612.12012v2](https://hexagonmath.org/2612.12012v2).
+Appendix A of the [paper](docs/hexagon/main.pdf) connects the proof to
+the Lean declarations. The [LaTeX sources](docs/hexagon/) are included here.
 
 ## Main theorem
 

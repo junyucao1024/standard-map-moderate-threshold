@@ -1,0 +1,1359 @@
+\section{Moderate-Kick Summit Accounting, Joint Survey Contraction, and Peak Pricing}\label{sec:moderate-saddle-steer}
+\correspondence{This section presents the mathematical content of the Lean~4 modules under \lean{StandardMap\allowbreak Moderate\allowbreak Threshold/\allowbreak Balance/}, \lean{Survey/}, \lean{Steer/}, \lean{Saddle/}, \lean{Relay/}, \lean{Lens/}, \lean{Transit/}, \lean{Prism/}, \lean{Spill/}, \lean{Meter/}, \lean{Finish/}, \lean{Trial/}, and \lean{Slope/}, culminating in \lean{Steer.\allowbreak projected\_income}, \lean{Saddle.\allowbreak necessary\_bounds}, and \lean{Slope.\allowbreak fee\_bound}.}
+
+On the high-parameter ray $K = 2\pi k \ge 10000$, the target expansion-loss threshold $\beta_n(k) < 1/250$ is small enough that any hypothetical minimal crossing $N > 300{,}000$ can be ruled out
+by splitting long return excursions directly at their time-maximum distance from the left endpoint and pricing deep visits through radius-five fields on initial slice cells of width $M^{-10}$.
+Once the angular kick drops into the moderate regime
+\[
+  3130 \;\le\; K \;=\; 2\pi k \;\le\; 10000, \qquad M \;=\; K + 4 \;\in\; [3134,\, 10004],
+\]
+four structural obstacles force a substantially finer accounting architecture, developed throughout this section across the preliminary base interval $1550 \le K \le 10000$ (where $M \ge 1554$
+and $L = \log M > 7.3485$) and specialized at the crossing horizon $N > 60{,}000$ on $3130 \le K \le 10000$:
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \emph{Reversible denied-growth tallies.} Because the moderate target predicate
+  \[
+    x_n(k) \;=\; 2000^2\,\beta_n(k) \;<\; 35{,}200 \qquad \Bigl(\beta_n(k) \;<\; \frac{11}{1250} \;=\; 0.0088\Bigr)
+  \]
+  permits a larger deficit than on the upper ray. We use a reversible mixed
+  row budget and expand marked long witnesses over a $706$-date window.
+  \item \emph{Coupling the two directions.} We estimate the joint
+  frequency of two finite-time tests without assuming independence.
+  We invert the shift along each stopped branch, restore the original
+  potential at row zero in a determinant ratio and integrate over
+  sine-biased stripes. This gives the coefficients in the bounds on the
+  totals.
+  \item \emph{Summit relocation and endpoint height.} At $M \approx 3134$, splitting a return segment $[a,b]$ at an arbitrary maximizer of
+  $i \mapsto d(a,i)$ loses too much logarithmic height when adjacent cocycle entries experience partial cancellation. Whenever an excursion rises more than $2752$ base-$M$ units above its return
+  level, we relocate the split to the index $e \in [a+2751, b-2751]$ maximizing the modulus of an exact cocycle vector sequence, producing an exact normalized admissible field centered inside the
+  radius-twelve peak set $\chi(k)$ and recovering $2\,d(a,e)$ from the two endpoint pairs of the normalized field.
+  \item \emph{Multi-stage cell relays and radius-twelve persistence.} Pricing the resulting peak wage linearly in the scaled peak area
+  $p = 2000^2\,m(\chi(k))$ demands initial slice cells of width $M^{-18} \le b-a \le 2 M^{-18}$---on which a single exact radius-twelve witness forces the entire cell into $\chi(k)$---paired
+  with a twenty-step early relay, record-adapted lens charts, continued-fraction prism continuation, hyperbolic spill integration, stopped exponential meter moments, and a discrete lattice risk
+  schedule.
+\end{enumerate}
+
+\subsection{Balance Cones, Denied-Growth Witnesses, and Survey Tallies}\label{subsec:balance-cones-survey}
+\correspondence{This subsection corresponds to \lean{Balance/\allowbreak Cone.lean}, \lean{Rows.lean}, \lean{Physical.lean}, \lean{Witness.lean}, \lean{Purse.lean}, \lean{Denied.lean}, \lean{Local.lean}, and \lean{Tally.lean}, together with \lean{Survey/\allowbreak Shift.lean} and \lean{Range.lean}, notably \lean{Balance.\allowbreak forced}, \lean{Balance.\allowbreak Mature.\allowbreak late}, \lean{Balance.\allowbreak Purse.\allowbreak failed\_count}, \lean{Balance.\allowbreak Regular.\allowbreak wide}, \lean{Balance.\allowbreak Regular.\allowbreak tally}, \lean{Survey.\allowbreak overshoot}, \lean{Survey.\allowbreak Allowance.\allowbreak wide\_le}, and \lean{Survey.\allowbreak Allowance.\allowbreak tally\_le}.}
+
+Fix $k > 0$ with $1550 \le K = 2\pi k \le 10000$, growth base $M = K + 4 \ge 1554$, and logarithmic base $L = \log M$. Along the orbit of $z \in \TT^2$ under $S_k$, let $\theta_i \in \TT$ denote
+the first coordinate of $S_k^i(z)$, $v_i(z) = 2 + K\cos(2\pi \theta_i) \in [2-K, 2+K]$ the transfer potential, and
+\[
+  A(v) \;=\; \begin{pmatrix} v & -1 \\ 1 & 0 \end{pmatrix} \;\in\; \mathrm{SL}_2(\RR)
+\]
+the single-step companion matrix. For integers $a \le b$, the base-$M$ logarithmic product distance is
+\begin{equation}\label{eq:mod-prod-dist}
+  d_z(a,b) \;=\; \frac{1}{L}\log \bigl\|A(v_{b-1}(z))\cdots A(v_a(z))\bigr\|_{\opnorm},
+\end{equation}
+extended symmetrically to $b < a$ by $d_z(b,a) = d_z(a,b)$, since $\|g^{-1}\|_{\opnorm} = \|g\|_{\opnorm}$ for all $g \in \mathrm{SL}_2(\RR)$. Suppressing the subscript $z$ when a single orbit
+is fixed, we write
+\[
+  s_i \;=\; d(i,i+1) \;=\; \frac{1}{L}\log\bigl\|A(v_i)\bigr\|_{\opnorm} \;\in\; [0,1], \qquad
+  \ell_i \;=\; \frac{1}{L}\log|v_i|\quad(v_i\ne0),
+\]
+and define the clipped row weight and reversible mixed row weight by
+\begin{equation}\label{eq:mod-clipped-mixed-weights}
+  w_i \;=\; \frac{1}{L}\log\max\!\Bigl(\frac{M}{6},\; |v_i| + 2\Bigr), \qquad
+  \tilde{w}_i \;=\; 0.999\,s_i + 0.001\,w_i.
+\end{equation}
+Because $M \ge 1554$ implies $\log(M/6)/\log M = 1 - \log 6/\log M \ge 1 - \log 6/\log 1554 > 0.756$ and $|v_i| + 2 \le K + 4 = M$, every site satisfies $w_i \in [0.756, 1]$ and $s_i \le w_i$.
+For any integer endpoints $a,b \in \ZZ$ with $a \le b$, the \emph{reversible segment bill} is defined by
+\begin{equation}\label{eq:mod-segment-bill}
+  B(a,b) \;=\; \max\Biggl(\sum_{i=a}^{b-1} \tilde{w}_i,\; 0.756\,(b-a)\Biggr), \qquad B(b,a) \;=\; B(a,b).
+\end{equation}
+
+Our first lemma quantifies the mandatory single-step row-norm drop whenever a short block fails to achieve $74.6\%$ of its clipped row-weight sum.
+
+\begin{lemma}[Frobenius-to-operator short-block cone drop]\label{lem:cone-drop}
+Let $1550 \le K \le 10000$ and let $a < b$ be integers with $n = b - a \ge 2$. Define
+\[
+  \rho(n) \;=\;
+  \begin{cases}
+    0.360, & n = 2,\\
+    0.472, & n \in \{3, 4\},\\
+    0.532, & n \ge 5.
+  \end{cases}
+\]
+If $d(a,b) < 0.746 \sum_{i=a}^{b-1} w_i$, then
+\begin{equation}\label{eq:cone-forced-drop}
+  \sum_{i=a}^{b-1} s_i + \rho(n) \;\le\; \sum_{i=a}^{b-1} w_i.
+\end{equation}
+\end{lemma}
+
+\begin{proof}
+Write $S=\sum_{i=a}^{b-1}s_i$ and $W=\sum_{i=a}^{b-1}w_i$. Suppose $W-S<\rho(n)$.
+Use the following constants in the three length ranges.
+\[
+\begin{array}{c|rrrr}
+ n&r&e&h&c_0\\ \hline
+ 2&0.396&0.011&4&15\\
+ 3,4&0.284&0.028&3&7\\
+ \ge 5&0.224&0.067&2&3.7
+\end{array}
+\]
+In each row $\rho(n)=0.756-r$. Since $0\le w_i-s_i\le W-S$, every $s_i$ exceeds $r$.
+Set $X=\|A(v_i)\|_{\opnorm}$ and $Y=|v_i|$. The inequalities
+$h\log 2\le 7.3485r\le Lr$ and $X^2\le Y^2+2$ give $X\ge 2^h$ and
+$Y\ge c_0$ because $c_0^2+2\le 4^h$. The table also gives
+$7.3485e(c_0-1)\ge 1+1/c_0$. Consequently
+\[
+ X\le \sqrt{Y^2+2}\le Y+1/Y\le (1+7.3485e)(Y-1),
+ \qquad \log_M(Y-1)\ge s_i-e.
+\]
+Here the last inequality uses $\log(1+7.3485e)\le Le$.
+Since $Y\ge 2$, the cone $|u_2|\le |u_1|$ is invariant and the first
+coordinate grows in modulus by a factor at least $Y-1$. Starting with
+$(1,0)^\top$ gives $d(a,b)\ge S-ne$. In each range the smallest allowed
+$n$ already satisfies $\rho(n)\le n(0.254\cdot0.756-e)$. Hence
+\[
+ d(a,b)> W-\rho(n)-ne\ge W-0.254\cdot0.756n\ge 0.746W,
+\]
+contradicting the hypothesis.
+\end{proof}
+
+We next record the structural properties of the segment bill $B(a,b)$ and the almost-everywhere pathwise error processes extracted from the long-excursion and short-trail return machinery. For
+$z \in \TT^2$ and $i \in \ZZ$, let $y_i(z) \ge 0$ and $z_i(z) \ge 0$ denote the full and clipped trail errors at site $i$, let $p_i(z) = \mathbf{1}_{\chi(k)}(S_k^i(z))$ be the indicator of the
+radius-twelve peak event $\chi(k)$, let $\delta^{\mathrm{phys}}_i(z) \ge 0$ be the single-step physical bridge debit, and set $q_i(z) = z_i(z) + \delta^{\mathrm{phys}}_i(z)$.
+
+\begin{lemma}[Reversibility, shift inequality, and almost-everywhere pathwise regularity]\label{lem:bill-regularity}
+Let $1550\le K\le10000$. Parts~(a) and~(b) hold along every orbit in $\TT^2$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item For all $a \le b \le c$, $0.756(b-a) \le B(a,b) \le b-a$, $B(a,c) \le B(a,b) + B(b,c)$, and $B$ is invariant under the time-reversal cofactor
+  path $(v_i)_{i=a}^{b-1} \mapsto (v_{a+b-1-i})_{i=a}^{b-1}$.
+  \item For all $t \le a \le b$, the backward shift inequality holds:
+  \begin{equation}\label{eq:bill-shift}
+    B(t,b) + 0.244\,(a - t) \;\ge\; B(a,b) + d(t,a).
+  \end{equation}
+  \item For $m$-almost every $z \in \TT^2$, all potentials are nonzero and all integers $a \le b$ satisfy
+  \begin{align}
+    \sum_{i=a}^{b-1} \ell_i &\;\ge\; 0.87\,(b-a) - 60 - \sum_{i=a}^{b-1} y_i, \label{eq:reg-row-lower}\\
+    \sum_{i=a}^{b-1} w_i &\;\le\; \sum_{i=a}^{b-1} \ell_i + 0.0323\,(b-a) + 35.15 + \sum_{i=a}^{b-1} z_i, \label{eq:reg-weight-upper}
+  \end{align}
+  and whenever $b - a \le 580{,}000$ and $\sum_{i=a}^{b-1} p_i = 0$,
+  \begin{equation}\label{eq:reg-peakfree-bridge}
+    \sum_{i=a}^{b-1} w_i \;\le\; d(a,b) + 0.0323\,(b-a) + 35.25 + \sum_{i=a}^{b-1} q_i.
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+Part~(a) follows immediately from $\tilde{w}_i \in [0.999 s_i + 0.000756, 1] \subset [0,1]$, $\max(X_1+X_2, Y_1+Y_2) \le \max(X_1,Y_1) + \max(X_2,Y_2)$, and the identity
+$\|A(v)\|_{\opnorm} = \|A(v)^{-1}\|_{\opnorm}$ under matrix transposition and symplectic reversal. For~(b), subadditivity of $d$ gives $d(t,a) \le \sum_{i=t}^{a-1} s_i$. Since
+$s_i \le w_i \le 1$, we have both $\tilde{w}_i + 0.244 = 0.999 s_i + 0.001 w_i + 0.244 \ge s_i + 0.244 > s_i$ and $0.756 + 0.244 = 1 \ge s_i$ for each $i \in [t,a)$. Summing over $i \in [t,a)$
+yields $\sum_{i=t}^{a-1} \tilde{w}_i + 0.244(a-t) \ge d(t,a)$ and $0.756(a-t) + 0.244(a-t) \ge d(t,a)$, so adding $\sum_{i=a}^{b-1}\tilde{w}_i$ and $0.756(b-a)$ respectively and taking maxima
+gives \eqref{eq:bill-shift}. For~(c), the zero set of the potential is a finite union of
+vertical circles, so its countably many iterates are null. On the remaining full-measure set
+apply \eqref{eq:full-interval-bound} and \eqref{eq:cut-interval-bound}
+of Theorem~\ref{thm:moderate-return-means} with
+$y_i=\mathcal E_{\mathrm{full},k}(S_k^i z)$ and
+$z_i=\mathcal E_{\mathrm{cut},k}(S_k^i z)$.
+Rounding $0.032298$ up to $0.0323$ gives \eqref{eq:reg-row-lower} and
+\eqref{eq:reg-weight-upper}, as in \lean{Saddle.accounts}. Since $\ell_i\le s_i$,
+both remain true with $s_i$ in place of $\ell_i$. We keep the stronger form for
+the summit calculation below. On a nonempty peak-free segment of length at most
+$580{,}000$, \lean{Bridge.clear} and the determinant estimate give
+\[
+ \sum_{i=a}^{b-1}(\ell_i-\delta^{\mathrm{phys}}_i)
+ \le \log_M\!\left(M^{d(a,b)}+M^{-d(a,b)}\right)
+ \le d(a,b)+\log_M 2 \le d(a,b)+0.10.
+\]
+Substituting in \eqref{eq:reg-weight-upper} proves \eqref{eq:reg-peakfree-bridge}.
+The empty segment satisfies it directly.
+\end{proof}
+
+To localize where expansion loss occurs along an orbit, we introduce a slowly growing prefix cutoff and two denied-growth modes (narrow and wide).
+
+\begin{definition}[Moving cutoff, prefix qualification, and denied-growth suffix witnesses]\label{def:denied-witness}
+For $j \in \NN$, define the \emph{moving cutoff}
+\begin{equation}\label{eq:moving-cutoff}
+  \kappa(j) \;=\; 51 + \Bigl\lfloor \frac{j}{10{,}000}\Bigr\rfloor \;\le\; 51 + 0.0001\,j.
+\end{equation}
+Define the narrow and wide target slopes $\rho_{\mathrm{nar}} = 0.601$ and $\rho_{\mathrm{wide}} = 0.603$, and the corresponding reserves
+\[
+  R_{\mathrm{nar}}(j) \;=\; 0, \qquad
+  R_{\mathrm{wide}}(j) \;=\; \min\bigl(431.12,\; \max(0,\; 0.23\,(j - 220))\bigr).
+\]
+Use two prefix profiles, indexed by $h\in\{0,1\}$:
+\[
+ \eta_1(i)=0.778,\qquad
+ \eta_0(i)=
+ \begin{cases}0.7365&2\le i\le5,\\0.73&\text{otherwise}.\end{cases}
+\]
+The second formula is \lean{Glide.startRate} from \eqref{eq:sec5-glide-hyp}.
+For $1\le i\le304$ the prefix test at $a$ is
+$d(a,a+i)\ge\eta_h(i)\sum_{r=a}^{a+i-1}w_r$.
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item Write $\mathrm{Mature}_h(a)$ when all these tests hold and
+  $\mathrm{Pass}_h(a)$ when they hold for every peak-free prefix $[a,a+i)$.
+  Write $\mathrm{Ready}_h(a)$ for $\mathrm{Pass}_h(a)$ together with
+  no peak on $[a,a+36)$. Backward tests use the reversed path with
+  potentials $v_{-i-1}$, so their prefixes at $a$ are $[a-i,a)$.
+  \item For $\bullet \in \{\mathrm{nar}, \mathrm{wide}\}$, an integer $j \ge 304$ is a \emph{forward $\bullet$-denied-growth witness} at $a$ if
+  \begin{equation}\label{eq:suffix-failure}
+    d(a, a+j) - d\bigl(a, a+\kappa(j)\bigr) \;\le\; \rho_{\bullet}\,B\bigl(a+\kappa(j), a+j\bigr) + R_{\bullet}(j),
+  \end{equation}
+  and a \emph{backward $\bullet$-denied-growth witness} at $a$ if $d(a-j, a) - d(a-\kappa(j), a) \le \rho_{\bullet}\,B(a-j, a-\kappa(j)) + R_{\bullet}(j)$.
+\end{enumerate}
+\end{definition}
+
+For a horizon $m$, put $H_m=\max(1024,m)$. Write
+$\mathrm{Late}_{\bullet}(a,m)$ if \eqref{eq:suffix-failure} holds for
+some $304\le j\le H_m$. Write $\mathrm{Seen}_{\bullet}(a,m)$ for the
+same test with $\rho_\bullet$ increased by $0.0001$.
+The event used in the joint test is
+\[
+ \mathrm{Alt}_{\bullet,h}(a,m)=\mathrm{Ready}_h(a)\ \cap\
+ \left(\Big\{\sum_{i=a}^{a+303}p_i\ge1\Big\}\ \cup\
+        \mathrm{Late}_{\bullet}(a,m)\right).
+\]
+
+\begin{proposition}[Suffix witness extraction and unqualified-date counting]\label{prop:mature-late-and-failed}
+Let $1550\le K\le10000$. Work on the full-measure set of
+Lemma~\ref{lem:bill-regularity}(c).
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item If $\mathrm{Mature}_h(a)$ holds and
+  $d(a,a+n)\le\rho_{\bullet}B(a,a+n)+R_{\bullet}(n)$ for some $n\ge1$,
+  then a witness \eqref{eq:suffix-failure} occurs with $304\le j\le n$.
+  \item For integers $a\le b$ the forward failure count satisfies
+  \begin{equation}\label{eq:failed-qual-bound}
+    \#\{i\in[a,b)\cap\ZZ:\neg\mathrm{Pass}_1(i)\}
+    \le0.1927(b-a)+210+6\sum_{i=a}^{b+303}q_i .
+  \end{equation}
+  For backward failures on $(a,b]$ the sum runs from $a-304$ to $b-1$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), $B(a,a+i)\le\sum_{r=a}^{a+i-1}w_r$ and
+$(0.73-0.603)0.756i>R_{\mathrm{wide}}(i)$ for $1\le i\le304$.
+Thus no such $n$ is at most $304$. If $n>304$ fails the suffix
+test, subtract the strict reverse of \eqref{eq:suffix-failure} from
+the assumed bound. By subadditivity of $B$,
+$d(a,a+\kappa(n))<\rho_\bullet B(a,a+\kappa(n))$.
+The reserve is nonnegative, so we may repeat with $1\le\kappa(n)<n$.
+
+For (b), set $f_i=w_i-\ell_i+\delta^{\mathrm{phys}}_i\ge0$.
+On a peak-free prefix $[u,v)$ failing the hard test, put
+$W=\sum_{i=u}^{v-1}w_i$ and $d=d(u,v)$. The determinant bound gives
+\[
+ \sum(\ell_i-\delta^{\mathrm{phys}}_i)
+ \le \log_M(M^d+M^{-d})
+ \le \log_M(M^{0.778W}+M^{-0.778W})\le0.7782W .
+\]
+Indeed $W\ge0.756$ and the last surplus is at most $1/(M\log M)$.
+Thus $\sum f_i\ge0.2218W\ge0.16767$ times the length.
+Starting at $a$, skip a passing date and otherwise take a failing
+prefix and advance to its end. At the first end $j\ge b$ this yields
+\[
+ 0.16767\bigl(\#\text{ failures in }[a,b)+j-b\bigr)
+ \le\sum_{i=a}^{j-1}f_i
+ \le0.0323(j-a)+35.15+\sum_{i=a}^{j-1}q_i
+\]
+by \eqref{eq:reg-weight-upper}. Use $j\le b+304$, absorb the excess
+length and divide by $0.16767$. Reversing the path gives the other bound.
+\end{proof}
+
+For $x\in[0,1]$ use the weight $r_x(i)=1-x+xs_i$. The marginal
+$\nu_\bullet(k,x,m)$ is the integral of $r_x(0)$ over
+$\mathrm{Seen}_\bullet(0,m)$, with no prefix restriction. Set
+\[
+ \varepsilon_{\mathrm{early}}(k)=268\,m(R_5(k)),\qquad
+ \tilde\nu_\bullet(k,x,m)=\nu_\bullet(k,x,m)+\varepsilon_{\mathrm{early}}(k).
+\]
+Here $m(\cdot)$ denotes area even when the horizon is also denoted by $m$.
+Let $\iota$ interchange the two companion coordinates.
+For $\bullet=\mathrm{wide}$ use $h=1$ and for $\bullet=\mathrm{nar}$ use $h=0$.
+Define
+\[
+ \mathcal J_\bullet(m,l)=\mathrm{Alt}_{\bullet,h}(0,m)
+     \cap\iota^{-1}\mathrm{Alt}_{\mathrm{nar},h}(0,l),\qquad
+ \nu_{\mathrm{joint}}(k,x,\bullet,m,l)
+    =\int_{\mathcal J_\bullet(m,l)}r_x(0)\dd m .
+\]
+Thus the backward test always uses the narrow slope and shares
+the forward prefix profile. The scaled survey totals are
+\begin{align}
+  S_{\bullet}(k,x,N) &= \frac{2000^2}{N}\sum_{i=0}^{N-1} \tilde{\nu}_{\bullet}(k,x,N-i), \label{eq:survey-total-def}\\
+  J_{\bullet}(k,x,N) &= \frac{2000^2}{N}\sum_{i=0}^{N-1} \nu_{\mathrm{joint}}(k,x,\bullet,N-i,i). \label{eq:survey-joint-def}
+\end{align}
+The gain used below is
+\begin{equation}\label{eq:balance-gain-x}
+  \gamma(x)=2.315(1-x)+2.014x .
+\end{equation}
+
+\begin{proposition}[First-crossing overshoot and stationary survey bounds]\label{prop:survey-bounds}
+Let $3130 \le K \le 10000$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item Suppose $N \in \NN$ is a moderate-regime minimal crossing, meaning $N \ge 60{,}000$, $x_N(k) \ge 35{,}200$, and $x_j(k) < 35{,}200$ for all
+  $60{,}000 \le j < N$. Then $N > 60{,}000$ and
+  \begin{equation}\label{eq:first-crossing-overshoot}
+    x_N(k) \;=\; 2000^2\,\beta_N(k) \;\le\; 35{,}334.
+  \end{equation}
+  \item Let $Y, Z, G, P \ge 0$ be parameter allowances satisfying
+  \[
+    2000^2 \int_{\TT^2} y_0\dd m \le Y, \quad
+    2000^2 \int_{\TT^2} z_0\dd m \le Z, \quad
+    2000^2 \int_{\TT^2} q_0\dd m \le G, \quad
+    2000^2\,m(\chi(k)) \le P.
+  \]
+  Then $2000^2\,\varepsilon_{\mathrm{early}}(k) \le 201$, and for every $N \ge 60{,}000$ and $x \in [0,1]$,
+  \begin{align}
+    S_{\mathrm{wide}}(k,0,N) &\;\le\; 3.098\,x_N(k) + 1.022\,\bigl(1.24\,Y + 1.88\,Z + 3150\,P + 26.54\,G\bigr) + 201, \label{eq:wide-survey-le}\\
+    S_{\mathrm{nar}}(k,x,N) &\;\le\; \gamma(x)\,x_N(k) + \frac{J_{\mathrm{wide}}(k,0,N)}{0.6146} + \Phi_{\mathrm{fix}}(Y,G,P), \label{eq:narrow-survey-le}
+  \end{align}
+  where the fixed survey constant is
+  \begin{equation}\label{eq:survey-fixed-def}
+    \begin{aligned}
+      \Phi_{\mathrm{fix}}(Y,G,P) \;=\;& 2.8\,Y + 1.022\,(2582\,P + 10.14\,G) + 0.575\,(1059 + 3012\,P)\\
+      &+ \frac{1.022\,(12\,G + 72\,P)}{0.6146} + 201.
+    \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For~(a), the starting-length tridiagonal determinant theorem gives $x_{60000}(k) < 35{,}200$ for all $K \ge 3130$, so $N \neq 60{,}000$ and hence $N \ge 60{,}001$. Since $N-1 \ge 60{,}000$,
+minimality implies $x_{N-1}(k) < 35{,}200$. Applying the single-step reverse-triangle increment inequality $N\,\beta_N(k) \le (N-1)\,\beta_{N-1}(k) + 2$ scaled by $2000^2$ yields
+\[
+  N\bigl(x_N(k) - 35{,}200\bigr) \;\le\; (N-1)\bigl(x_{N-1}(k) - 35{,}200\bigr) + 2 \times 2000^2 \;<\; 8 \times 10^6,
+\]
+whence $x_N(k) < 35{,}200 + 8\times 10^6 / 60{,}000 = 35{,}333.\overline{3} < 35{,}334$.
+
+For (b), \lean{Low.radius\_mass} gives $2000^2m(R_5(k))\le0.294$,
+so the early allowance is at most $268\cdot0.294\le201$ in scaled units.
+We describe the pathwise estimates used in \leanmod{Survey/Range.lean}
+and their averaging. Write $\Sigma_{a,b}X=\sum_{i=a}^{b-1}X_i$,
+$E_N=\Sigma_{0,N}s-d(0,N)$, and let $u_i^\bullet$ be $r_x(i)$
+times the indicator of $\mathrm{Seen}_\bullet(i,N-i)$, taking
+$x=0$ for the wide mode. The wide estimate
+(\lean{Balance.Regular.wide}) is
+\[
+ \Sigma_{0,N}u^{\mathrm{wide}}
+ \le 3.098E_N+\Sigma_{0,N+1024}(1.24y+1.88z+3150p+26.54q).
+\]
+All four error processes are nonnegative and stationary. Extending
+the interval by at most $1314$ dates multiplies the expectation of
+their sums by at most $1.022$ for $N\ge60000$. This proves
+\eqref{eq:wide-survey-le}.
+
+For the narrow tally, call $a$ internal if it has a witness at slope
+$0.6011$ with $2350\le j\le N-a$. A date $i$ is marked if $i+1\ge2920$
+and some $1460\le j\le i+1$ has
+\[
+ d(i+1-j,i+1)\le4+\log_M(j/1460).
+\]
+The mark is recent at $a$ if it occurs in $[a-80,a]$.
+Let $\mathcal M$ consist of internal starts in $[0,N)$ with a recent
+mark, and put $g_t=\mathbf1_{\mathcal J_{\mathrm{wide}}(N-t,t)}(S_k^t z)$
+on $[0,N)$ and zero elsewhere. Then \lean{Balance.marked\_cost} gives
+\begin{equation}\label{eq:marked-covering-06146}
+ 0.6146\sum_{a\in\mathcal M}u_a^{\mathrm{nar}}\le
+ \Sigma_{0,N}g+12\Sigma_{-757,N+557}q+72\Sigma_{-488,N+289}p .
+\end{equation}
+In detail, \lean{Balance.around} propagates the two tests to
+$[a-452,a+253]$ wherever both hard readiness conditions hold.
+The two failure bounds \eqref{eq:failed-qual-bound} leave the
+coefficient $1-2\cdot0.1927=0.6146$ and a boundary cost $420$.
+The delayed payments account for the $q$ terms, and peaks within
+the two length-$36$ prefixes account for the $p$ terms.
+The covering lemma \lean{Balance.expand} absorbs the boundary cost
+on each expanded component since $0.6146(452+253)>420$.
+
+For the remaining starts the forecast at $a$ uses the incoming loss
+$I(b,t)=s_{t-1}-d(b,t)+d(b,t-1)$. With $t=a+1$, put
+\[
+ F_a=\frac1{1460}\sum_{j=1460}^{2919}I(t-j,t)
+     +\frac{2920M^{-4}}{L}+\mathbf1_{\{a<2920\}}I(0,t).
+\]
+The short-witness and unmarked estimates combined with
+\eqref{eq:marked-covering-06146} give \lean{Balance.Regular.tally},
+\begin{align*}
+ \Sigma_{0,N}u^{\mathrm{nar}} \le{}& \gamma(x)E_N+
+  2.8\Sigma_{0,N}y+\Sigma_{0,N+1024}(2582p+10.14q)+0.575\Sigma_{0,N}F\\
+ &+\bigl(\Sigma_{0,N}g+12\Sigma_{-757,N+557}q+72\Sigma_{-488,N+289}p\bigr)/0.6146 .
+\end{align*}
+With $D'_j=j\beta_j(k)$, stationarity and telescoping give
+\[
+ \int\Sigma_{0,N}F\dd m
+ =N\left(\frac{D'_{2919}-D'_{1459}}{1460}+\frac{2920M^{-4}}{L}\right)+D'_{2920}.
+\]
+Use $0\le D'_{1459}$, $D'_{2919}\le D'_{2920}$ and the even-window
+bound $2000^2D'_{2920}\le2920(516+0.503\cdot2920P)$.
+The scaled mean forecast is at most $1059+3012P$
+(\lean{Survey.predict\_le}). Averaging the tally and adding the early
+allowance yields \eqref{eq:narrow-survey-le}.
+\end{proof}
+
+\subsection{Bidirectional Steering, Moving-Stripe Jacobians, and Affine Survey Contraction}\label{subsec:steer-contraction}
+\correspondence{This subsection corresponds to \lean{Steer/\allowbreak Dates.lean}, \lean{Screen.lean}, \lean{Physical.lean}, \lean{Inverse.lean}, \lean{Bias.lean}, \lean{Area.lean}, \lean{Cycle.lean}, \lean{Pair.lean}, \lean{Count.lean}, and \lean{Projection.lean}, including \lean{Steer.\allowbreak Branch.\allowbreak cancel}, \lean{Steer.\allowbreak jac\_lower}, \lean{Steer.\allowbreak Branch.\allowbreak ratio\_product}, \lean{Steer.\allowbreak Branch.\allowbreak bend}, \lean{Steer.\allowbreak minimum}, \lean{Steer.\allowbreak broad}, \lean{Steer.\allowbreak paid\_entry}, \lean{Steer.\allowbreak coupling}, \lean{Steer.\allowbreak income\_bound}, and \lean{Steer.\allowbreak projected\_income}.}
+
+The joint test involves the same initial point in both directions.
+We compare its integral with a product of marginal integrals by
+moving that point along two finite-time level curves.
+
+\begin{construction}[Stopping slots and discrete threshold-slope screening]\label{constr:steer-slots-screening}
+For a fixed horizon $m$ and mode, cover the forward alternative by
+$269$ input sets indexed by
+$\mathcal S=\{0\}\cup\{36,\ldots,303\}$.
+Slot $a>0$ requires the profile $\eta_0$ through length $a$ and a
+peak at $a$. Slot zero requires $\mathrm{Mature}_0(0)$ and
+$\mathrm{Late}_\bullet(0,m)$. To see the cover, use the first peak
+in $[0,304)$ if there is one. Readiness puts it at $a\ge36$ and
+supplies the required prefix tests. Otherwise use slot zero.
+The input sets can overlap. The image of a nonzero slot under the
+branch motion lies in $S_k^{-a}R_5(k)$ by \lean{Steer.Branch.five}.
+These $268$ images account for $\varepsilon_{\mathrm{early}}(k)$.
+
+Put $D=10^5(H_m+1)$ and use
+$\theta_r=\rho_\bullet+10^{-4}r/D$ for $0\le r<D$. In the suffix
+test replace $\rho_\bullet$ by $\theta_r$ and denote the left side
+minus the right side by $C_j$. Reject a threshold if for some
+$304\le j\le H_m$,
+\[
+ |C_j|\le1.6\cdot10^{-10}\,(0.9964)^{\kappa(j)-40}.
+\]
+The finite grid count \lean{Steer.rejected} bounds the rejected fraction
+by $0.00039$. In slot zero stop at the first $n\ge304$ with $C_n\le0$,
+which exists by the unperturbed late test. In slot $a>0$ stop at $n=a$.
+The variation estimate \lean{Steer.check\_diff} up to the stop preserves
+this choice, and the moved point in slot zero satisfies the enlarged
+$\mathrm{Seen}$ test.
+
+For the stopped potential sequence $c$ use the notation
+of \eqref{eq:sec5-F-P-def}. Of the $488$ slopes
+$t_l=0.0041l-1$ ($0\le l<488$), at most one fails
+$|B_n(c,t_l)|\ge0.00099|A_n(c)|$ by \lean{Steer.rejection}.
+Averaging first over the grid and then over slopes retains at least
+$0.99756$ of a nonnegative integrable weight on the input.
+Apply this procedure in each direction for a fixed pair of slots.
+The retained fraction in \lean{Steer.select\_both} is at least
+\begin{equation}\label{eq:two-sided-retention}
+ (1-0.00039-0.00205)^2=0.99756^2\ge0.99512 .
+\end{equation}
+\end{construction}
+
+Fix the chosen parameters. At a valid lifted point $z=(z_1,z_2)$
+the growth conditions \eqref{eq:sec5-glide-hyp} follow from
+\lean{Steer.piece\_system} and \lean{Steer.growth}.
+Let $\xi_i(s)=\delta_i^{\mathrm{gl}}(s)$ from
+Proposition~\ref{prop:sec5-glide-fixed}, and set
+\[
+ \tau=r_{\mathrm{reach}}(L,c),\qquad
+ \Phi(s)=s+R_k(z_1,\xi_0(s)),\qquad
+ Z_z(s)=(z_1+\xi_0(s),z_2+\Phi(s)),\quad |s|\le\tau .
+\]
+The quantity $q_n+tq_{n-1}$ is constant along this lifted curve.
+Write $\Psi=\Phi^{-1}$ on the range and $D_z(u)=Z_z(\Psi(u))$.
+Let $b(s)$ be the potentials along $Z_z(s)$ and $\widehat b(s)$ the
+same sequence with entry zero restored to $c_0$. Define
+\[
+ R(s)=\frac{B_n(\widehat b(s),t)}{B_n(c,t)},\qquad
+ \varrho_z(u)=\frac{B_n(c,t)}{B_n(b(\Psi(u)),t)} .
+\]
+
+\begin{proposition}[Restoring row zero and the two-sided section Jacobian]\label{prop:cofactor-cancel-jacobian}
+Let $1550\le K\le10000$ and use the stopped branches above.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+ \item The inverse has derivative within its interval given by
+ \begin{equation}\label{eq:zeroth-cofactor-cancel}
+ \Psi'(u)=R(\Psi(u))\,\varrho_z(u)>0.
+ \end{equation}
+ \item Fix $e\in\RR^2$. For $d\in\RR^2$ put $z=e-d$ and use the
+ forward branch at $z$ and the backward branch at $\iota z$.
+ On the set where both are valid and $d_2,d_1$ lie in their respective
+ ranges, the map
+ \[
+ \Sigma_e(d)=\bigl((D_z(d_2))_1,(D_{\iota z}(d_1))_1\bigr)
+ \]
+ is injective in the plane, with
+ \begin{equation}\label{eq:two-sided-jac-lower}
+ |\det D\Sigma_e(d)|\ge0.999698\,\varrho_z(d_2)\varrho_{\iota z}(d_1).
+ \end{equation}
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+Strict increase follows from \eqref{eq:sec5-physical-shift}.
+Differentiate $\Psi(u)=u-R_k(z_1,(D_z(u))_1-z_1)$ along the level.
+Writing $b=b(\Psi(u))$, the derivative is
+$1-(b_0-c_0)\sigma_n(b,t)$. Changing just the zeroth entry in
+the $B_n$ identity of Section~\ref{sec:motion-decay}
+turns this into $B_n(\widehat b,t)/B_n(b,t)$.
+Factoring through $B_n(c,t)$ gives (a). The retained-branch estimates
+give $R\ge0.75$ and $\varrho_z>0$.
+
+For (b), two preimages of the same value have base coordinates
+differing by at most $2\cdot0.00766<0.019$ in each direction by
+\lean{Steer.out\_close}. A common endpoint recovers the stopping
+index. On that common level, \lean{Steer.intersection} bounds the
+first coordinate difference by $0.0179$ times the second.
+The swapped inequality forces both to vanish.
+In the section derivative the diagonal entries are the negatives
+of the two densities. The ratio of the off-diagonal to the diagonal
+in each row has modulus $|\sigma_n(c,t)|\le0.01736$ for the
+corresponding base point by \lean{Steer.cross\_bound}.
+Now $1-0.01736^2>0.999698$. This is the lifted change of variables
+in \lean{Steer.injective} and \lean{Steer.jac\_lower}.
+\end{proof}
+
+For a stripe parameter $v$ put $b_*=\sin(2\pi z_1)$ and define
+\[
+ Z_v=\{u\in\Phi([-\tau,\tau]): |u+v\sin(2\pi(D_z(u))_1)|<0.4923\},
+ \qquad m_v(z)=\int_{Z_v}\varrho_z(u)\dd u .
+\]
+Define $a_\theta(s)=1$ for $s\ge\theta$. For $s<\theta$ use
+$0.625$ when $\theta=0.588168$ and $0.645$ when $\theta=0.625$.
+
+\begin{lemma}[Trace polynomial, cubic kick bend and section mass]\label{lem:biased-stripe-area}
+Let $1550\le K\le10000$. Along any admitted branch the following hold.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+ \item There is a trace coefficient $a$, $|a|\le0.374$, for which
+ $|R(s)-(1+as)|\le0.1035s^2$ on $[-\tau,\tau]$ and
+ \begin{equation}\label{eq:ratio-poly-bound}
+ R(s)P_a(s)\le1,\qquad P_a(s)=1-as-(0.117-0.75a^2)s^2.
+ \end{equation}
+ \item If $\operatorname{span}_L(c,1)\ge0.588168$, then
+ $\tau=0.575$ and $A=(2\pi)^2 k\,\sigma_n(c,t)^2/2\le0.862$, with
+ $A\le0.506$ when $\operatorname{span}_L(c,1)\ge0.625$. Moreover
+ \begin{equation}\label{eq:cubic-kick-bend}
+ |\Phi(s)-s+b_*As^2|\le0.00250|s|^3 \qquad (|s|\le0.575).
+ \end{equation}
+ \item Each of the following rows gives $m_v(z)\ge r\,a_\theta(s_0)$,
+ where $s_0=d_z(0,1)$. The last column gives the resulting coupling
+ constant.
+ \[
+ \begin{array}{c|rrrrr}
+ &\theta&v&r&\text{short-window bound}&C\\ \hline
+ \text{(i) general}&0.588168&0.06175&0.952&0.595&1.11\\
+ \text{(ii) weighted}&0.625&0.0221&0.968&0.627&1.073
+ \end{array}
+ \]
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), let $\phi(q)=2q+k\sin(2\pi q)$ and
+$h_i=\ell_i(c,\sigma_n(c,t))$ in the notation of Section~\ref{sec:motion-decay}.
+Use the $B_n$ variation formula with $\widehat b(s)$. The term at
+zero vanishes and the linear coefficient is
+$a=\sum_{i=1}^{n-1}\phi''(q_i)\operatorname{Re}F_i(c)\,h_i^2$.
+The coefficient and error bounds in \leanmod{Steer/Bias.lean}
+use $\sum_{i=1}^{n-1}\mu_i^{\mathrm{gl}}\le0.0595$.
+Thus $|a|\le6.284\cdot0.0595<0.374$ and the total remainder is at most
+$1.738\cdot0.0595s^2\le0.1035s^2$.
+For $t'=as$ and $u'=0.1035s^2$ we have $|t'|\le0.216$,
+$0\le u'\le0.0343$. The scalar estimate \lean{Steer.inverse\_bound}
+gives
+\[
+ (1+t'+u')(1-t'-0.117u'/0.1035+0.75(t')^2)\le1 .
+\]
+Since $P_a$ is positive on this interval, (a) follows.
+The trace coefficient here is fixed by the branch. The stripe
+parameter $v$ is chosen separately.
+
+For (b), use the first displacement estimate in
+Proposition~\ref{prop:sec5-glide-fixed}(iii) in the Taylor expansion
+of $R_k(z_1,\xi_0(s))$. The cubic remainder and the error in replacing
+$\xi_0(s)^2$ by $\sigma_n(c,t)^2s^2$ are bounded together in
+\lean{Steer.Branch.bend}. The two amplitude bounds are
+\lean{Steer.Branch.amp} and \lean{Steer.Branch.steep}.
+
+For (c), if $\Phi([l,r'])\subseteq Z_v$ with $[l,r']\subseteq[-\tau,\tau]$,
+then \eqref{eq:zeroth-cofactor-cancel} and \eqref{eq:ratio-poly-bound}
+give
+\[
+ m_v(z)\ge\int_l^{r'}P_a(s)\dd s
+ =r'-l-\frac a2((r')^2-l^2)-\frac{0.117-0.75a^2}{3}((r')^3-l^3).
+\]
+If $s_0\ge\theta$, then $\operatorname{span}_L(c,1)\ge\theta$.
+The function $s\mapsto s+b_*(v-As^2)$ is increasing on $[-0.575,0.575]$.
+Where its modulus is at most $0.4915$, the image lies in $Z_v$ by
+\eqref{eq:cubic-kick-bend} and the sine variation bound $0.0041$,
+since $0.4915+0.00250(0.575)^3+0.062\cdot0.0041<0.4923$.
+The endpoint estimate \lean{Steer.endpoints} in \leanmod{Steer/Pair.lean}
+selects $l\in[-0.575,-u]$ and $r'\in[u,0.575]$ in this region with
+the polynomial integral at least $r$. Its two \lean{Steer.WindowPlan}
+instances use $(u,A_{\max})=(0.409,0.862)$ and $(0.423,0.506)$,
+where the second entry is an upper bound.
+If $s_0<\theta$, the central intervals of radii $0.2986$ and $0.315$
+give the respective short-window bounds
+(\lean{Steer.Branch.short\_mass}, \lean{Steer.Branch.steep\_short\_mass}).
+These cover $0.952\cdot0.625$ and $0.968\cdot0.645$.
+Finally each row satisfies $C\cdot0.999698\,r^2\cdot0.99512\ge1$.
+\end{proof}
+
+For the first-row ticket put
+\begin{equation}\label{eq:first-row-ticket}
+ \mathcal T(w,s)=\max\!\left(0,\frac{w+0.36077-11.17(w-s)}{1.366}\right).
+\end{equation}
+The displacement bound $|v_0(z')-v_0(z)|\,|v_0(z)|\le3.62M$
+holds along the branch. Splitting $|v_0(z)|$ at $0.082M$ and
+$0.151M$, \lean{Steer.paid\_entry} gives
+\begin{equation}\label{eq:paid-entry-0715}
+ \mathcal T(w_0(z),s_0(z))\le 1-0.715+0.715s_0(z') .
+\end{equation}
+The income entering the saddle estimate is
+\[
+ \mathcal I_{\mathrm{steer}}(k,N)=
+ \sum_{i=0}^{N-1}\int_{\mathcal J_{\mathrm{nar}}(N-i,i)}
+ a_{0.625}(s_0)a_{0.625}(s_{-1})\,\mathcal T(w_0,s_0)\dd m .
+\]
+The two factors account for the shorter sections in the two directions.
+
+\begin{theorem}[Coupled survey sums and affine fixed-point ceilings]\label{thm:steer-fixed-point}
+Let $3130 \le K \le 10000$ and let $N > 60{,}000$ be a moderate-regime minimal crossing.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item The simultaneous wide survey and the expected steering income satisfy
+  \begin{align}
+    J_{\mathrm{wide}}(k,0,N) &\;\le\; \frac{1.11}{2000^2}\,S_{\mathrm{nar}}(k,0,N)\,S_{\mathrm{wide}}(k,0,N), \label{eq:coupled-wide}\\
+    \frac{2000^2} {N}\,\mathcal{I}_{\mathrm{steer}}(k,N) &\;\le\; \frac{1.073} {2000^2}\,S_{\mathrm{nar}}(k,0,N)\,S_{\mathrm{nar}}(k,0.715,N).
+    \label{eq:coupled-income}
+  \end{align}
+  \item Suppose $(Y, Z, G, P) = (167.07,\, 90.7,\, 130.27,\, 0.294)$ is a valid allowance quadruple for $k$ in the sense of
+  Proposition~\ref{prop:survey-bounds}(b). Then the enlarged wide survey ceiling
+  \[
+    L_{\mathrm{wide}} \;=\; 3.098 \times 35{,}334 + 1.022\bigl(1.24\,Y + 1.88\,Z + 3150\,P + 26.54\,G\bigr) + 201 \;<\; 114{,}531.63
+  \]
+  yields a strict affine contraction rate
+  \begin{equation}\label{eq:steer-contraction-rate}
+    \lambda \;=\; \frac{1.11}{2000^2 \times 0.6146}\,L_{\mathrm{wide}} \;<\; 0.051713 \;<\; 1,
+  \end{equation}
+  establishing the unweighted and weighted narrow survey ceilings
+  \begin{equation}\label{eq:T-R-ceilings}
+    S_{\mathrm{nar}}(k,0,N) \;\le\; T \;=\; 93{,}164, \qquad
+    S_{\mathrm{nar}}(k,0.715,N) \;\le\; R \;=\; 85{,}560,
+  \end{equation}
+  and the joint steering income bound
+  \begin{equation}\label{eq:projected-income-TR}
+    \frac{2000^2} {N}\,\mathcal{I}_{\mathrm{steer}}(k,N) \;\le\; \frac{1.073} {2000^2}\,T\,R \;=\; \frac{1.073} {2000^2}\times 93{,}164 \times 85{,}560
+    \;<\; 2138.251.
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For (a), apply \lean{Steer.area\_bound} to each pair of slots.
+For fixed $e$, the two stripe restrictions on the displacements
+give an image in a cell defined by two intervals of length one, each
+translated by a periodic function of the other coordinate.
+Indeed the transverse displacement is at most $0.00766$ and
+$0.4923+0.00766<1/2$. Integrating a periodic function over this cell
+gives its torus integral, by splitting each coordinate into integral
+and fractional parts (\lean{Steer.cell\_volume}).
+The injective change of variables \eqref{eq:two-sided-jac-lower}
+and integration over $e$ bound the weighted joint integral by
+the product of the two output integrals divided by $0.999698\,r^2$.
+Here the input weight includes both $a_\theta$ factors from
+Lemma~\ref{lem:biased-stripe-area}(c). Apply \eqref{eq:two-sided-retention}
+to this weight before summing the bounds over the slot cover.
+
+For the wide joint event, both hard tests at length one give
+$s\ge0.778\cdot0.756=0.588168$, so both factors are one. This gives
+\[
+ \nu_{\mathrm{joint}}(k,0,\mathrm{wide},m,l)
+ \le1.11\,\tilde\nu_{\mathrm{nar}}(k,0,l)\,\tilde\nu_{\mathrm{wide}}(k,0,m).
+\]
+For the narrow joint integral defining the income, keep both factors
+and use \eqref{eq:paid-entry-0715} on the forward side. The resulting
+bound is $1.073\,\tilde\nu_{\mathrm{nar}}(k,0,l)
+\tilde\nu_{\mathrm{nar}}(k,0.715,m)$.
+Each augmented marginal is nondecreasing in its horizon. Applying the
+opposite-order sum inequality and increasing the backward range from
+$0,\ldots,N-1$ to $1,\ldots,N$
+gives
+\[
+  N\sum_{i=0}^{N-1} \tilde{\nu} _{\mathrm{nar}}(k,0,i)\,\tilde{\nu}_{\bullet}(k,x,N-i) \;\le\; \Biggl(\sum_{i=0}^{N-1} \tilde{\nu}
+  _{\mathrm{nar}}(k,0,N-i)\Biggr)\Biggl(\sum_{i=0}^{N-1} \tilde{\nu} _{\bullet}(k,x,N-i)\Biggr).
+\]
+Multiplying by $C \cdot 2000^2 / N^2$ for $C \in \{1.11, 1.073\}$ yields \eqref{eq:coupled-wide} and \eqref{eq:coupled-income}.
+
+For~(b), Proposition~\ref{prop:survey-bounds}(a) gives $x_N(k) \le 35{,}334$, so \eqref{eq:wide-survey-le} gives $S_{\mathrm{wide}}(k,0,N) \le L_{\mathrm{wide}} = 114{,}531.6258692$.
+Substituting \eqref{eq:coupled-wide} into \eqref{eq:narrow-survey-le} produces, for every $x \in [0,1]$,
+\[
+  S_{\mathrm{nar}}(k,x,N) \;\le\; 35{,}334\,\gamma(x) + \Phi_{\mathrm{fix}}(Y,G,P) + \lambda\,S_{\mathrm{nar}}(k,0,N),
+\]
+where $\Phi_{\mathrm{fix}}(167.07, 130.27, 0.294) = 6547.371191\dots$ and $\lambda = 0.0517125385\dots < 1$. At $x = 0$, $\gamma(0) = 2.315$, so
+$35{,}334 \times 2.315 + \Phi_{\mathrm{fix}} + \lambda T = 93{,}163.328\dots \le 93{,}164 = T$; rearranging $(1 - \lambda) S_{\mathrm{nar}}(k,0,N) \le (1-\lambda) T$ proves
+$S_{\mathrm{nar}}(k,0,N) \le T$. Feeding $S_{\mathrm{nar}}(k,0,N) \le T$ back into the same inequality at $x = 0.715$ (where $\gamma(0.715) = 2.315 \times 0.285 + 2.014 \times 0.715 = 2.099785$) gives $S_{\mathrm{nar}}(k,0.715,N) \le 35{,}334 \times 2.099785 + \Phi_{\mathrm{fix}} + \lambda T = 85{,}558.921\dots \le 85{,}560 = R$. Substituting
+\eqref{eq:T-R-ceilings} into \eqref{eq:coupled-income} gives \eqref{eq:projected-income-TR}.
+\end{proof}
+
+\subsection{Summit Relocation, Interior Return-Segment Charging, and the Necessary Crossing Inequality}\label{subsec:saddle-summit}
+\correspondence{This subsection corresponds to \lean{Saddle/\allowbreak Dual.lean}, \lean{Strings.lean}, \lean{Prefix.lean}, \lean{Flat.lean}, \lean{Physical.lean}, \lean{Account.lean}, and \lean{Average.lean}, notably \lean{Saddle.\allowbreak strings}, \lean{Saddle.\allowbreak levy\_sum}, \lean{Saddle.\allowbreak summit}, \lean{Saddle.\allowbreak inward\_sum}, \lean{Saddle.\allowbreak bill\_height}, \lean{Saddle.\allowbreak remove}, and \lean{Saddle.\allowbreak necessary\_bounds}.}
+
+Equipped with the steering income ceiling of Theorem~\ref{thm:steer-fixed-point}, we turn to pathwise accounting of the total expansion loss $\mathcal{E}(0,N) = \sum_{i=0}^{N-1} s_i - d(0,N)$
+along a typical orbit. We first record how interior dates failing bidirectional expansion and unmarked excursion arms are priced prior to splitting a return span.
+
+\begin{lemma}[Symmetric interior date pricing and rising/falling arm decomposition]\label{lem:saddle-strings-arms}
+Let $1550\le K\le10000$. In addition to regularity assume the
+short-prefix estimates of \lean{Balance.ae\_shortPurse}, valid almost
+everywhere. The per-date error and the quantity it controls are
+\[
+ q^{\mathrm{short}}_i=z_i+\delta^{\mathrm{trim}}_i,\qquad
+ f_i^{\mathrm{short}}=\max(0,\log_M(M/6)-\ell_i)+\delta^{\mathrm{trim}}_i ,
+\]
+where $\delta^{\mathrm{trim}}_i$ is the effective debit
+$\Phi^{\mathrm{eff}}_k(S_k^i z)$. The interval bound for $f^{\mathrm{short}}$
+has drift $0.031245$, additive constant $35.15$ and error
+$\sum q^{\mathrm{short}}_i$. The parameter $0.00682$ is the deduction
+from the required payment rate for failed prefixes of length at least two.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item Define the symmetric interior date price
+  \[
+    \pi_i \;=\; \frac{s_i + s_{i-1}}{2} + 0.34900665 \;\in\; [0.34900665,\, 1.35].
+  \]
+  Combine forward and backward short-prefix demands based on
+  $5.585 f_i^{\mathrm{short}}$ with the steering fare.
+  At a joint narrow date the fare is
+  \[
+  0.683\,a_{0.625}(s_i)a_{0.625}(s_{i-1})
+  \bigl(\mathcal T(w_i,s_i)+\mathcal T(w_{i-1},s_{i-1})\bigr)
+  \]
+  by \lean{Steer.fare\_dual}. The resulting nonnegative levies
+  $\Lambda_i$ and reserves $\Upsilon_i$ are \lean{Saddle.levy} and
+  \lean{Saddle.reserve}. For $0<a\le b\le N$, let $\delta_i\ge0$.
+  Suppose that at every $i\in[a,b)$ at least one of the following holds.
+  Both directions admit a block starting at $i$ with distance at most $0.601$ times
+  its bill, or $\sum_{j=i-36}^{i+35}p_j\ge1$, or $\delta_i\ge1.35$.
+  The block lengths in the two directions must be positive and bounded respectively
+  by $\max(1024,N-i)$ forward and $\max(1024,i)$ backward. Then
+  \begin{equation}\label{eq:strings-segment-bound}
+    \sum_{i=a}^{b-1} s_i \;\le\; 394.5 + \sum_{i=a}^{b-1} \Lambda_i + \sum_{i=a}^{b-1} \delta_i,
+  \end{equation}
+  while across the entire horizon $[0,N]$ ($N \ge 1$),
+  \begin{equation}\label{eq:levy-horizon-sum}
+    \sum_{i=1}^{N-1} \Lambda_i + \sum_{i=0}^{N-1} \Upsilon_i \;\le\; \mathcal{O} _{\mathrm{steer}}(z,N) + 11.17\sum_{i=-304}^{N+303} q^{\mathrm{short}}_i +
+    97.2\sum_{i=-35}^{N+35} p_i,
+  \end{equation}
+  where $\int_{\TT^2} \mathcal{O}_{\mathrm{steer}}(z,N)\dd m(z) = 1.366\,\mathcal{I}_{\mathrm{steer}}(k,N)$.
+  \item Let $[a,b]\subset[0,N]$ have length $n=b-a\ge120$ and
+  $d(a,b)\le D\le5+n/10^6$. Assume $a+2751\le e\le b-2751$, $p_e=1$, and
+  $d(a,i)\le d(a,e)+0.1$ on $[a,b]$. The two arms together satisfy
+  \begin{align*}
+    \sum_{j=a}^{b-1}s_j-2d(a,e)-D
+    &\le \sum_{j=a+1}^{b-1}\Lambda_j
+      +\sum_{j=a}^{b-1}\bigl(\Upsilon_j+\delta^{\mathrm{phys}}_j+\varsigma_j+
+      s_j-\ell_j+2\tau^{\mathrm{tail}}_j\bigr)\\
+    &\quad +1509\Bigl(\sum_{j=a}^{b-1}p_j-1\Bigr)+518.901+2D+0.00001644n.
+  \end{align*}
+  Here $\varsigma_j$ is the $494$-step window allowance of \lean{Saddle.savings}
+  and $\tau^{\mathrm{tail}}_j=\log_M(1+5^{-9}/|v_j|)$.
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For~(a) we use the string estimate \lean{Saddle.strings} and its summed
+form \lean{Saddle.levy\_sum}. The first estimate applies to the half-open
+interval $[a,b)$, including its first date. In the second, the two short-prefix
+allowances contribute $2\cdot5.585=11.17$ and each peak belongs to at most
+$72$ neighborhoods, contributing $72\cdot1.35=97.2$. The outlay term is
+the sum of the two directional steering fares.
+
+For~(b), set $T=60+\lfloor n/100000\rfloor$. Then
+$2D+3.1\le13.1+2n/10^6\le0.227T$ and $T\le60+n/100000$.
+These are the width and separation conditions in \lean{Saddle.Span}.
+By \lean{Saddle.funded} and \eqref{eq:reg-weight-upper}, the reserve
+$\Upsilon$ meets the refund hypothesis of \lean{Saddle.Summit.cost}.
+Apply that estimate to both arms. In addition to the interior
+levies and reserves it charges $515$ per peak other than $e$, two initial
+pieces and $512.7+2D+0.00001544n$. By \lean{Saddle.pair} the two pieces
+together cost at most the physical, savings, difference and tail terms
+displayed above, $994$ per additional peak and $6.201+0.000001n$.
+Adding and using $d(e,b)\le d(a,e)+D$ proves the stated bound.
+\end{proof}
+
+Discharging the central peak height $2\,d(a,e)$ of the excursion now depends on whether the intermediate distance $d(a,i)$ ever rises more than $2752$ units above $D$.
+
+\begin{theorem}[Flat-versus-summit dichotomy and relocation to maximal field entries]\label{thm:summit-relocation}
+Let $1550 \le K \le 10000$ and let $[a,b] \subset [0,N]$ be a return span on a regular orbit $z \in \TT^2$ with $b - a \ge 120$ and $d(a,b) \le D \le 5 + (b-a)/10^6$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{Bounded-height return.} Suppose $\max_{a \le i \le b} d(a,i) \le D + 2752$.
+  \begin{enumerate}[label=(\roman*)]
+    \item If $b - a \le 580{,}000$ (short level return), then
+    \begin{equation}\label{eq:span-level}
+      \sum_{i=a}^{b-1} s_i + D \;\le\; 2.2\sum_{i=a}^{b-1} q_i + 5880\sum_{i=a}^{b-1} p_i.
+    \end{equation}
+    \item If $b - a > 580{,}000$ (long plateau return), then
+    \begin{equation}\label{eq:span-plateau}
+      0.25\,\Biggl(\sum_{i=a}^{b-1} s_i + D\Biggr) \;\le\; \sum_{i=a+1}^{b-1} \Lambda_i + 0.008\sum_{i=a}^{b-1} y_i.
+    \end{equation}
+  \end{enumerate}
+  \item \emph{Summit relocation.} Suppose $\max_{a \le i \le b} d(a,i) > D + 2752$. Then there exist an interior summit index $e \in \ZZ$, arm lengths
+  $l_1 = e + 1 - a \ge 2752$ and $l_2 = b - e \ge 2751$, and a scalar sequence $\varphi \colon \ZZ \to \RR$ such that:
+  \begin{enumerate}[label=(\roman*)]
+    \item $a + 2751 \le e \le b - 2751$, $S_k^e(z) \in \chi(k)$, and $d(a,i) \le d(a,e) + 0.1$ for every $i \in [a,b]$;
+    \item $\varphi$ is an exact normalized admissible field centered at $S_k^e(z)$ on $(-l_1, l_2)$, meaning $\varphi_0 = 1$, $|\varphi_j| \le 1$ for
+    $-l_1 \le j \le l_2$, and $v_{e+j}(z)\,\varphi_j - \varphi_{j-1} - \varphi_{j+1} = 0$ for $-l_1 < j < l_2$;
+    \item with the endpoint height of Theorem~\ref{thm:wave-excursion},
+    \[
+       H(\varphi)=-\log_M\max\bigl\{|\varphi_{-l_1}|,|\varphi_{-l_1+1}|,
+                                     |\varphi_{l_2-1}|,|\varphi_{l_2}|\bigr\},
+    \]
+    the summit satisfies
+    \begin{equation}\label{eq:wave-height-gain}
+      d(a, e) \;\le\; H(\varphi) + d(a,b) + 0.1.
+    \end{equation}
+  \end{enumerate}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+Write $n=b-a$ and $S,W,Q,P,Y$ for the sums of $s_i,w_i,q_i,p_i,y_i$
+on $[a,b)$. In~(a)(i), $D\le6$ and $d(a,i)\le2758$. On any peak-free
+piece $[u,v)$, \eqref{eq:reg-peakfree-bridge} and $\sum w_i\ge0.756(v-u)$
+give
+\[
+ \sum_{i=u}^{v-1}s_i\le\sum_{i=u}^{v-1}w_i
+ \le 1.048\left(d(u,v)+35.25+\sum_{i=u}^{v-1}q_i\right),
+\]
+since $(1-0.0323/0.756)^{-1}<1.048$. If $P=0$, then
+$Q\ge(0.756-0.0323)n-41.25$ and $S+D\le47.25+0.0323n+Q$.
+For $n\ge120$ this gives $S+D\le2.2Q$.
+Otherwise remove the $P$ peak steps and apply the piece estimate to the
+remaining gaps. By the triangle inequality through $a$, the sum of gap
+distances is at most $d(a,b)+2\cdot2758P$. Each removed step costs at
+most one and adds at most one gap. Thus
+\[
+ S\le1.048\bigl(D+35.25+Q+5554P\bigr),
+\]
+which implies \eqref{eq:span-level} since $P\ge1$ and $D\le6$.
+
+For~(a)(ii), let $T=60+\lfloor n/100000\rfloor$ and $r=6500+T$.
+For $i\in[a+r,b-r)$ both $d(a,i)$ and $d(i,b)$ are at most
+$2752+2D\le2752+0.227T<0.601\cdot0.756r$. Thus the blocks to $a$ and $b$
+meet the two directional tests in Lemma~\ref{lem:saddle-strings-arms}(a).
+Taking $\delta_i=0$ gives $S\le G+C$ where
+$G=\sum_{i=a+1}^{b-1}\Lambda_i$ and $C=394.5+2r$.
+By \eqref{eq:reg-row-lower}, $Y\ge0.87n-60-S$. Hence
+\[
+ 0.25(S+D)-G-0.008Y
+ \le 0.258C+0.25D+0.48-0.00696n\le0,
+\]
+using $C\le13514.5+2n/100000$, $D\le5+n/10^6$ and $n>580{,}000$.
+
+For~(b), choose $t$ maximizing $d(a,t)$ and use the wave construction in
+the proof of Theorem~\ref{thm:wave-excursion} with intermediate time $t$.
+Its maximizing field entry at $e$ gives
+\[
+ d(a,t)\le d(a,e)+\log_M2,\qquad
+ \max\{|\varphi_{-l_1}|,|\varphi_{-l_1+1}|,|\varphi_{l_2-1}|,|\varphi_{l_2}|\}
+ \le 2M^{d(a,b)-d(a,t)}.
+\]
+Indeed the four entries are the two coordinates of the wave at each
+endpoint, divided by the maximizing entry. A pair of consecutive zeros
+would force $\varphi_0=0$, so the logarithm is defined.
+As $\log_M2<0.1$, both $e-a\ge d(a,e)$ and $b-e\ge d(a,e)-D$ exceed
+$2751$. Restriction to $[-12,12]$ gives $S_k^e z\in\chi(k)$.
+Taking logarithms in the second estimate and using $d(a,e)\le d(a,t)$
+proves \eqref{eq:wave-height-gain}.
+\end{proof}
+
+To price $2\,H(\varphi)$ at a summit visit $e$ without losing continuity on $\TT^2$ when adjacent potentials approach zero, we introduce the continuous
+\emph{inward padded row functional} on $\TT^2 \times (\ZZ \setminus \{0\})$:
+\begin{equation}\label{eq:inward-row-def}
+  \mathcal{J}_k(U, i) \;=\; \frac{1}{L}\log\Bigl(|v_i(U)| + 2\,\eta_L\bigl(v_{i_{\mathrm{in}}}(U)\bigr)\Bigr), \qquad
+  \eta_L(v) \;=\; \max\!\Bigl(M^{-1},\; \frac{1}{\max(M^{-1}, |v|)}\Bigr),
+\end{equation}
+where $i_{\mathrm{in}} = i + 1$ if $i < 0$ and $i_{\mathrm{in}} = i - 1$ if $i > 0$ shifts one step \emph{inward} toward the summit site $0$.
+
+\begin{lemma}[Inward padded row-sum bound]\label{lem:inward-sum}
+Let $1550 \le K \le 10000$. For every orbit $z \in \TT^2$ with $v_j(z) \neq 0$ for all $j \in \ZZ$ and every summit visit $(e, l_1, l_2, \varphi)$ on $[a,b]$ ($e + 1 = a + l_1$, $b = e + l_2$),
+\begin{equation}\label{eq:inward-sum-bound}
+  \sum_{\substack{-l_1 < i < l_2 \\ i \neq 0}} \mathcal{J} _k\bigl(S_k^e(z), i\bigr) \;\le\; \sum_{j=a}^{b-1} \ell_j(z) + 2\sum_{j=a}^{b-1}
+  b^{\mathrm{bond}}_j(z) + 2 + \sum_{j=a}^{b-1} \tau^{\mathrm{tail}}_j(z),
+\end{equation}
+where $b^{\mathrm{bond}}_j(z) = \frac{1}{L}\log\bigl(1 + |v_j(z)\,v_{j-1}(z)|^{-1}\bigr)$ and $\tau^{\mathrm{tail}}_j(z) \ge 0$ is the integrable near-zero potential tail satisfying
+$s_j - \ell_j \le 2 + \tau^{\mathrm{tail}}_j$.
+\end{lemma}
+
+\begin{proof}
+For $0<y\le M$, $\eta_L(y)=\min(M,y^{-1})\le y^{-1}$. For $x>0$ this yields
+\[
+ x(x+2\eta_L(y))\le x(x+2/y)\le (x+1/y)^2,
+ \qquad
+ \log(x+2\eta_L(y))\le\log x+2\log\!\left(1+\frac1{xy}\right).
+\]
+Setting $x = |v_{e+i}(z)| > 0$ and $y = |v_{e+i_{\mathrm{in}}}(z)| \in (0, M]$ and dividing by $L = \log M$ yields $\mathcal{J}_k(S_k^e z, i) \le \ell_{e+i}(z) + 2\,b^{\mathrm{bond}}_{e+i+1}(z)$
+for $-l_1 < i < 0$ (where $a \le e+i \le e-1$ and $a+1 \le e+i+1 \le e$) and $\mathcal{J}_k(S_k^e z, i) \le \ell_{e+i}(z) + 2\,b^{\mathrm{bond}}_{e+i}(z)$ for $0 < i < l_2$ (where
+$e+1 \le e+i \le b-1$). Summing over $i \in (-l_1,0) \cup (0,l_2)$ covers all bond indices in $[a+1, b-1] \subset [a,b)$ without overlap and all $\ell_j$ in $[a,b) \setminus \{e\}$. Adding and
+subtracting $\ell_e$ and using $-\ell_e \le s_e - \ell_e \le 2 + \tau^{\mathrm{tail}}_e \le 2 + \sum_{j=a}^{b-1}\tau^{\mathrm{tail}}_j$ yields
+\eqref{eq:inward-sum-bound}.
+\end{proof}
+
+We now assemble the linear-programming weight constraints that simultaneously dominate bounded-height returns, summit returns, and clear single steps.
+
+\begin{definition}[Admissible saddle weight tuple and peak wage]\label{def:saddle-weights}
+An \emph{admissible saddle weight tuple} is a quintuple $A = (x, \alpha, \beta, \gamma, c) \in \RR^5$ satisfying
+\begin{equation}\label{eq:saddle-weight-constraints}
+  \begin{gathered}
+    0 \le x \le 0.25, \qquad 2.2\,x \le \alpha \le 0.6, \qquad \beta \ge 0, \qquad 0.008 \le c \le 0.1,\\
+    x + \alpha + \beta + c \;=\; 1, \qquad \gamma + 0.0323\,\alpha + 0.000022 \;\le\; 0.87\,c.
+  \end{gathered}
+\end{equation}
+Given $A$, define the continuous two-arm field penalty on $\TT^2$ by
+\begin{equation}\label{eq:weights-test-penalty}
+  \mathcal{P} _A(l_1, l_2, U) \;=\; \frac{1} {2}\Biggl(\alpha \sum_{\substack{-l_1 < i < l_2 \\ i \neq 0}} w_i(U) + \beta\,\Biggl(\sum_{\substack{-l_1 < i
+  < l_2 \\ i \neq 0}} \mathcal{J} _k(U,i) + 2.2\Biggr) + \gamma\,(l_1 + l_2 - 1)\Biggr),
+\end{equation}
+the baseline peak floor $M_{\mathrm{lim}}(A) = \max(1509, 5880\,x)$, and the horizon-$n$ peak wage
+\begin{equation}\label{eq:peak-wage-def}
+  \mathcal{W}_A(k,n,U)=\mathbf{1}_{\chi(k)}(U)
+    \max\bigl(M_{\mathrm{lim}}(A),\,574.3+2 R_A(n,U)\bigr),
+\end{equation}
+where $R_A(n,U)$ is the maximum of $0$ and all scores
+$H(\varphi)-\mathcal{P}_A(l_1,l_2,U)$ for $12\le l_1,l_2\le n$ and
+$\varphi\in\mathcal{A}_0(U,l_1,l_2)$. Here $\mathcal{A}_0$ is the compact
+family of exact normalized fields on $[-l_1,l_2]$. The four boundary entries
+in $H$ cannot vanish simultaneously, so each nonempty family has a finite
+maximum score. If every family is empty then $R_A(n,U)=0$.
+\end{definition}
+
+\begin{theorem}[Global necessary linear inequality at a moderate-regime crossing]\label{thm:saddle-necessary}
+Let $3130 \le K \le 10000$, let $A = (x,\alpha,\beta,\gamma,c)$ be an admissible saddle weight tuple, and suppose $N \ge 60{,}000$ is a moderate-regime minimal crossing. If
+$Y, Z, E_{\mathrm{phys}}, G_{\mathrm{short}}, P, I, O \in \RR$ satisfy
+\begin{gather*}
+  2000^2\int_{\TT^2} y_0\dd m \;\le\; Y, \qquad
+  2000^2\int_{\TT^2} z_0\dd m \;\le\; Z, \qquad
+  2000^2\int_{\TT^2} \delta^{\mathrm{phys}}_0\dd m \;\le\; E_{\mathrm{phys}},\\
+  2000^2\int_{\TT^2} q^{\mathrm{short}}_0\dd m \;\le\; G_{\mathrm{short}}, \qquad
+  2000^2\,m(\chi(k)) \;\le\; P,\\
+  \frac{2000^2}{N}\,\mathcal{I}_{\mathrm{steer}}(k,N) \;\le\; I, \qquad
+  2000^2\int_{\TT^2} \mathcal{W}_A(k,N,U)\dd m(U) \;\le\; O,
+\end{gather*}
+then
+\begin{equation}\label{eq:saddle-necessary-display}
+  \begin{aligned}
+    35{,}200\,x \;\le\;& 41 + 484\,x + 11.284\,G_{\mathrm{short}} + (3.01 + 2.009\,x)\,E_{\mathrm{phys}}\\
+    &+ c\,Y + \alpha\,Z + 448\,x + 30.604\,\beta + (97.32 + 241\,x)\,P + 1.366\,I + O.
+  \end{aligned}
+\end{equation}
+\end{theorem}
+
+\begin{proof}
+Fix a full-measure set of regular orbits in $\TT^2$. We first verify that every return span $[a,b] \subset [0,N]$ ($b - a \ge 120$, $d(a,b) \le D \le 5 + (b-a)/10^6$) satisfies the removal
+inequality
+\begin{equation}\label{eq:span-removal}
+  x\,\Biggl(\sum_{j=a}^{b-1} s_j + D\Biggr) \;\le\; \sum_{j=a+1}^{b-1} \Lambda_j + \sum_{j=a}^{b-1} \Upsilon_j + \sum_{j=a}^{b-1} \mathcal{B}_A(z,j),
+\end{equation}
+where the per-step row bill is
+$\mathcal{B}_A(z,j) = \delta^{\mathrm{phys}}_j + c\,y_j + \alpha\,z_j + \varsigma_j + x(s_j - \ell_j) + 2\tau^{\mathrm{tail}}_j + \beta(2 b^{\mathrm{bond}}_j + \tau^{\mathrm{tail}}_j) + \mathcal{W}_A(k,N,S_k^j z)$
+(with $\varsigma_j \ge 0$ denoting the $494$-step arm window-fee savings). Indeed, in the bounded-height case $\max_{a \le i \le b} d(a,i) \le D + 2752$,
+\eqref{eq:saddle-weight-constraints} enforces $\alpha \ge 2.2 x$, $c \ge 0.008$, $x \le 0.25$, and $\mathcal{W}_A \ge 5880 x\,\mathbf{1}_{\chi(k)}$, so
+both \eqref{eq:span-level} (multiplied by $x$) and \eqref{eq:span-plateau} (using $x \le 0.25$) immediately imply \eqref{eq:span-removal}.
+
+In the summit case $\max_{a \le i \le b} d(a,i) > D + 2752$, Theorem~\ref{thm:summit-relocation}(b) furnishes $e \in [a+2751, b-2751]$ and $\varphi \in \mathcal{A}_0(S_k^e z, l_1, l_2)$ with
+$12\le l_1,l_2\le N$ and $l_1+l_2-1=b-a$.
+Use Lemma~\ref{lem:saddle-strings-arms}(b) to bound the two arm excesses.
+At $e$ apply \eqref{eq:peak-wage-def} to the selected field and
+\eqref{eq:wave-height-gain} to its height. Each other peak earns at
+least $1509$, so
+\[
+  2\,d(a,e) + 1509\Biggl(\sum_{j=a}^{b-1} p_j - 1\Biggr) + 574.3 \;\le\; \sum_{j=a}^{b-1} \mathcal{W} _A(k,N,S_k^j z) + 2D + 0.2 +
+  2\,\mathcal{P}_A\bigl(l_1,l_2,S_k^e z\bigr).
+\]
+To combine these estimates, put $n=b-a$, $S=\sum s_j$ and
+$\Delta=\sum(s_j-\ell_j)$, with unindexed sums taken over $[a,b)$.
+Lemma~\ref{lem:inward-sum} and \eqref{eq:reg-weight-upper} give
+\begin{align*}
+ 2\mathcal P_A
+ &\le (\alpha+\beta)(S-\Delta)
+    +\alpha\bigl(0.0323n+35.15+\sum z_j\bigr)\\
+ &\quad+\beta\bigl(2\sum b^{\mathrm{bond}}_j+4.2+\sum\tau^{\mathrm{tail}}_j\bigr)
+    +\gamma n.
+\end{align*}
+By \eqref{eq:reg-row-lower} we may add the nonnegative quantity
+$c(S-\Delta-0.87n+60+\sum y_j)$ to this bound.
+The coefficient of $S-\Delta$ becomes $1-x$, leaving exactly $x\Delta$
+of the difference charge. The two arm estimates contribute $D+2D+2D$,
+and moving $xD$ to the left of \eqref{eq:span-removal} costs another $xD$.
+The remaining terms are covered by
+\begin{align*}
+ (5+x)D&\le 26.25+0.00000525n,\\
+ 35.15\alpha+60c+4.2\beta
+ &=4.2+30.95\alpha+55.8c-4.2x\le28.35,\\
+ \gamma+0.0323\alpha-0.87c+0.00001644+0.00000525
+ &\le -0.000022+0.00002169<0 .
+\end{align*}
+Since $26.25+28.35<574.3-518.901-0.2=55.199$, this proves
+\eqref{eq:span-removal} for the full range of return lengths.
+
+Now perform a greedy backward sweep from $t = N$ down to $t = 240$: at each step $t \ge 240$, if $[0,t]$ ends with a return $[t-j,t]$ of length $j\ge120$ with $d(t-j,t)\le D=4+\log_M(j/120)\le 5+j/10^6$, jump to $a = t - j$ and apply
+\eqref{eq:span-removal}; otherwise $t$ is $120$-clear, so we step to $t - 1$ and charge $x\bigl(\mathcal{E}(0,t) - \mathcal{E}(0,t-1)\bigr)$ to $x\,\mathcal{F}^{\mathrm{win}}_{120}(t-1)$,
+where $\mathcal{F}^{\mathrm{win}}_{120}$ is the $120$-step clear-step window fee. At the base $t \le 240$, $\mathcal{E}(0,t) \le \mathcal{E}(0,240)$. Combining the telescoped bound with
+\eqref{eq:levy-horizon-sum} and integrating over $\TT^2$ at $N \ge 60{,}000$ (where $x_N(k) \ge 35{,}200$,
+$2000^2 \cdot 240\,\beta_{240}(k) \le 180{,}000 \le 3 N$ gives $3x$, the $120$-step clear-window expectation contributes $481 x + 2.009 x E_{\mathrm{phys}} + 241 x P$, $\int (s_0-\ell_0)\dd m$
+contributes $448 x$, the $494$-step savings and tails contribute $41 + 2.01 E_{\mathrm{phys}}$, $2\int b^{\mathrm{bond}}_0 + \int\tau^{\mathrm{tail}}_0$ contributes $30.604\beta$, and
+$(N+608)/N \le 1.01014$ and $(N+71)/N \le 1.00119$ scale $11.17\,G_{\mathrm{short}}$ to $11.284\,G_{\mathrm{short}}$ and $97.2\,P$ to $97.32\,P$) proves
+\eqref{eq:saddle-necessary-display}.
+\end{proof}
+
+\subsection{Multi-Stage Cell Relays, Stopping-Time Moments, and Peak Pricing}\label{subsec:slope-peak-pricing}
+\correspondence{This subsection corresponds to \lean{Slope/\allowbreak Seed.lean}--\lean{Integral.lean}, \lean{Lens/\allowbreak Window.lean}--\lean{Final.lean}, \lean{Relay/\allowbreak Units.lean}--\lean{Bet.lean}, \lean{Transit/\allowbreak Schedule.lean}, \lean{Prism/\allowbreak Pivots.lean}--\lean{Area.lean}, \lean{Spill/\allowbreak Events.lean}--\lean{Terminal.lean}, \lean{Meter/\allowbreak Rule.lean}--\lean{Account.lean}, \lean{Finish/\allowbreak Trace.lean}--\lean{Compare.lean}, and \lean{Trial/\allowbreak Safe.lean}, \lean{Pair.lean}, culminating in \lean{Slope.\allowbreak Deal.\allowbreak comparison}, \lean{Relay.\allowbreak early\_payment}, \lean{Slope.\allowbreak Risk.\allowbreak discrete}, \lean{Slope.\allowbreak support}, and \lean{Slope.\allowbreak fee\_bound}.}
+
+The final ingredient of this section is an upper bound on the expected peak wage $O = 2000^2\int_{\TT^2} \mathcal{W}_A(k,N,U)\dd m(U)$ proportional to the scaled peak area
+$p = 2000^2\,m(\chi(k))$. Fix $U \in \chi(k)$ and an exact normalized admissible field $\varphi \in \mathcal{A}_0(U, l_1, l_2)$ of endpoint height $H = H(\varphi) \ge 0$. Reading $\varphi$
+outward along the left arm ($j = 0, 1, \dots, n_1 = l_1 - 1$) and right arm ($j = 0, 1, \dots, n_2 = l_2 - 1$) produces two one-sided tridiagonal trajectories satisfying
+$|\varphi_{\mp(j+1)}|\le1$ and
+$\max\{|\varphi_{-l_1}|,|\varphi_{-l_1+1}|,|\varphi_{l_2-1}|,|\varphi_{l_2}|\}=M^{-H}$.
+
+On either arm let $c_i=v_{\pm(i+1)}(U)$ with the sign of the arm,
+and let $w_i$ be the clipped weight \eqref{eq:mod-clipped-mixed-weights}
+for this $c_i$. Write $B_j=\sum_{i<j}w_i$. Using the row notation of
+\eqref{eq:sec5-F-P-def}, set
+\[
+ f_j=\log_M\max(|\operatorname{Re} F_j(c)|,|\operatorname{Re} P_j(c)|),
+ \qquad g_j^\lambda=f_j-\lambda B_j .
+\]
+Thus $f_0=0$ and $f_{j+1}-f_j\le B_{j+1}-B_j$.
+For a sequence $u$ put $\overline u_j=\max_{0\le i\le j}u_i$.
+A $\lambda$-record satisfies $g_j^\lambda=\overline{g^\lambda}_j$.
+The field on the arm has successive entries
+$(X_i,Y_i)=(\ell_i(c,\xi),\tilde\ell_i(c,\xi))$ as in
+Proposition~\ref{prop:sec5-fundamental}, with $(X_0,Y_0)=(\xi,1)$.
+Its determinant with the first column of $T_n$ has modulus one.
+Since $|X_n|,|Y_n|\le M^{-H}$, this gives $1\le2 M^{f_n-H}$,
+hence $f_n\ge H-0.095$.
+
+Define $p_0=M^{-1}$, $p_{i+1}=\eta_L(c_i)$ as in \eqref{eq:inward-row-def},
+and set
+\[
+ G_i=|Y_i|+p_i|X_i|,\quad
+ J_i=\log_M(|c_i|+2p_i),\quad
+ d_i=J_i+\log_M(G_{i+1}/G_i),\quad
+ \mathcal Q_j=\frac1{128}\sum_{i=0}^{127}d_{j+2212+i}.
+\]
+These are the gauge, row charge, deficit and pooled deficit of
+\leanmod{Slope/Diagonal.lean} and \leanmod{Slope/Debit.lean}.
+
+For $j\ge1$ let $u_j$ be $(200/97)(g_j^{0.511}-\overline{g^{0.511}}_{j-1})$
+clipped to $[0,1]$, and put $u_0=0$. Define the quota
+$Q_j=\min(1,\max(0.05,u_j+0.006))$. A date is selected for level $r$ of height $h_r=r/4096$
+if it is a $0.511$-record with
+$f_j\in[h_r-0.0025,h_r+u_j+0.0025]$.
+The early indicator $e_j$ is one for a $0.511$-record with $f_j\ge20$
+that fails the following test, and zero otherwise. Start with a counter
+of $20$ at date $j$. At counter $m+1$ read $\delta_i=|c_i|/(M/1554)$
+at the current date $i$. If $5.8<\delta_i<199.99$, set the counter to $m$.
+If $\delta_i>200.01$, set it to $\max(0,m-\max(1,m\bmod 5))$.
+Either update advances the date by one. Other values cause failure,
+and reaching zero gives success. An early excess bound $W$ through
+horizon $N$ means $\sum_{j<n}Q_j e_j\le0.0251n+W$ for every $n\le N$.
+
+\begin{lemma}[Height-grid records, terminal cone deficits, and reimbursement balance]\label{lem:deal-comparison}
+Let $1550\le K\le10000$ and use the two arms above. Define the height grid
+\[
+  \mathcal{G} (H) \;=\; \Bigl\{r \in \NN \;\Big|\; 21 \times 4096 \;\le\; r \;\le\; \bigl\lfloor 4096\,(H - 2344)\bigr\rfloor\Bigr\}, \qquad h_r \;=\;
+  \frac{r} {4096}.
+\]
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item A level $r$ is \emph{seen} if some $j>0$ is a $0.515$-record and
+  \[
+   \overline f_{j-1}\le h_r\le f_j,\qquad
+   0.485(f_j-h_r)\le g_j^{0.515}-g_i^{0.515}\quad(0\le i<j).
+  \]
+  The second inequality is the additional condition \lean{Slope.Track.Earned}.
+  The number of unseen levels satisfies
+  \begin{equation}\label{eq:unseen-grid-bound}
+    \frac{\bigl|\mathcal{G}(H) \setminus \mathrm{Seen}\bigr|}{4096} \;\le\; \frac{103}{97}\,\bigl(B_n - H + 0.095\bigr) + \frac{n}{4096}.
+  \end{equation}
+  \item The $d_i$ are nonnegative and $\sum_{i<n}d_i\le\sum_{i<n}J_i+1.095-H$.
+  Put $m=j+2212$. Suppose $|c_{m-1}|\ge0.5$, $|c_{m-1}c_m|\ge30$,
+  $|c_{m+i}|\ge M^{-1}$ for $0\le i<128$ and
+  $|c_{m+i}c_{m+i+1}|>5.4$ for $0\le i<127$. Then
+  \[
+    |X_m|\ge0.375|c_{m-1}|\,|Y_m|
+    \ \Longrightarrow\
+    128\mathcal Q_j\ge2\sum_{i=0}^{127}\log_M|c_{m+i}|-1.3 .
+  \]
+  \item Let $A = (x,\alpha,\beta,\gamma,c)$ be extended by parameters $(\mathrm{rate}, \mathrm{net}, \mathrm{scale}) \in \RR^3$ satisfying
+  \begin{equation}\label{eq:deal-constraints}
+    \begin{gathered}
+      \mathrm{rate} \ge 0, \qquad \mathrm{net} \ge 0.076\,\mathrm{rate}, \qquad \mathrm{scale} > 0,\\
+      \mathrm{scale} \;\le\; \frac{303}{97}\,\mathrm{net} + 1.006\,\frac{20}{17}\,\mathrm{rate} - 10^{-6}, \qquad
+      \frac{206}{97}\,\mathrm{net} \;\le\; \mathrm{scale}\,\alpha,\\
+      1.006\,\frac{20}{17}\,\mathrm{rate} \;\le\; \mathrm{scale}\,\beta, \qquad
+      \frac{\mathrm{net}}{2048} + 0.0505012\,\mathrm{rate} \;\le\; \mathrm{scale}\,\gamma.
+    \end{gathered}
+  \end{equation}
+  Let $W,V$ bound the two early excesses through horizons $n_1,n_2$. Suppose each
+  level has an accepted pair $(D_r,S_r)$ in the sense of
+  \lean{Slope.Accept}. Thus $D_r\ge0$, $D_r\ge1$ if both arms see $r$,
+  and if $S_r<D_r$, the difference is covered on one arm for every
+  compatible pair of initial values $|\xi|,|\xi'|\le1$, $\xi+\xi'=v_0(U)$.
+  Coverage means that at a selected date $j$ on that arm the difference
+  is at most the early indicator plus $(10/17)\mathcal Q_j$.
+  Suppose $\sum_{r\in\mathcal G(H)}\tau_A(D_r,S_r)\le4096\cdot2352 Z$,
+  where $\tau_A(D,S)=\mathrm{rate}\,S-(\mathrm{rate}-\mathrm{net})D-10^{-6}$.
+  Then
+  \begin{equation}\label{eq:deal-reimbursement}
+    \begin{aligned}
+      H(\varphi) - \mathcal{P}_A(l_1,l_2,U) &\;\le\; \mathcal{R}_A(W,V,Z)\\
+      &\;=\; \frac{2367\,\mathrm{net} - 118.172808\,\mathrm{rate} + 1.006\,\mathrm{rate}\,(W + V + \frac{1.9}{17}) + 2352\,Z}{\mathrm{scale}}.
+    \end{aligned}
+  \end{equation}
+\end{enumerate}
+\end{lemma}
+
+\begin{proof}
+For (a), write $g=g^{0.515}$. The new maximum of $g$ can rise
+by at most $0.485$ times the rise of the maximum of $f$.
+Indeed $\overline g_{j-1}\ge\overline f_{j-1}-0.515 B_{j-1}$
+and $\overline f_j-\overline f_{j-1}\le B_j-B_{j-1}$.
+Of the levels in $(\overline f_{j-1},\overline f_j]$, every level above
+$\overline f_j-(200/97)(\overline g_j-\overline g_{j-1})$ is seen
+at $j$, by the two inequalities in (a). Counting the remaining grid
+points costs at most one extra point per step. Summation gives
+\[
+ \frac{\#\text{ unseen}}{4096}\le
+ \overline f_n-\frac{200}{97}\overline g_n+\frac{n}{4096}
+ \le\frac{103}{97}(B_n-f_n)+\frac{n}{4096}.
+\]
+Here all grid levels are at most $f_n$. This proves \eqref{eq:unseen-grid-bound}.
+
+For (b), $G_i\le(|c_i|+p_i)G_{i+1}$ by the recurrence
+and $(|c_i|+p_i)p_{i+1}\ge1$. Telescope using $G_0\ge1$ and
+$G_n\le2M^{1-H}$. For the cone estimate let $o_i=\log_M(G_i/|X_i|)$.
+The hypotheses give $p_m\le2$ and the conditions of \lean{Slope.Tube}.
+In particular $|Y_m|\le0.09|c_m X_m|$. The recurrence and the
+neighboring products give $|X_{i+1}|\ge0.75|c_i X_i|$ throughout the
+window, so these offsets are defined. The sharper one-step estimate
+\lean{Slope.Tube.weighted\_rate} gives
+$d_i\ge2\log_M|c_i|+o_{i+1}-o_i-0.014\,\mathbf1_{\{i=m\}}$.
+Sum from $m$ to $m+127$ using $o_m\le0.286$ and $o_{m+128}\ge-1$.
+
+
+For~(c), summing $D_r \ge 1$ over all levels $r \in \mathcal{G}(H)$ seen simultaneously on \emph{both} arms gives, via \eqref{eq:unseen-grid-bound} applied to each arm,
+\[
+  \frac{1} {4096}\sum_{r \in \mathcal{G} (H)} D_r \;\ge\; H - 2367 - \frac{206} {97}\Bigl(\frac{B^{\mathrm{L}}_{n_1} + B^{\mathrm{R}}_{n_2}}{2} - H\Bigr) -
+  \frac{n_1 + n_2} {4096} + \max(0,\, 2340.1 - H),
+\]
+where for $H<2340.1$ the right side is nonpositive by
+$B_{n_i}\ge H-0.095$. Now use the pair
+$(\varphi_{-1},\varphi_1)$ supplied by the field.
+For a level in $\mathcal G(H)$, a selected date $j$ covers at most $4096\cdot1.006 Q_j$ levels
+by counting grid points in the defining interval. It satisfies
+$j+2340<n$ on that arm by \lean{Slope.Track.room}.
+Therefore the positive differences $D_r-S_r$ can be summed using
+the bounds on $\sum Q_j e_j$ and
+$\sum_{j<n-2340}\mathcal Q_j\le\sum_{i<n}d_i$.
+Writing $R=\sum_{i<n}J_i+1.1$ on each arm, the two estimates of
+\lean{Slope.EndPoint.estimate} and
+$(n-2340)_+\le n-2340+\max(0,2340.1-H)$ bound
+$4096^{-1}\sum_r(D_r-S_r)$ by
+$1.006\bigl(0.0251(n_1+n_2) + W + V + \frac{10}{17}(R^{\mathrm{L}} + R^{\mathrm{R}} - 2H + 0.19) - 117.468 + 0.0502\max(0, 2340.1-H)\bigr)$, where
+$R^{\mathrm{L}} + R^{\mathrm{R}} \le \sum_{i \neq 0}\mathcal{J}_k(U,i) + 2.2$ by matching the arm padding to the inward row sum
+\eqref{eq:inward-row-def}. Taking the linear combination
+$\mathrm{net} \times (\text{lower bound}) - \mathrm{rate} \times (\text{upper bound}) \le 2352\,Z + 10^{-6} H$ from the ticket sum and $|\mathcal G(H)|\le4096 H$ and applying the constraints in
+\eqref{eq:deal-constraints} (notice that $\frac{303}{97} = 1 + \frac{206}{97}$ and $\frac{20}{17} = 2 \times \frac{10}{17}$) eliminates $H \cdot 10^{-6}$, $\max(0, 2340.1 - H)$, $B^{\mathrm{L}}+B^{\mathrm{R}}$, $R^{\mathrm{L}}+R^{\mathrm{R}}$, and $n_1 + n_2$, yielding \eqref{eq:deal-reimbursement}.
+\end{proof}
+
+We next establish the slice expectation estimates for the early twenty-step relays $W, V$, the continued-fraction prism continuation and stopping-time meter moments, and the
+twelve-stage delayed trial reduction along $\iota_x(t) = (x, t) \bmod 1 \in \TT^2$.
+
+\begin{proposition}[Early twenty-step relay and continued-fraction prism distortion]\label{prop:relay-lens-prism}
+Let $1550 \le K \le 10000$ and fix $x \in \RR$.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{Early twenty-step relay.} On every slice cell $[a,b) \subset \RR$ of width $b - a \ge M^{-18}$ and every horizon $N \in \NN$,
+  there exist nonnegative measurable functions $W, V \colon [a,b) \to \RR$ bounding the left-arm and right-arm early twenty-step excesses above per-step drift $0.0251$ at every $t \in [a,b)$ and
+  satisfying
+  \begin{equation}\label{eq:early-relay-1702}
+    \int_a^b W(t)\dd t \;\le\; 170.2\,(b - a), \qquad
+    \int_a^b V(t)\dd t \;\le\; 170.2\,(b - a).
+  \end{equation}
+  \item Fix $h_r\ge21$ and two positive record dates $(j,l)$
+  at $t_0\in[a_0,b_0)$, one on each arm. On both arms assume a
+  $0.515$-record, the earned inequality in
+  Lemma~\ref{lem:deal-comparison}(a) and height in $[h_r,h_r+1]$.
+  Write $C_{\mathrm{init}}$ for the larger of the two speeds
+  $M^{f_j},M^{f_l}$ on the respective arms. Assume
+  $(b_0-a_0)C_{\mathrm{init}}\in[0.00035,0.00036]$.
+  Then both dates remain selected throughout the window.
+  For continuations with the common graph integral bound
+  $C|I|+R$ of \lean{Carry.Trace} at slope $0.2$, the twenty-step
+  transit gives mean cost at most $1.038C+2.331R$ on either arm.
+  \item For the prism continuation let $n\ge8$, $\delta_i>0.008$
+  for $i<n$ and $\delta_i\delta_{i+1}>5.4$ for $i+1<n$.
+  Require also $\delta_0>350$, $\delta_1>70$ and $\delta_i>5.79$
+  for $2\le i<\min(9,n)$. For $|y-p_2|<0.5$ the absolute
+  Jacobian along a graph of slope at most $0.2$ in modulus is at
+  least $0.999-0.161|y-p_2|$. A nonnegative source supported on
+  these paths and dominated along the continuation by a periodic
+  target of torus mean at most $D$ as in \lean{Prism.Transfer}
+  has graph integral at most $1.05D|I|+1.054D$.
+\end{enumerate}
+\end{proposition}
+
+\begin{proof}
+For (a), split the dates below $N$ into their $51$ residue classes.
+For each such class $E$, \lean{Relay.premium} gives a common
+nonnegative measurable upper bound for the sums
+$\sum_{j<n,\,j\in E}(Q_je_j-0.0251)$ over all $n\le N$.
+Its integral is at most $3.337(b-a)$. This is the sparse interval
+estimate in \leanmod{Relay/Bet.lean}, using the local cover of
+\leanmod{Relay/Buffer.lean}. Summing the bounds gives
+$51\cdot3.337=170.187<170.2$. For the other arm use
+$t\mapsto\phi_k(x)-t$ and bound the exceptional endpoint by $N$,
+as in \lean{Relay.Early.reflect}.
+
+For (b), the two speeds are within a factor $M$ of each other.
+Thus each speed times the window width lies between $0.00035/M$
+and $0.00036$. This gives the two samples in \lean{Trial.Duo.neg}
+and \lean{Trial.Duo.pos}, with reflection on the second arm.
+The slope and height estimates of \lean{Transit.Sample.select}
+give the selection conditions throughout the window. Applying
+\lean{Transit.initial} to the transit recursion gives the stated
+mean bound.
+
+For (c), the continued-fraction product estimate
+\lean{Prism.Pass.full\_ratio} gives the lower bound $1-0.161|y-p_2|$
+for the absolute horizontal derivative. The first pivot is at most
+$1/310$ in modulus, so the graph correction reduces the bound by
+at most the relative factor $0.2/310$ (\lean{Prism.jac\_bound}).
+Integrate only over $|y-p_2|<0.497$. The retained mass is at least
+\[
+ 2\cdot0.497\cdot0.999-0.161(0.497)^2=0.953237551>0.953 .
+\]
+The change of variables in \lean{Prism.source\_area} enlarges $I$
+by $0.002$ at each end. Periodicity bounds the resulting integral
+by $(|I|+1.004)D$. Divide by $0.953$ to obtain (c).
+\end{proof}
+
+\begin{proposition}[Hyperbolic spill integration, stopping-time moments, and twelve-stage trial search]\label{prop:spill-meter-trial}
+Let $1550\le K\le10000$ and take a window $I=[a_0,b_0)$ as in
+Proposition~\ref{prop:relay-lens-prism}(b). Put $\varepsilon_r=M^{-h_r-2351}$.
+Let $F(z)$ be the sum of the two search costs below, with the second
+evaluated at the reflected point. Assume the rare-event estimate
+\lean{Trial.Rare} with constant $r_{\mathrm{excl}}\ge0$.
+That is, there is a nonnegative measurable majorant $J$ of integral
+at most $r_{\mathrm{excl}}|I|$ with $J(z)\ge1$ whenever $F(z)<1$
+and some $y\in I$ within $2\varepsilon_r$ of $z\in I$ passes both
+early tests and satisfies \lean{Trial.matched}. The latter requires
+two wide arms and compatible initial values. On each arm the wide
+condition requires normalized depths above $5.78$ for the first
+$13$ rows and above $0.0084$ for all $2212$ rows, neighboring
+products above $5.4$ within those rows and last depth above $0.5$.
+For the compatible values both terminal lines must lie in the cone $|X_m|\le0.375|c_{m-1}|\,|Y_m|$.
+Then there is an integrable $Z_r:I\to[0,1]$ such that for all $y,z\in I$
+with $|y-z|\le2\varepsilon_r$, the pair $(1,Z_r(z))$ is accepted at
+$y$ for level $r$, and
+\begin{equation}\label{eq:trial-rare-sum}
+  \int_{a_0}^{b_0} Z_r(t)\dd t \;\le\; \bigl(0.205306 + r_{\mathrm{excl}}\bigr)\,(b_0 - a_0).
+\end{equation}
+\end{proposition}
+
+\begin{proof}
+First bound the forward cost on one arm. A pair $(C,R)$ below
+bounds a graph integral on an interval $I'$ by $C|I'|+R$.
+In \lean{Spill.future} the scan of at most $2212+128$ rows, the
+terminal check and the final $128$-row charge are added. The scan
+tests for $\delta_i\le0.0085$ or two depths above $0.0085$ with
+product at most $5.42$. The area estimate uses the two hyperbolic
+tiles of \leanmod{Spill/Events.lean} and gives $0.00001353$ per row.
+The other two area bounds are $0.0005$ and $0.00784$ by
+\lean{Spill.final\_trace} and \lean{Finish.trace}. The latter includes
+the restart and moment estimates of \leanmod{Meter/Account.lean}.
+The sum $2340\cdot0.00001353+0.0005+0.00784=0.0400002$
+multiplied by $1.05$ and $1.054$ gives the upper bounds
+$(0.042001,0.042161)$ of \lean{Spill.future\_trace}.
+
+The recursion \lean{Trial.seek} uses successive cutoffs $200,350,70$
+and a seven-step check at $5.79$. Its graph bound after $m$ stages
+is $(0.0916479+u,0.0028665+0.15267u)$ with $u=0.5391^m$
+by \lean{Trial.seek\_trace}. At $m=12$ this is bounded by
+$(0.0922506,0.0029585)$. Applying the twenty-step transit to this
+continuation gives the search cost \lean{Trial.pay} of mean at most
+\[
+ 1.038\cdot0.0922506+2.331\cdot0.0029585
+ =0.1026523863<0.102653.
+\]
+Reflection gives $\int_I F\le0.205306|I|$ by \lean{Trial.Duo.joint}.
+
+Set $Z_r(z)=\min(1,F(z)+J(z))$. This proves \eqref{eq:trial-rare-sum}.
+For the neighborhood claim it suffices to consider $Z_r(z)<1$.
+If an early test fails at $y$, its indicator covers $1-Z_r(z)$.
+Otherwise \lean{Trial.robust} applies to each arm since both fees at
+$z$ are below one and $|y-z|\le3\varepsilon_r$. It gives the wide
+conditions at $y$ and, for every line outside its terminal cone,
+$1-Z_r(z)\le(10/17)\mathcal Q_j$ on that arm, with the corresponding
+index on the other arm. Both lines cannot lie in their cones for
+any compatible pair, since that would force $J(z)\ge1$.
+This proves the acceptance condition as in \lean{Trial.Rare.tests}.
+\end{proof}
+
+Finally, we convert the local window density $s = 0.205306 + r_{\mathrm{excl}}$ into a global reserve $\int_a^b Z(t)\dd t \le b - a$ via a discrete lattice schedule and exploit the Lipschitz
+persistence of exact radius-twelve fields across cells of width $\le 2 M^{-18}$.
+
+\begin{theorem}[Discrete lattice risk, radius-twelve persistence, and expected peak price]\label{thm:peak-price-bound}
+Let $1550 \le K \le 10000$ and let $A$ satisfy Definition~\ref{def:saddle-weights} and \eqref{eq:deal-constraints}.
+\begin{enumerate}[label=(\alph*),leftmargin=2.2em]
+  \item \emph{Discrete lattice risk schedule.} Suppose $\mathrm{net} = h \in [0.1, 1]$, $\mathrm{rate} = h + d$ with $d \in [0, h]$,
+  $q = 1/(1+h) \in [0.5, 1]$, and the local test density $s \in [0,1]$ satisfies
+  \begin{equation}\label{eq:discrete-risk-budget}
+    (1 - s)\,(1 - q d) + s\,(1 + h) \;\le\; 0.9999995.
+  \end{equation}
+  Assume the local tests of \lean{Slope.Tests}. For each delayed record
+  window $[a_0,b_0)$ of scaled width in $[0.00035,0.00036]$ the test
+  $Z_r$ of Proposition~\ref{prop:spill-meter-trial} takes values in $[0,1]$,
+  satisfies its neighborhood condition and has integral at most
+  $s(b_0-a_0)$. Then on every initial slice cell $[a,b)$ of width
+  $b - a \ge M^{-18}$ and every $N \in \NN$, there exists a nonnegative measurable reserve $Z \colon [a,b) \to \RR$ certifying
+  $\sum_{r \in \mathcal{G}(H)} \tau_A(D_r, S_r) \le 4096 \times 2352\,Z(t)$ for all $t \in [a,b)$ and $H \le N$ with
+  \begin{equation}\label{eq:late-reserve-mean}
+    \int_a^b Z(t)\dd t \;\le\; b - a.
+  \end{equation}
+  \item \emph{Radius-twelve witness persistence.} Let $[a,b) \subset \RR$ satisfy $b - a \le 2 M^{-18}$. If there exists $r \in [a,b)$ such that
+  $\iota_x(r) = (x, r) \bmod 1$ admits an exact normalized admissible field on $(-12, 12)$, then $\iota_x(t) \in \chi(k)$ for \emph{every} $t \in [a,b)$.
+  \item \emph{Expected peak price.} Define the scalar peak price of $A$ by
+  \begin{equation}\label{eq:deal-price-def}
+    \Pi(A) \;=\; \max\bigl(574.3 + 2\,\mathcal{R}_A(0,0,0),\; M_{\mathrm{lim}}(A)\bigr) + 340.4\,\frac{2.012\,\mathrm{rate}}{\mathrm{scale}} + \frac{4704}
+    {\mathrm{scale}}.
+  \end{equation}
+  Under the hypotheses of~(a), for every $N\in\NN$,
+  \begin{equation}\label{eq:global-fee-bound}
+    2000^2\int_{\TT^2} \mathcal{W}_A(k,N,U)\dd m(U) \;\le\; \Pi(A)\cdot 2000^2\,m(\chi(k)).
+  \end{equation}
+\end{enumerate}
+\end{theorem}
+
+\begin{proof}
+For~(a), consider the discrete threshold lattice $\{(n h, q^n) \mid n \in \NN\}$ where $q = (1+h)^{-1}$. If a nonnegative integrable process $U$ on $[a_0, b_0)$ satisfies
+$\int_{a_0}^{b_0} \max(0, U(t) - n h)\dd t \le (b_0 - a_0)\,q^n$ for all $n \in \NN$, then adding a constant step $w \in [-h, h]$ multiplies the lattice tail bound by at most $1 + w$ when
+$w \ge 0$ (by convexity interpolation between $n h$ and $(n-1)h$, using $\max(0, U + h) = U + h$ of mean $\le (1+h)(b_0-a_0)$ at $n = 0$) and by at most $1 + q w$ when $w < 0$ (interpolating
+between $n h$ and $(n+1)h$ since $q^{n+1} = q^n \cdot q$). For a fixed $y\in[0,1]$, use the upper bound
+\[
+ \tau_A(1,y)=(h+d)y-d-10^{-6}\le (1-y)(-d)+yh\in[-h,h].
+\]
+This remains valid at $d=h$. Convexity between $-d$ and $h$ gives the
+multiplier $(1-qd)+(h+qd)y$. For the varying value $y=Z_r(t)$ we use
+the neighborhood condition and \lean{Slope.Price.block}, which bounds
+the mean of this affine multiplier on $[a_0,b_0)$ by
+$(1-s)(1-qd) + s(1+h) \le 0.9999995$ by \eqref{eq:discrete-risk-budget}. Partitioning the grid $\mathcal{G}(N)$ into $2352 \times 4096$ residue classes of index spacing $2352 \times 4096$
+ensures that if $r_2 \ge r_1 + 2352 \times 4096$, the child window width $0.00035\,M^{-h_{r_2}}$ is at most
+$\frac{0.00035}{1554}\,M^{-h_{r_1} - 2351} < \frac{1}{4{,}000{,}000} M^{-h_{r_1}-2351}$ (and for $h_r \ge 21$, $4{,}000{,}000 \times 0.00035\,M^{-h_r} \le 1400\,M^{-21} < M^{-18} \le b-a$). The
+residual boundary strip $2 R_{\max} / (b-a) \le 2 / 4{,}000{,}000 = 0.0000005$ adds to $0.9999995$ to give $1$, so each residue class has integrated reserve $\le b - a$; averaging over the
+$2352 \times 4096$ classes yields \eqref{eq:late-reserve-mean}.
+
+For~(b), let $\varphi$ be an exact normalized admissible field at $\iota_x(r)$ on $(-12, 12)$, so $\varphi_0 = 1$, $|\varphi_i| \le 1$ for $|i| \le 12$, and
+$v_i(\iota_x(r))\,\varphi_i - \varphi_{i-1} - \varphi_{i+1} = 0$ for $|i| < 12$. The single-step lifts of $S_k$ and $S_k^{-1}$ each have Lipschitz
+constant at most $M$ in the $\ell_\infty$ norm, so the lift of $S_k^i$
+has Lipschitz constant at most $M^{|i|}$. Since
+$v_0(q_1,q_2) = 2 + K\cos(2\pi q_1)$ has Lipschitz constant $2\pi K < 2\pi M$, every $t \in [a,b)$ and every $i \in \{-11, \dots, 11\}$ satisfy $|t - r| \le b - a \le 2 M^{-18}$ and hence
+\[
+  \bigl|v_i(\iota_x(t))\,\varphi_i - \varphi_{i-1} - \varphi_{i+1}\bigr|
+  \;=\; \bigl|v_i(\iota_x(t)) - v_i(\iota_x(r))\bigr|\,|\varphi_i|
+  \;\le\; 2\pi M \cdot M^{|i|}\cdot 2 M^{-18}
+  \;=\; \frac{4\pi\,M^{|i|}}{M^{17}}.
+\]
+Since $M \ge 1554 > 4\pi \approx 12.566$, we have $4\pi\,M^{|i|} / M^{17} \le M^{|i| - 16}$. For $|i| \le 5$, $|i| - 16 \le -11$, so the residual is at most $M^{-11}$; for $6 \le |i| \le 11$, $|i| - 16 \le -5$, so the residual is at most $M^{-5}$. Therefore $\varphi$ itself witnesses $\iota_x(t) \in \chi(k)$ for every $t \in [a,b)$.
+
+For~(c), fix $x \in [0,1)$ and partition $[0,1)$ into subintervals $[a,b)$ of length $M^{-18} \le b - a \le 2 M^{-18}$ (which exists because $M^{-18} < 1$). On any cell $[a,b)$ containing at
+least one point $r$ with an exact radius-twelve admissible field, part~(b) shows that $\mathbf{1}_{\chi(k)}(\iota_x(t)) = 1$ throughout $[a,b)$, while Lemma~\ref{lem:deal-comparison}(c) gives
+\[
+  \mathcal{W} _A\bigl(k,N,\iota_x(t)\bigr) \;\le\; \max\bigl(574.3 + 2\,\mathcal{R}_A(0,0,0),\, M_{\mathrm{lim}}(A)\bigr) +
+  \frac{2.012\,\mathrm{rate}}{\mathrm{scale}}\bigl(W(t) + V(t)\bigr) + \frac{4704} {\mathrm{scale}}\,Z(t)
+\]
+for every $t \in [a,b)$. Integrating over $[a,b)$ and applying \eqref{eq:early-relay-1702} (noting $170.2 + 170.2 = 340.4$) and
+\eqref{eq:late-reserve-mean} yields $\int_a^b \mathcal{W}_A(k,N,\iota_x(t))\dd t \le \Pi(A)(b-a) = \int_a^b \Pi(A)\,\mathbf{1}_{\chi(k)}(\iota_x(t))\dd t$. Conversely, if no point $r \in [a,b)$ admits an exact radius-twelve admissible field, then $\mathcal{A}_0(\iota_x(t), l_1, l_2) = \emptyset$ for all $12 \le l_1, l_2 \le N$ and all
+$t \in [a,b)$ (as restricting any field on $(-l_1,l_2)$ to $(-12,12)$ would produce an exact radius-twelve field), so $R_A(N,\iota_x(t))=0$ in \eqref{eq:peak-wage-def} and
+$\mathcal{W}_A(k,N,\iota_x(t)) \le \mathbf{1}_{\chi(k)}(\iota_x(t))\,\max(M_{\mathrm{lim}}(A), 574.3) \le \Pi(A)\,\mathbf{1}_{\chi(k)}(\iota_x(t))$ pointwise on $[a,b)$. Summing over all cells
+$[a,b)$ in $[0,1)$, integrating over $x \in [0,1)$ by Fubini's theorem, and multiplying by $2000^2$ completes the proof of \eqref{eq:global-fee-bound}.
+\end{proof}

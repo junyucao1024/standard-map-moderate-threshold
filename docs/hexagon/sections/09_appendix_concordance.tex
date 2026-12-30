@@ -1,0 +1,261 @@
+\section{Formalization Concordance and Mechanical Verification Architecture}\label{sec:appendix-concordance}
+
+This appendix records the mechanical verification architecture of the \lean{StandardMap\allowbreak Moderate\allowbreak Threshold} Lean~4 development~\cite{CaoRepo2026} and provides a complete directory-by-directory concordance between the mathematical sections of this monograph and all 424 tracked Lean source files (95,445 lines of code).
+
+\subsection{Verification Protocol and Independent Kernel Replay}\label{subsec:verification-protocol}
+
+The repository follows the Challenge--Solution layout of \lean{PalomarTemplate}~\cite{PalomarTemplate2026} to separate the mathematical specification from the proof implementation.
+
+\begin{enumerate}[label=(\roman*),leftmargin=2.2em]
+  \item \textbf{Pinned toolchain and library manifest.} The file \leanmod{lean-toolchain} pins Lean~4 release \lean{leanprover/lean4:v4.37.1}, and \leanmod{lake-manifest.json} pins Mathlib~\cite{Mathlib2026} at release \lean{v4.37.1} (commit \lean{58f6e1ab\allowbreak ecd1dd1e\allowbreak c62c854c\allowbreak 5c1d0aa2\allowbreak 66502bcf}), with \lean{autoImplicit = false} enforced project-wide in \leanmod{lakefile.toml}. Every Lean source file uses Lean's explicit \lean{module} header boundary system (verified by \leanmod{scripts/check-lean-sources.py}, which enforces UTF-8 encoding, absence of symbolic links, module headers, a 10,000-line per-file cap, and a 1,000-line / 100\,KiB cap on \leanmod{Challenge.lean}).
+
+  \item \textbf{Isolated statement specification.} The root file \leanmod{Challenge.lean} (98 lines) imports only five standard Mathlib modules:
+  \begin{center}
+  \small
+  \lean{Mathlib.Analysis.SpecialFunctions.Trigonometric.Basic}, \quad
+  \lean{Mathlib.MeasureTheory.Group.AddCircle},\\
+  \lean{Mathlib.MeasureTheory.Measure.Prod}, \quad
+  \lean{Mathlib.MeasureTheory.Integral.Lebesgue.Basic}, \quad
+  \lean{Mathlib.Tactic.Ring}.
+  \end{center}
+  In the namespace \lean{StandardMap\allowbreak Moderate\allowbreak Threshold},
+  the file defines the phase space, the standard map and the area measure. It
+  constructs \lean{metricEntropy} from finite measurable partitions and
+  their block entropies, then defines \lean{H}, \lean{rays} and
+  \lean{k\textsubscript{0}}. It states the two target theorems \lean{entropy\_lower\_bound} and \lean{threshold\_bound} with intentional \lean{sorry} placeholders. Neither \leanmod{Solution.lean} nor any module in \leanmod{StandardMapModerateThreshold/} or \leanmod{OAI/} imports \leanmod{Challenge.lean}.
+
+  \item \textbf{Independent Comparator and axiom audit.} The configuration \leanmod{comparator.json} specifies:
+  \begin{itemize}[leftmargin=1.8em]
+    \item \lean{challenge\_module}: \lean{"Challenge"} and \lean{solution\_module}: \lean{"Solution"};
+    \item \lean{theorem\_names}: the two exported targets \lean{Standard\allowbreak Map\allowbreak Moderate\allowbreak Threshold.\allowbreak entropy\_lower\_bound} and \lean{Standard\allowbreak Map\allowbreak Moderate\allowbreak Threshold.\allowbreak threshold\_bound};
+    \item \lean{definition\_names} is empty. The configuration lists no
+    separate definition targets. The two theorem statements include the
+    definitions on which their types depend.
+    \item \lean{permitted\_axioms}: \lean{["propext", "Quot.sound", "Classical.choice"]}.
+  \end{itemize}
+  The permitted axioms exclude \lean{Lean.ofReduceBool} and
+  \lean{Lean.trustCompiler}. The 337 packed subdivision trees in
+  \leanmod{Certificate/\allowbreak Tables/} have 4,656 leaves.
+  The proofs use \lean{decide +kernel} to compute the integer totals.
+  The lemmas \leanid{Cert.total\_sound} and \leanid{Cert.paid\_of\_total}
+  turn these computations into area bounds.
+
+  The script \leanmod{scripts/\allowbreak check-results.py} checks both
+  statements and reports their axiom dependencies. The repository's
+  local report records a successful sandboxed Comparator check of both
+  theorems using independent exports and Lean's default kernel~\cite{CaoRepo2026}.
+  Table~\ref{tab:verification-summary} lists the source revision and
+  configuration. The separate GitHub Actions citation~\cite{PalomarRun2026}
+  documents only the outcome of that workflow run.
+\end{enumerate}
+
+\begin{table}[htbp]
+\centering
+\caption{Summary of verification dossier and dependency closure metrics.}\label{tab:verification-summary}
+\small
+\begin{tabular}{@{}l>{\raggedright\arraybackslash}p{0.61\textwidth}@{}}
+\toprule
+Verification Attribute & Value \\
+\midrule
+Formalization namespace & \lean{StandardMap\allowbreak Moderate\allowbreak Threshold} \\
+Source repository & \lean{junyucao1024/\allowbreak standard-map-moderate-threshold}~\cite{CaoRepo2026} \\
+Source repository commit & \lean{823d02b6\allowbreak e7db33dd\allowbreak 52534884\allowbreak 7de462f0\allowbreak 5e02aa0b} \\
+Comparator configuration & \lean{comparator.json} (\lean{definition\_names: []}) \\
+Workflow start (UTC) & \lean{2026-12-29T17:21:49Z} \\
+GitHub Actions run & \href{https://github.com/PalomarRegistry/PalomarSubmission/actions/runs/52573796793}{\lean{52573796793}} (success)~\cite{PalomarRun2026} \\
+Palomar registration & Incomplete as of this revision. \\
+Lean / Mathlib toolchain & \lean{leanprover/lean4:v4.37.1} / Mathlib \lean{v4.37.1} (\lean{58f6e1ab}) \\
+Tracked Lean source files & 424 total (3 root + 373 project + 48 adapted \lean{OAI}) \\
+Total Lean lines of code & 95,445 lines (155 root + 86,271 project + 9,019 \lean{OAI}) \\
+Joint kernel dependency closure & 76,450 declarations (59,436 theorems; 29,701,687 expression body nodes) \\
+Project-local closure share & 14,712 declarations (11,533 theorems; 14,957,451 expression body nodes) \\
+Certified interval tables & 19 table modules (16 strip + 3 outer), 337 trees, 4,656 leaves \\
+Unproved \lean{sorry} in \lean{Solution} closure & $0$ (definitions: $0$, proofs: $0$) \\
+Axiom dependencies & \lean{propext}, \lean{Classical.choice}, \lean{Quot.sound} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\clearpage
+\subsection{How to trace the proof in Lean}\label{subsec:proof-route}
+
+Start with the two theorems in \leanmod{Solution.lean}. For the entropy
+bound, follow \lean{bound\_of\_lossControl} to the finite-length estimate
+\lean{loss\_control}. Its two branches meet at $K=10000$.
+The threshold bound uses the entropy bound and the infimum property of
+$k_0$.
+
+\begin{table}[htbp]
+\centering
+\caption{From the exported theorems to selected estimates. Paths with a
+slash are relative to \leanmod{StandardMapModerateThreshold/}.}\label{tab:proof-route}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}>{\raggedright\arraybackslash}p{.212\textwidth}>{\raggedright\arraybackslash}p{.297\textwidth}>{\raggedright\arraybackslash}p{.447\textwidth}@{}}
+\toprule
+Manuscript & Source file & Lean declarations \\
+\midrule
+Theorem~\ref{thm:main-entropy} & \leanmod{Solution.lean} & \leanid{entropy\_lower\_bound} \\
+Corollary~\ref{cor:threshold-bound} & \leanmod{Solution.lean} & \leanid{threshold\_bound} \\
+\addlinespace[3pt]
+\eqref{eq:pesin-identity} & \leanmod{Entropy/Transfer.lean} & \leanid{H\_real}, \leanid{tendsto\_beta} \\
+\eqref{eq:loss-control-def} & \leanmod{Entropy/Bounds.lean} & \leanid{LossControl}, \leanid{bound\_of\_lossControl} \\
+\eqref{eq:loss-control-def} & \leanmod{StandardMapModerate\allowbreak Threshold.lean} & \leanid{loss\_control} \\
+\eqref{eq:first-overshoot} & \leanmod{Comparison/Crossing.lean} & \leanid{first\_crossing\_exists}, \leanid{first\_overshoot} \\
+\addlinespace[3pt]
+Theorem~\ref{thm:certificate-soundness} & \leanmod{Certificate/Sound.lean} & \leanid{Cert.\allowbreak total\_sound}, \leanid{Cert.\allowbreak paid\_of\_total} \\
+\eqref{eq:moderate-ray-peak-bounds}, \eqref{eq:high-ray-peak-bounds} & \leanmod{Comparison/Ray.lean} & \leanid{Low.\allowbreak radius\_mass}, \leanid{High.\allowbreak five\_mass\_tight} \\
+\eqref{eq:low-start-60000}, \eqref{eq:high-start-300000} & \leanmod{Comparison/Ray.lean} & \leanid{Low.\allowbreak start}, \leanid{High.\allowbreak ray\_start} \\
+\eqref{eq:r3-wide-bound} & \leanmod{Trim/Broad.lean} & \leanid{Trim.\allowbreak W.\allowbreak wide\_bound}, \leanid{Trim.\allowbreak W.\allowbreak radius\_bound} \\
+Theorem~\ref{thm:moderate-return-means} & \leanmod{Comparison/Upper.lean} & \leanid{Region.\allowbreak return\_bounds} \\
+\eqref{eq:bridge-window} & \leanmod{Bridge/Errors.lean} & \leanid{Bridge.\allowbreak window}, \leanid{Bridge.\allowbreak simple\_window} \\
+Proposition~\ref{prop:sec5-glide-fixed} & \leanmod{Glide/Boundary.lean} & \leanid{Glide.\allowbreak Growth.\allowbreak small}, \leanid{Glide.\allowbreak Growth.\allowbreak line\_bound} \\
+\addlinespace[3pt]
+\eqref{eq:sec5-6200} & \leanmod{Decay/Integral.lean} & \leanid{Decay.\allowbreak scalar} \\
+Theorem~\ref{thm:uniform-gap-exclusion} & \leanmod{Comparable/Gap.lean} & \leanid{Comparable.\allowbreak uniform} \\
+Theorem~\ref{thm:high-ray-loss-control} & \leanmod{Comparison/High.lean} & \leanid{High.\allowbreak loss\_lt} \\
+Theorem~\ref{thm:high-ray-loss-control} & \leanmod{Expansion/Reduction.lean} & \leanid{Expansion.loss} \\
+\addlinespace[3pt]
+Definition~\ref{def:denied-witness} & \leanmod{Balance/Witness.lean} & \leanid{Balance.prefixRate}, \leanid{Balance.Mature.late} \\
+\eqref{eq:narrow-survey-le} & \leanmod{Survey/Range.lean} & \leanid{Survey.Allowance.tally\_le} \\
+\eqref{eq:two-sided-jac-lower} & \leanmod{Steer/Cycle.lean} & \leanid{Steer.jac\_lower} \\
+\eqref{eq:ratio-poly-bound}, \eqref{eq:cubic-kick-bend} & \leanmod{Steer/Bias.lean} & \leanid{Steer.Branch.ratio\_product}, \leanid{Steer.Branch.bend} \\
+\eqref{eq:projected-income-TR} & \leanmod{Steer/Projection.lean} & \leanid{Steer.\allowbreak projected\_income} \\
+Theorem~\ref{thm:saddle-necessary} & \leanmod{Saddle/Average.lean} & \leanid{Saddle.\allowbreak necessary\_bounds} \\
+\eqref{eq:unseen-grid-bound} & \leanmod{Slope/Grid.lean} & \leanid{Slope.Track.Earned}, \leanid{Slope.Track.unseen} \\
+\eqref{eq:deal-reimbursement} & \leanmod{Slope/Deal.lean} & \leanid{Slope.Deal.comparison} \\
+Proposition~\ref{prop:relay-lens-prism}(c) & \leanmod{Prism/Area.lean} & \leanid{Prism.total\_mass}, \leanid{Prism.Transfer.trace} \\
+\eqref{eq:trial-rare-sum} & \leanmod{Trial/Pair.lean} & \leanid{Trial.Duo.joint}, \leanid{Trial.Rare.tests} \\
+Theorem~\ref{thm:peak-price-bound} & \leanmod{Slope/Integral.lean} & \leanid{Slope.fee\_bound} \\
+\addlinespace[3pt]
+\eqref{eq:pilot-rare-009389} & \leanmod{Pilot/Count.lean} & \leanid{Pilot.Exclusions.rare} \\
+Theorem~\ref{thm:beam-exclusions-complete} & \leanmod{Units/Conclusion.lean} & \leanid{Units.tests} \\
+\eqref{eq:crossing-lower-5635} & \leanmod{Comparison/Region.lean} & \leanid{Region.\allowbreak necessary} \\
+\eqref{eq:crossing-upper-5601} & \leanmod{Comparison/Upper.lean} & \leanid{Region.\allowbreak upperTest}, \leanid{Region.\allowbreak upper\_control} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The intermediate rows identify inputs to the argument. A single
+display may combine several lemmas or specialize a parameter. For
+example, \lean{Region.upperTest} proves the strict inequality against
+$35{,}200x$ directly. Equation~\eqref{eq:crossing-upper-5601} also
+evaluates the affine upper bound at $p=0.294$ to show the margin.
+\clearpage
+
+\subsection{Complete Subsystem-by-Subsystem Module Concordance}\label{subsec:full-concordance}
+
+Table~\ref{tab:full-concordance} lists the root entry files, the adapted \leanmod{OAI/} subtree, and all 67 subdirectories of \leanmod{StandardMapModerateThreshold/}, together with their file counts, line counts, corresponding section in this monograph, and primary mathematical objects and exported declarations.
+
+{\footnotesize
+\setlength{\LTpre}{6pt}
+\setlength{\LTpost}{6pt}
+% Backport latex3/latex2e#1907 locally. Both page-break paths in older
+% longtable releases use infinite shrink. Updated releases already use
+% finite shrink and neither replacement matches.
+\makeatletter
+\newcommand*{\fixLTfoot}{%
+  \patchcmd{\LT@output}{\LT@foot\vss}%
+    {\LT@foot\vskip 0pt plus 1fil minus \normalbaselineskip}{}{}}
+\fixLTfoot
+\fixLTfoot
+\makeatother
+\begin{longtable}{@{}>{\raggedright\arraybackslash}p{0.22\textwidth}rr>{\raggedright\arraybackslash}p{0.09\textwidth}>{\raggedright\arraybackslash}p{0.46\textwidth}@{}}
+\caption{Complete concordance of Lean~4 source directories and manuscript sections.}\label{tab:full-concordance}\\
+\toprule
+Directory / Module & Files & Lines & Sec. & Primary Mathematical Role and Key Declarations \\
+\midrule
+\endfirsthead
+\multicolumn{5}{@{}l}{\emph{Table~\ref{tab:full-concordance} (continued)}}\\
+\toprule
+Directory / Module & Files & Lines & Sec. & Primary Mathematical Role and Key Declarations \\
+\midrule
+\endhead
+\midrule
+\multicolumn{5}{r@{}}{\emph{Continued on next page}}\\
+\endfoot
+\bottomrule
+\endlastfoot
+
+\lean{Challenge.lean} & 1 & 98 & \S\ref{subsec:main-results} & Independent Mathlib-only specification of $\TT^2$, $f_k$, area $m$, Kolmogorov--Sinai entropy $H(k)$, ray threshold $k_0$, and target statements \lean{entropy\_lower\_bound}, \lean{threshold\_bound}. \\
+\lean{Solution.lean} & 1 & 36 & \S\ref{subsec:main-results} & Verified proofs of \lean{entropy\_lower\_bound} (from \lean{loss\_control}) and \lean{threshold\_bound} (via \lean{csInf\_le}). \\
+\lean{StandardMapModerate\allowbreak Threshold.lean} & 1 & 21 & \S\ref{subsec:crossing-reduction} & Root regime split \lean{loss\_control} meeting at $K = 10000$ via \lean{Region.upper\_control} and \lean{Expansion.loss}. \\
+\lean{Statement.lean} & 1 & 87 & \S\ref{subsec:main-results} & Internal definitions of \lean{Circle}, \lean{Torus}, \lean{standardMap}, \lean{area}, \lean{metricEntropy}, \lean{H}, \lean{rays}, \lean{k\textsubscript{0}}, and \lean{lowerBound}. \\
+\lean{OAI/Dynamics/\allowbreak StandardMap/*} & 48 & 9,019 & \S\ref{subsec:companion-cocycle} & Adapted transfer cocycle, Lyapunov estimates and finite-bin entropy coding~\cite{OpenAILargeParam2026}; exports \lean{torusStep}, \lean{productDistance}, \lean{transferCocycle}, and \lean{metricEntropy\_eq\_integral\_standard\allowbreak Lyapunov}. \\
+\midrule
+\lean{Entropy/} & 5 & 580 & \S\ref{subsec:companion-cocycle}--\ref{subsec:one-step-jensen} & Companion transfer loss $\beta_n(k)$, Pesin bridge \lean{H\_real}, one-step Jensen bound \lean{single\_step\_lower}, diagonal average \lean{ell\_average}, zero-free quadratic majorant \lean{row\_error}, and deduction \lean{bound\_of\_lossControl}. \\
+\lean{Comparison/} & 6 & 657 & \S\ref{subsec:crossing-reduction}, \S\ref{sec:determinants-bonds}, \S\ref{sec:high-regime}, \S\ref{sec:moderate-beams-closure} & First-crossing reduction (\lean{Crossing.lean}), averaged short-determinant template (\lean{Short.lean}), starting-length bounds \lean{Low.start} and \lean{High.ray\_start} (\lean{Ray.lean}), high-kick crossing contradiction (\lean{High.lean}), and moderate-kick LP contradiction \lean{upper\_control} (\lean{Region.lean}, \lean{Upper.lean}). \\
+\midrule
+\lean{Fields/} & 3 & 457 & \S\ref{sec:peaks-charts} & Normalized bounded orbit fields, Tychonoff compactness and Borel measurability (\lean{peak\_measurable}) of peak events $R_3$, $R_5$, $\chi$, row weights \lean{rowWeight}, and window score maxima (\lean{Cost.lean}). \\
+\lean{Sharp/} & 2 & 322 & \S\ref{sec:peaks-charts} & Smooth potential variation bounds, clipped logarithmic averages, and one-step row-discrepancy helpers (\lean{Variation.lean}, \lean{Mean.lean}). \\
+\lean{Large/} & 6 & 1,678 & \S\ref{sec:peaks-charts} & Reciprocal weight $W(y)$, half-period monotone arc substitution, trigonometric inequality $K \le 1.01|V| + 0.161|V'|$, adaptive scale $\sigma(k)$ (\lean{Period.lean}, \lean{Signed.lean}), detuning split $\mathsf{Near}(k)$ and cubic-reciprocal integration on $|V| \in [12, 70]$ (\lean{Partition.lean}, \lean{Volume.lean}, \lean{Outer.lean}). \\
+\lean{Charts/} & 11 & 2,088 & \S\ref{sec:peaks-charts} & Local rescaled critical-phase Taylor charts, detuning $\Delta_j(k) = K(K-j\pi)/2$, odd and even parity sectors, Jacobian cell area pullbacks, and uniform strip assembly (\lean{Sample.lean}--\lean{Uniform.lean}). \\
+\lean{Low/} & 2 & 67 & \S\ref{sec:peaks-charts} & Scaled moderate-regime area functional \lean{mass} and two-scale near-resonant $R_5$ bound \lean{near\_split} ($0.0991a + 0.56b$). \\
+\lean{Outer/} & 4 & 746 & \S\ref{sec:peaks-charts} & Non-resonant ($\neg\mathsf{Near}(k)$) $R_5$ cover combining certified tables on $|\Delta_j| \le 280$ with analytic remote bounds on $|\Delta_j| \ge 280$ (\lean{Outer.split}: $0.1482a + 0.48b$). \\
+\lean{Certificate/} & 40 & 5,532 & \S\ref{sec:peaks-charts} & Fixed-point interval arithmetic ($B = 10^4$, \lean{Eval.lean}), upward-rounded Taylor/trigonometric/secant enclosures, recursive tree soundness \lean{total\_sound} and \lean{paid\_of\_total} (\lean{Sound.lean}), packed integer decoder (\lean{Streams.lean}), and 19 kernel-checked witness modules (337 trees, 4,656 leaves). \\
+\midrule
+\lean{Determinant/} & 16 & 2,061 & \S\ref{sec:determinants-bonds} & Tridiagonal continuant algebra, Gram/Schur projections, small-pivot peak extraction ($\delta < M^{-11} \implies \chi(k)$), pointwise triangular determinant test \lean{short\_test}, and consecutive-phase product integration \lean{fee\_low}, \lean{fee\_high}. \\
+\lean{Bond/} & 5 & 1,021 & \S\ref{sec:determinants-bonds} & Signed complex Schur-complement pivot deletion on variable principal minors (\lean{Good}, \lean{Deletion}, \lean{advance}) and full physical bond pricing at $(\delta, C) = (2, 2.15)$ (\lean{Price.lean}). \\
+\lean{KernelMean/} & 2 & 780 & \S\ref{sec:determinants-bonds} & Two-variable kernel-mean integration bounding expected physical deletion tariffs in terms of $\sigma K m(R_3)$ and $\sigma K m(R_5)$ (\lean{price\_bound}). \\
+\lean{Trim/} & 9 & 1,531 & \S\ref{sec:determinants-bonds} & Trimmed short-segment pivot deletion at $(\delta, C) = (1.4, 1.55)$ (\lean{Price.lean}), remote tail integration (\lean{Remote.lean}), and analytic one-sided reciprocal slice-width integration proving $\sigma K m(R_3) \le 5.7$ (\lean{Broad.lean}). \\
+\midrule
+\lean{Long/} & 12 & 1,766 & \S\ref{sec:long-returns} & Finite-window wave extraction, excursion interval detection, greedy disjoint return selection, determinant-error accounting on cleared complements, and long-block surplus expectations. \\
+\lean{Fine/} & 1 & 231 & \S\ref{sec:long-returns} & Fine modulus Lipschitz brackets and residual propagation along short orbit steps (\lean{Residual.lean}). \\
+\lean{Seam/} & 2 & 604 & \S\ref{sec:long-returns} & Seam window transitions, cyclic reversal symmetry, and planar fiber limits at return boundaries (\lean{Windows.lean}, \lean{Meeting.lean}). \\
+\lean{ArcStep/} & 3 & 1,228 & \S\ref{sec:long-returns} & One-step and multi-step aligned curve states and denominator lower bounds across return arcs (\lean{Denominator.lean}, \lean{Weak.lean}, \lean{One.lean}). \\
+\lean{Ledger/} & 2 & 791 & \S\ref{sec:long-returns} & Iterative ledger accounting rules and mid-quote step payments along return walks (\lean{Iteration.lean}, \lean{Policy.lean}). \\
+\lean{Budget/} & 4 & 814 & \S\ref{sec:long-returns} & Common, first-, and second-step roof integrals and uplift checks for return budgets (\lean{Common.lean}--\lean{Check.lean}). \\
+\lean{Signal/} & 1 & 605 & \S\ref{sec:long-returns} & Dual signal test inequalities and additive/multiplicative debt bounds (\lean{Dual.lean}). \\
+\lean{Gate/} & 2 & 693 & \S\ref{sec:long-returns} & Narrow radial-shell densities, entrance gates, and slice integrals (\lean{Slice.lean}, \lean{Entrance.lean}). \\
+\lean{Runs/} & 5 & 867 & \S\ref{sec:long-returns} & Exponential ink weights, adjacent/free run decompositions, and scaled parametric return budgets (\lean{ReturnBudget.of\_lower} at $d = 7.325$). \\
+\lean{Trail/} & 3 & 1,222 & \S\ref{sec:long-returns} & Tilted walk rates (\lean{tilt\textsubscript{1}}, \lean{tilt\textsubscript{2}}), daily return quotes, and row-account inequalities (\lean{Day.lean}, \lean{Walk.lean}, \lean{Accounts.lean}). \\
+\lean{Bridge/} & 4 & 529 & \S\ref{sec:long-returns} & Regularity almost everywhere, wave/tail bridge errors, and full/cut return-mean decomposition (\lean{Bridge.charge}, \lean{Bridge.debit}). \\
+\midrule
+\lean{Motion/} & 16 & 3,536 & \S\ref{sec:motion-decay} & Linearized orbit difference equations, fundamental solutions, discrete Green's kernels, distortion and second-derivative remainders across base-$M$ growth levels. \\
+\lean{Glide/} & 7 & 2,082 & \S\ref{sec:motion-decay} & Expanding-arm pace bounds, relative slope perturbation stability (\lean{Glide.Base.relative}), and boundary decay along glides. \\
+\lean{Shadow/} & 3 & 1,358 & \S\ref{sec:motion-decay} & Pivot shadowing strips, two-dimensional Jacobian determinant bounds, and area pullbacks (\lean{Pivots.lean}, \lean{Jacobian.lean}, \lean{Area.lean}). \\
+\lean{Carry/} & 2 & 556 & \S\ref{sec:motion-decay} & Prefix sample patches, speed ratios, and measure transport across carried segments (\lean{Prefix.lean}, \lean{Transport.lean}). \\
+\lean{Zoom/} & 9 & 1,490 & \S\ref{sec:motion-decay} & Local phase zoom charts, deviation shields, scan premiums, and early-window payment bounds (\lean{early\_payment}). \\
+\lean{Cover/} & 2 & 322 & \S\ref{sec:motion-decay} & Separated interval masks and ordered/arranged cover combinatorics (\lean{Ordered.lean}, \lean{Arranged.lean}). \\
+\lean{Decay/} & 11 & 2,213 & \S\ref{sec:motion-decay} & Multi-scale lattice trees, outward arm records, exponential tail geometric series, and capped maximum-score integration (\lean{Decay.scalar}). \\
+\midrule
+\lean{High/} & 15 & 2,241 & \S\ref{sec:high-regime} & High-regime ($K \ge 10000$) observables $C_N(k)$ and $P_N(k)$ (\lean{Observer.lean}), excursion removal, marginal/joint failure tallies, and linear crossing comparison. \\
+\lean{Flow/} & 13 & 3,877 & \S\ref{sec:high-regime} & Layered itinerary decomposition, log-row envelopes, bidirectional pull credits, and high-ray error assembly (\lean{Flow.errors}). \\
+\lean{Later/} & 3 & 832 & \S\ref{sec:high-regime} & Later-stage depth additivity, paired failure events, and tail probability estimates (\lean{Events.lean}, \lean{Pair.lean}, \lean{Tail.lean}). \\
+\lean{Pressure/} & 3 & 809 & \S\ref{sec:high-regime} & Frequency pressure counts and trade-off shields converting local exclusions to rarity tests (\lean{Count.lean}, \lean{Frequency.lean}, \lean{Trade.lean}). \\
+\lean{Match/} & 3 & 1,188 & \S\ref{sec:high-regime} & Bidirectional cone matching, spacing/length scaling, and interval transport along mirror arms (\lean{Entry.lean}, \lean{Cone.lean}, \lean{Available.lean}). \\
+\lean{Expansion/} & 8 & 2,662 & \S\ref{sec:high-regime} & Complex Taylor series truncations, rescaled arms, boundary reciprocal hit identity (\lean{Arm.hit}), gap exclusion definition ($0.0321\,\mathrm{turns}(k)$ at separation $12/M^2$), and reduction \lean{Expansion.loss}. \\
+\lean{Oscillation/} & 8 & 1,015 & \S\ref{sec:high-regime} & Monotone phase-curve calculus, half-wave period cuts, narrow-band margins, and velocity oscillation averages. \\
+\lean{Slow/} & 4 & 716 & \S\ref{sec:high-regime} & Polynomial mismatch models and hit-free gap isolation in the disparate-speed case $\min(\rho_u, \rho_v) \le 0.125$ (\lean{Slow.exclusion}). \\
+\lean{Comparable/} & 5 & 1,884 & \S\ref{sec:high-regime} & Signed proxy polynomials, Rolle root counting, paired half-wave telescoping (\lean{Bill.total}), and uniform gap exclusion across $\min(\rho_u, \rho_v) \in [0.125, 1]$ (\lean{Comparable.uniform}). \\
+\midrule
+\lean{Balance/} & 8 & 1,491 & \S\ref{sec:moderate-saddle-steer} & Moderate-regime ($3130 \le K \le 10000$) balance cones, denied-growth witnesses, physical row purses, and gain tallies (\lean{Balance.Regular.tally}). \\
+\lean{Survey/} & 2 & 652 & \S\ref{sec:moderate-saddle-steer} & Weighted and unweighted survey totals, crossing overshoot propagation, and coupled simultaneous frequencies (\lean{Range.lean}, \lean{Shift.lean}). \\
+\lean{Steer/} & 10 & 4,127 & \S\ref{sec:moderate-saddle-steer} & Stripe/cell inverse-Jacobian area bounds (\leanmod{Pair.lean}, \leanmod{Bias.lean}), enlarged survey coupling, and affine fixed-point contraction \lean{projected\_income} ($T = 93{,}164$, $R = 85{,}560$). \\
+\lean{Saddle/} & 7 & 2,576 & \S\ref{sec:moderate-saddle-steer} & Summit relocation to maximal normalized field entries (\lean{Saddle.summit}), prefix arm bounds (\lean{Saddle.Arm.marked}), interior return charging (\lean{Saddle.transfer}), and global crossing necessity (\lean{necessary\_bounds}). \\
+\lean{Relay/} & 6 & 1,669 & \S\ref{sec:moderate-saddle-steer} & Initial cell sizing ($M^{-18}$), bet replacement, buffer credits, and multi-stage relay propagation (\lean{Units.lean}--\lean{Bet.lean}). \\
+\lean{Lens/} & 4 & 1,212 & \S\ref{sec:moderate-saddle-steer} & Power-scale windows, trace weights, and nonlinear lens deviation bounds (\lean{Window.lean}--\lean{Final.lean}). \\
+\lean{Transit/} & 1 & 461 & \S\ref{sec:moderate-saddle-steer} & Scheduled transit sample selection and bend ratios (\lean{Schedule.lean}). \\
+\lean{Prism/} & 4 & 990 & \S\ref{sec:moderate-saddle-steer} & Prism pivot continuation, Jacobian adjustments, and transferred mass bounds (\lean{Pivots.lean}--\lean{Area.lean}). \\
+\lean{Spill/} & 4 & 683 & \S\ref{sec:moderate-saddle-steer} & Spillover events, trace penalties, and terminal depth accounting (\lean{Events.lean}--\lean{Terminal.lean}). \\
+\lean{Meter/} & 5 & 1,312 & \S\ref{sec:moderate-saddle-steer} & Stopping-time walk rules, live-entry ledgers, and exponential moment bounds (\lean{Rule.lean}--\lean{Account.lean}). \\
+\lean{Finish/} & 4 & 397 & \S\ref{sec:moderate-saddle-steer} & Restart pricing, trace fund comparisons, and terminal plan synthesis (\lean{Trace.lean}--\lean{Compare.lean}). \\
+\lean{Trial/} & 2 & 718 & \S\ref{sec:moderate-saddle-steer} & Safe paired trial triples and wide coverage fees (\lean{Safe.lean}, \lean{Pair.lean}). \\
+\lean{Slope/} & 11 & 1,773 & \S\ref{sec:moderate-saddle-steer} & Radius-$12$ exact witness persistence on $2M^{-18}$ cells (\lean{Slope.support}), discrete risk condition (\lean{Slope.Risk}), and expected peak price bound (\lean{Slope.fee\_bound}). \\
+\midrule
+\lean{Pilot/} & 2 & 785 & \S\ref{sec:moderate-beams-closure} & Pilot depth-cost scoring and exclusion-to-test assembly (\lean{Pilot.Exclusions.tests}). \\
+\lean{Rhythm/} & 3 & 1,326 & \S\ref{sec:moderate-beams-closure} & Rhythm step sizing, paired cross-charges, and local exclusion lifts (\lean{Rhythm.Local.exclusions}). \\
+\lean{Beam/} & 10 & 3,536 & \S\ref{sec:moderate-beams-closure} & Moderate-regime beam kinematics, polynomial approximations, row/tail error floors, and reduction \lean{Beam.Exclusion.local\_test}. \\
+\lean{Ripple/} & 2 & 665 & \S\ref{sec:moderate-beams-closure} & Clamped ripple widths and cubic perturbation costs (\lean{Clamp.lean}, \lean{Cost.lean}). \\
+\lean{Swing/} & 4 & 1,220 & \S\ref{sec:moderate-beams-closure} & Polarity cycles, clipped swing tabs, and shaded floor bounds (\lean{Window.lean}--\lean{Bound.lean}). \\
+\lean{Twist/} & 2 & 1,046 & \S\ref{sec:moderate-beams-closure} & Active twist bands, defect control, and coarse-to-fine phase readings (\lean{Defect.lean}, \lean{Reading.lean}). \\
+\lean{Turn/} & 2 & 964 & \S\ref{sec:moderate-beams-closure} & Turning-point bands, monotone pair lifts, and cosine edge estimates (\lean{Bands.lean}, \lean{Middle.lean}). \\
+\lean{Scorecard/} & 2 & 706 & \S\ref{sec:moderate-beams-closure} & Crossing rank monotonicity and total scorecard tallies (\lean{Crossing.lean}, \lean{Total.lean}). \\
+\lean{Abel/} & 1 & 285 & \S\ref{sec:moderate-beams-closure} & Discrete Summation-by-parts (Abel shading) oscillation bounds (\lean{Shade.lean}). \\
+\lean{Vault/} & 3 & 785 & \S\ref{sec:moderate-beams-closure} & Rolle root separation, quotient differentials, and layered vacancy selection (\lean{Rolle.lean}, \lean{Quotient.lean}, \lean{Layer.lean}). \\
+\lean{Traverse/} & 2 & 626 & \S\ref{sec:moderate-beams-closure} & Affine slope transitions and discounted traversal bounds (\lean{Change.lean}, \lean{Discount.lean}). \\
+\lean{Single/} & 2 & 279 & \S\ref{sec:moderate-beams-closure} & Single half-wave piece charges (\lean{Half.lean}, \lean{Piece.lean}). \\
+\lean{Gauge/} & 3 & 1,469 & \S\ref{sec:moderate-beams-closure} & Certified partition trees and beam exclusion in the unequal-rate regime (\lean{Gauge.unequal}). \\
+\lean{Units/} & 4 & 780 & \S\ref{sec:moderate-beams-closure} & Comparable-rate paired trial exclusion (\lean{Units.equal}) and synthesis \lean{Units.tests} yielding decay factor $r = 0.299196$. \\
+\end{longtable}
+}
